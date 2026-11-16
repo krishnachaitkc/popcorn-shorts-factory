@@ -604,6 +604,11 @@ def may_try(task, card):
     return not _current(rec, card, task) or rec["tries"] < MAX_TRIES
 
 
+def tries_left(task, card):
+    rec = _json(ATTEMPTS, {}).get(task, {}).get(card["id"])
+    return MAX_TRIES - (rec["tries"] if _current(rec, card, task) else 0)
+
+
 def note_try(task, card, ok, why=""):
     tries = 0
     with pl.lock(timeout=60, path=ATTEMPTS.with_suffix(".lock")):    # two ai.py runs at once lost a count
@@ -1109,10 +1114,11 @@ How it was cut: {'; '.join(plan.get('notes') or []) or 'as picked'}. Shot change
         fields = {"callouts": _settle_pin(card, answer["pin"])}
     except (ValueError, KeyError, TypeError, OSError) as e:
         return False, f"the pin could not be placed: {e}"
-    try:
-        fields["callouts"] = _look_again(card, fields["callouts"], engine_fn)
-    except AIError as e:
-        return False, str(e)
+    if not out_of_time("maker"):                 # (an extra call: only when the stage still has room for it)
+        try:
+            fields["callouts"] = _look_again(card, fields["callouts"], engine_fn)
+        except AIError:
+            pass                                 # the settled pin stands; the Checker still judges it
     shown = min(float(c["end"]) - float(c["start"]) for c in json.loads(fields["callouts"]))
     if shown < MIN_PIN:                          # a flash nobody can read: place it again, told why
         return False, (f"{TOO_SHORT} {shown:.2f} s: its shot ends at the next shot change. Put it where the "
@@ -1167,8 +1173,7 @@ def redo_pin(card, engine_fn=None):
     except Exception as e:                         # (one video's broken media never stops the stage)
         ok, out = False, f"the pin step failed: {e}"
     if not ok:
-        note_try("maker.fix", card, False, out)
-        if out.startswith(TOO_SHORT) and not may_try("maker.fix", pl.load(card["id"])):
+        if out.startswith(TOO_SHORT) and tries_left("maker.fix", card) <= 1:
             with pl.lock():                        # the thing never stays on screen in this cut: pick again
                 card2 = pl.load(card["id"])
                 if card2["status"] == "clip_ready":
@@ -1176,7 +1181,9 @@ def redo_pin(card, engine_fn=None):
                     card2["status"] = "fact_checked"
                     pl.log(card2, "maker", "cut refused", f"no pin fits this cut: {out}"[:300])
                     pl.save(card2)
+                    note_try("maker.fix", card, True)     # handed on, not given up: no alert
                     return {"id": card["id"], "result": "pick again", "why": out}
+        note_try("maker.fix", card, False, out)
         return {"id": card["id"], "result": "error", "why": out}
     answer, fields = out
     with pl.lock():
@@ -1344,6 +1351,19 @@ place, the characters, a line said in it): the next search goes wider.
         except Exception as e:                         # (one video's broken media never stops the stage)
             ok, out = False, f"the cut was refused: {e}" if isinstance(e, (pl.CardError, ValueError)) else \
                 f"the cut or pin step failed: {type(e).__name__}: {e}"
+        if not ok and out.startswith(TOO_SHORT) and tries_left("maker.clip", card) <= 1:
+            # a second pin too short for its shot: a lesson for a new pick in the next round, then a wider
+            # search (bounded by the clip searches), never a video parked for a day
+            with pl.lock():
+                card2 = pl.load(card["id"])
+                pl.log(card2, "maker", "cut refused", f"no pin fits this cut: {out}"[:300])
+                pl.save(card2)
+            note_try("maker.clip", card, True)
+            refused = sum(1 for h in card2.get("history") or [] if h.get("event") == "cut refused"
+                          and "no pin fits" in h.get("note", ""))
+            done.append(_no_clip(card, "", "no pin fits the found cuts: a new search") if refused >= 2 else
+                        {"id": card["id"], "result": "pick again", "why": out})
+            continue
         if not ok:
             note_try("maker.clip", card, False, out)
             done.append({"id": card["id"], "result": "error", "why": out})
