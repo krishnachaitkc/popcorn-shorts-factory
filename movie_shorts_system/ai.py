@@ -531,8 +531,11 @@ def call(role, task, prompt, schema, tools=(), setting=None, engine_fn=None, tim
         raise AIError(f"{setting['model']} is not qualified for the {role}; the default model is used until it is")
     fn = engine_fn or ENGINE_FN[setting["engine"]]
     t0, ok, cost, err = time.time(), False, 0.0, ""
-    _save(STATE_DIR / "now.json", {"role": role, "task": task, **setting,   # the control room shows it live
-                                   "since": datetime.now().strftime("%H:%M")})
+    try:                                         # the control room shows it live (cosmetic: two calls at once
+        _save(STATE_DIR / "now.json", {"role": role, "task": task, **setting,   # may race for the file)
+                                       "since": datetime.now().strftime("%H:%M")})
+    except (OSError, pl.CardError):
+        pass
     try:
         for attempt in range(HANG_RETRIES + 1):
             try:
@@ -554,7 +557,10 @@ def call(role, task, prompt, schema, tools=(), setting=None, engine_fn=None, tim
         raise
     finally:
         STATE_DIR.mkdir(parents=True, exist_ok=True)
-        (STATE_DIR / "now.json").unlink(missing_ok=True)
+        try:
+            (STATE_DIR / "now.json").unlink(missing_ok=True)
+        except OSError:
+            pass
         if routine and setting["engine"] in OUTAGE_ENGINES:
             note_engine(setting["engine"], ok or not any(s in err for s in ENGINE_TROUBLE))
         if task.startswith("qualify."):
@@ -1260,9 +1266,10 @@ The moment it is about: {scene.strip() or 'see the card'}
         note_try("checker.clip", card, True)
         verdict = [answer[k] for k in ("shows_moment", "pin_true", "framing_ok", "cut_clean")]
         if all(verdict):
-            data = _json(STATE_DIR / "clip_checks.json", {})
-            data[card["id"]] = _clip_key(card)
-            _save(STATE_DIR / "clip_checks.json", data)
+            with pl.lock(timeout=60, path=STATE_DIR / "clip_checks.lock"):   # (checks run side by side)
+                data = _json(STATE_DIR / "clip_checks.json", {})
+                data[card["id"]] = _clip_key(card)
+                _save(STATE_DIR / "clip_checks.json", data)
             done.append({"id": card["id"], "result": "clip passed"})
             continue
         problems = list(answer.get("problems") or []) or ["the cut or its pin is not right"]
