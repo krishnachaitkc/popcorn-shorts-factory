@@ -93,6 +93,33 @@ def test_the_cut_sheet_shows_every_half_second_with_the_pin(two_shots, tmp_path)
     out = callouts.sheet(two_shots, tmp_path / "check.jpg", calls=pin, cols=4, width=240)
     from PIL import Image
     img = Image.open(out)
-    assert img.size == (4 * 240 + 3 * 6, 2 * 160 + 6)                 # 8 frames: 0.0 to 3.5 s
+    assert img.size == (4 * 240 + 3 * 6, 2 * (160 + 28) + 6)          # 8 frames, 0.0 to 3.5 s, a time strip each
     grid = callouts.sheet(two_shots, tmp_path / "grid.jpg", grid=True)
     assert grid and Path(grid).exists()
+
+
+def test_the_newest_scene_note_wins_and_old_ones_are_dropped():
+    import pipeline as pl
+    notes = "First batch | scene: the cigarette in the car | scene: Val Kilmer shoots the thug"
+    assert pl.scene_of({"notes": notes}) == "Val Kilmer shoots the thug"
+    assert pl.with_scene(notes, "the pants gun") == "First batch | scene: the pants gun"
+    assert pl.with_scene("", "x") == "scene: x" and pl.with_scene("| scene: a", "") == ""
+
+
+def test_neither_end_of_the_cut_lands_inside_a_line():
+    start, dur, _ = scout.snap(30.0, 6.0, [36.7], [{"start": 34.8, "end": 36.9, "text": "x"}])
+    assert start + dur >= 36.9                                       # the shot change inside the line is skipped
+    start, _, notes = scout.snap(30.0, 6.0, [31.0], [{"start": 29.0, "end": 31.5, "text": "y"}])
+    assert start == 29.0 and "out of the middle of a line" in notes[-1]
+
+
+def test_a_pin_with_a_shot_change_right_after_its_start_moves_into_the_new_shot():
+    calls = [{"emoji": "x", "start": 2.5, "end": 6.0}]
+    callouts.end_at_shot(calls, [3.0])
+    assert calls[0]["start"] == 3.05 and calls[0]["end"] == 6.0
+
+
+def test_a_scene_note_needs_its_own_field():
+    import pipeline as pl
+    assert pl.scene_of({"notes": "behind the scene: a"}) == ""
+    assert pl.with_scene("obscene: x", "y") == "obscene: x | scene: y"

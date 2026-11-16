@@ -855,6 +855,19 @@ def cta_for_video(row, duration, prev_caption=None):
     return base
 
 
+def styled_pins(row):
+    """The video's pins with the look they render with (series colours, label style): the clip check draws
+    them the same way."""
+    series = series_of(row)
+    calls = callouts.parse(row.get("callouts"))
+    for c in calls:
+        if series:
+            c.setdefault("color", series["color"])
+            c.setdefault("ink", series.get("text", [12, 12, 14]))
+        c.setdefault("label_look", CFG.get("pin_label_look", "glass"))
+    return calls
+
+
 def render(row, emote, background, available, preset_name=None, out_dir=None, stem=None, prev_caption=None):
     """Render one Short. `preset_name` picks a persona layout from config
     "persona_presets" (default: layout.persona.preset); `out_dir`/`stem` let previews
@@ -873,14 +886,7 @@ def render(row, emote, background, available, preset_name=None, out_dir=None, st
         raise ValueError(f"{row['id']}: clip_crop must be none or contain scale=")
 
     meta = persona_face(emote, available)
-    series = series_of(row)
-    calls = callouts.parse(row.get("callouts"))
-    if series:
-        for c in calls:
-            c.setdefault("color", series["color"])
-            c.setdefault("ink", series.get("text", [12, 12, 14]))
-    for c in calls:
-        c.setdefault("label_look", CFG.get("pin_label_look", "glass"))
+    calls = styled_pins(row)
     if any(c.get("emoji") for c in calls):
         # keep the pin off faces and put its label in the calmest corner of the shot
         callouts.place(calls, lambda times: sample_frames(clip_path, clip_filter, times),

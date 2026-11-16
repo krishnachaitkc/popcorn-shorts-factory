@@ -287,13 +287,12 @@ FIX_FIELDS = ("fact", "highlight", "title", "comment", "description", "series", 
 # A fix never edits a clip or a pin directly: `redo` sends it back through the clip step, which measures the cut
 # and places the pin on the cut itself (direct edits once put pins beside the thing they point at).
 FIX_SCHEMA = OBJ({"fields": OBJ({f: S() for f in FIX_FIELDS}), "give_up": S("boolean"), "note": S(),
-                  "redo": S(enum=["", "pin", "clip"]), "new_search": S()}, ["fields", "note"])
+                  "redo": S(enum=["", "pin", "clip"]), "new_search": S(), "scene": S()}, ["fields", "note"])
 PIN = OBJ({"emoji": S(), "label": S(), "x": S("number"), "y": S("number"), "start": S("number"), "end": S("number")},
           ["emoji", "label", "x", "y", "start", "end"])
 CLIP_SCHEMA = OBJ({"found": S("boolean"), "video_id": S(), "start": S("number"), "duration": S("number"),
                    "frame": S(), "scene": S(), "why": S()}, ["found", "why"])
-PIN_SCHEMA = OBJ({"cut_ok": S("boolean"), "cut_problems": S(), "pin": PIN, "top_emoji": S(), "comment_emoji": S()},
-                 ["cut_ok", "pin"])
+PIN_SCHEMA = OBJ({"pin": PIN, "top_emoji": S(), "comment_emoji": S()}, ["pin"])
 REVIEW_SCHEMA = OBJ({"swaps": {"type": "array", "items": OBJ({"card": S(), "lead_link": S(), "why": S()},
                                                               ["card", "lead_link", "why"])}, "note": S()}, ["swaps"])
 WEEKLY_SCHEMA = OBJ({
@@ -540,7 +539,7 @@ def call(role, task, prompt, schema, tools=(), setting=None, engine_fn=None, tim
                 answer, cost = fn(prompt, schema, setting, list(tools), timeout or call_limit(role, setting))
                 break
             except subprocess.TimeoutExpired:
-                if attempt == HANG_RETRIES or task.startswith("qualify."):
+                if attempt == HANG_RETRIES or task.startswith("qualify.") or out_of_time(role):
                     raise                     # (a trap test measures the model as it is: no second chance)
         problems = validate(answer, schema)
         if problems:
@@ -826,7 +825,7 @@ can use (for example "Indy shoots the swordsman in the Cairo market").
                                                        "series", "fact_source_url", "fact_source_2", "top_emoji",
                                                        "comment_emoji")}
         notes = (card["content"].get("notes") or "").strip()
-        fields["notes"] = (notes + " | " if notes else "") + f"scene: {answer.get('scene', '').strip()}"
+        fields["notes"] = pl.with_scene(notes, answer.get("scene", ""))
         with pl.lock():
             card2 = pl.load(card["id"])
             try:
@@ -910,8 +909,7 @@ If the main fact itself is false and no provable angle on the same moment exists
                 why = "; ".join(r.get("problems", [])[:3])
                 if answer.get("new_search"):
                     pl.log(card2, "maker", "no clip", f"none of the found clips shows it: {answer['new_search'][:200]}")
-                    notes = (re.sub(r"scene: [^|]*", "", card2["content"].get("notes", "")).strip(" |")
-                             + f" | scene: {answer['new_search']}")
+                    notes = pl.with_scene(card2["content"].get("notes", ""), answer["new_search"])
                     if notes != card2["content"].get("notes", ""):
                         pl.edit(card2, {"notes": notes}, "maker", note="a new scene for the next search")
                 else:
@@ -926,8 +924,10 @@ If the main fact itself is false and no provable angle on the same moment exists
                     card2 = pl.load(card["id"])
                     pl.edit(card2, fields, "maker", note=f"fix: {answer.get('note', '')}"[:300])
                     pl.save(card2)
-            done.append(redo_pin(pl.load(card["id"]), engine_fn))
+            done.append(redo_pin(pl.load(card["id"]), engine_fn))    # (skips a card the edit sent back)
             continue
+        if answer.get("scene") and answer["scene"].strip() != pl.scene_of(card["content"]):
+            fields["notes"] = pl.with_scene(card["content"].get("notes", ""), answer["scene"])
         with pl.lock():
             card2 = pl.load(card["id"])
             try:
@@ -949,7 +949,6 @@ If the main fact itself is false and no provable angle on the same moment exists
 
 
 CLIP_SEARCHES = 2      # new searches for one wording of the card; then the Maker re-angles it (a fix round)
-CUT_REFUSALS = 2       # cuts the Maker itself refused at the pin step; then the clips are searched again, wider
 CLIP_CHECK_SCHEMA = OBJ({"shows_moment": S("boolean"), "pin_true": S("boolean"), "framing_ok": S("boolean"),
                          "cut_clean": S("boolean"), "problems": {"type": "array", "items": S()}, "hint": S()},
                         ["shows_moment", "pin_true", "framing_ok", "cut_clean", "problems"])
@@ -971,8 +970,10 @@ def clip_ok(card):
 
 
 def reference_text(card, step):
-    """The proven Short a pick copies, for the Maker: it shows the moment that already worked."""
-    if not (card.get("content") or {}).get("inspired_by"):
+    """The proven Short a pick copies, for the Maker: it shows the moment that already worked. Not after the
+    card was re-angled because no clip shows that moment (it would send the search after it again)."""
+    if not (card.get("content") or {}).get("inspired_by") or \
+            any(x.get("gate") == "clip search" for x in (card.get("rescue") or {}).get("log", [])):
         return ""
     try:
         import scout
@@ -1009,20 +1010,15 @@ def clip_lessons(card):
             if out else "")
 
 
-def _since_words(card, event):
-    """How many `event`s since the card's words were last proven (a re-angled card starts again at 0)."""
+def clip_searches(card):
+    """New clip searches since the card's words were last proven (a re-angled card starts again at 0)."""
     n = 0
     for h in reversed(card.get("history") or []):
         if h.get("event") == "advance" and h.get("to") == "fact_checked":
             break
-        if h.get("event") == event or (event == "no clip" and h.get("note") == "no clip shows it: a new search"):
+        if h.get("event") == "no clip" or h.get("note") == "no clip shows it: a new search":   # (older cards)
             n += 1
     return n
-
-
-def clip_searches(card):
-    """New clip searches since the card's words were last proven (a re-angled card starts again at 0)."""
-    return _since_words(card, "no clip")
 
 
 def pin_json(pin, w=960, h=640):
@@ -1053,9 +1049,9 @@ def _settle_pin(card, pin):
 
 
 def place_pin(card, engine_fn=None, lessons=""):
-    """The pin, placed on the cut itself: the Maker sees the cut clip a frame every 0.5 s with a grid in tenths,
-    and first says whether the cut is right at all. (Pins once were placed on the uncut source's frames and
-    landed beside the thing once the clip was cropped.) Returns (ok, answer or why)."""
+    """The pin, placed on the cut itself: the Maker sees the cut clip a frame every 0.5 s with a grid in tenths.
+    (Pins once were placed on the uncut source's frames and landed beside the thing once the clip was cropped.)
+    Returns (ok, (answer, fields)) or (False, why)."""
     import callouts
     ct = card["content"]
     folder = pl.PIPE / "clips" / card["id"]
@@ -1066,23 +1062,22 @@ def place_pin(card, engine_fn=None, lessons=""):
     plan = _json(folder / "cut.json", {})
     prompt = f"""{role_text('maker')}
 
-## Task: check your cut, then place the emoji pin on it
+## Task: place the emoji pin on your cut
 
 The video:
 {content_view(card, ('movie', 'year', 'fact', 'highlight', 'title', 'comment'))}
-The moment: {(re.search(r"scene:\s*([^|]+)", ct.get('notes') or '') or [None, 'see the card'])[1].strip()}
+The moment: {pl.scene_of(ct) or 'see the card'}
 
-The cut clip as the viewer will see it ({ct.get('duration')} s), a frame every 0.5 s with its time at the top
-right and a grid in tenths (.1-.9 across and down): `{grid}`. Read it.
-How it was cut: {'; '.join(plan.get('notes') or []) or 'as picked'}.
+The cut clip as the viewer will see it ({ct.get('duration')} s), a frame every 0.5 s with its time above it
+and a grid in tenths (.1-.9 across and down): `{grid}`. Read it.
+How it was cut: {'; '.join(plan.get('notes') or []) or 'as picked'}. Shot changes at: {plan.get('shots') or 'none'} s.
 {lessons}
-1. `cut_ok`: is this the moment the card is about (or its scene), is everyone who matters fully in the frame
-   (no face or head cut by the edge), and does it start and end cleanly (no split-second of another shot)?
-   If not, set it false and say exactly what is wrong in `cut_problems`; the clip is picked again.
-2. `pin`: one small emoji on the exact thing the fact is about, at the moment it is on screen.
-   - `x`, `y`: read them off the grid (0-1 across and down), on the thing itself, never on a face.
-   - `start`/`end`: seconds of this cut while that thing is visible at that spot (at least 1.5 s; it ends by
-     itself at the next shot change).
+`pin`: one small emoji on the exact thing the fact is about, at the moment it matters.
+   - When: the payoff, the moment the fact names happening on screen (the hidden gun fires, the cup ripples,
+     the line is said), not the set-up before it. `start`/`end` are seconds of this cut, inside one shot, at
+     least 1.5 s.
+   - Where: `x`, `y` read off the grid (0-1 across and down), on the thing itself in those frames, never on a
+     face.
    - `label`: 1-3 words, TRUE OF WHAT IS ON SCREEN then ("GUITAR STRING" only where a guitar string shows).
    - `emoji`: one that fits the moment's feeling.
 `top_emoji` and `comment_emoji`: only if the card's own emojis should change to fit the clip.
@@ -1091,8 +1086,6 @@ How it was cut: {'; '.join(plan.get('notes') or []) or 'as picked'}.
         answer, meta = call("maker", "maker.pin", prompt, PIN_SCHEMA, ["Read"], engine_fn=engine_fn)
     except AIError as e:
         return False, str(e)
-    if not answer["cut_ok"]:
-        return False, "cut: " + (answer.get("cut_problems") or "the Maker refused its own cut")
     try:
         fields = {"callouts": _settle_pin(card, answer["pin"])}
     except (ValueError, KeyError, TypeError, OSError) as e:
@@ -1106,21 +1099,20 @@ How it was cut: {'; '.join(plan.get('notes') or []) or 'as picked'}.
 def redo_pin(card, engine_fn=None):
     """The clip check passed the clip but not the pin: place it again on the same cut, told what was wrong."""
     r = card.get("rescue") or {}
-    ok, out = place_pin(card, engine_fn, clip_lessons(card))
+    if card["status"] != "clip_ready":
+        return {"id": card["id"], "result": "skipped", "why": f"it is {card['status']} now"}
+    try:
+        ok, out = place_pin(card, engine_fn, clip_lessons(card))
+    except Exception as e:                         # (one video's broken media never stops the stage)
+        ok, out = False, f"the pin step failed: {e}"
     if not ok:
         note_try("maker.fix", card, False, out)
-        if out.startswith("cut:"):                 # the Maker now finds the cut itself wrong: pick again
-            with pl.lock():
-                card2 = pl.load(card["id"])
-                pl.clear_after(card2, "fact_checked")
-                card2["status"] = "fact_checked"
-                pl.log(card2, "maker", "cut refused", out[:300])
-                pl.save(card2)
-            return {"id": card["id"], "result": "pick again", "why": out}
         return {"id": card["id"], "result": "error", "why": out}
     answer, fields = out
     with pl.lock():
         card2 = pl.load(card["id"])
+        if card2["status"] != "clip_ready":
+            return {"id": card["id"], "result": "skipped", "why": f"it is {card2['status']} now"}
         pl.edit(card2, fields, "maker", note=f"pin placed again after the {r.get('gate')}: {answer['pin']['label']}")
         pl.save(card2)
     note_try("maker.fix", card, True)
@@ -1143,11 +1135,20 @@ def checker_clip(only=None, engine_fn=None):
             continue
         folder = pl.PIPE / "clips" / card["id"]
         folder.mkdir(parents=True, exist_ok=True)
-        calls = callouts.parse(ct.get("callouts"))
-        drawn = callouts.sheet(video, folder / "cut_check.jpg", calls=calls)
+        import make_batch
+        calls = make_batch.styled_pins(ct)
+        why = ""
+        try:
+            drawn = callouts.sheet(video, folder / "cut_check.jpg", calls=calls)
+        except Exception as e:                         # (one video's broken media never stops the stage)
+            drawn, why = None, f"{type(e).__name__}: {e}"
+        if not drawn:
+            note_try("checker.clip", card, False, f"the cut could not be drawn {why}".strip())
+            done.append({"id": card["id"], "result": "error", "why": "the cut could not be drawn"})
+            continue
         pins = "; ".join(f"{p.get('emoji', '')} \"{p.get('label', '')}\" from {p.get('start')} to {p.get('end')} s"
                          for p in calls) or "none"
-        scene = (re.search(r"scene:\s*([^|]+)", ct.get("notes") or "") or [None, ""])[1]
+        scene = pl.scene_of(ct)
         ref = _json(folder / "reference.json", None)
         ref_line = (f"The proven Short this video copies, a frame every 0.5 s: `{folder / ref['sheet']}`: the cut "
                     f"should be that same moment.\n" if ref and ref.get("sheet") else "")
@@ -1226,7 +1227,7 @@ def maker_clip(only=None, engine_fn=None):
 
 The video:
 {content_view(card, ('movie', 'year', 'fact', 'highlight', 'title', 'comment'))}
-The moment: {(re.search(r"scene:\s*([^|]+)", card['content'].get('notes') or '') or [None, 'see the card'])[1].strip()}
+The moment: {pl.scene_of(card['content']) or 'see the card'}
 {reference_text(card, 'clip')}
 Clip candidates (official studio channels first). Look at the frame sheets with the Read tool; every frame
 has its time stamped on it. Use `py clip_finder.py close` sheets only if they are listed.
@@ -1261,26 +1262,17 @@ place, the characters, a line said in it): the next search goes wider.
         try:
             clip_finder.cut(card["id"], answer["video_id"], float(answer["start"]), float(answer["duration"]),
                             by="maker", frame=frame)
-        except (pl.CardError, ValueError) as e:
-            note_try("maker.clip", card, False, f"the cut was refused: {e}")
-            done.append({"id": card["id"], "result": "error", "why": str(e)})
-            continue
-        card = pl.load(card["id"])
-        ok, out = place_pin(card, engine_fn, lessons)
+            card = pl.load(card["id"])
+            if out_of_time("maker"):                   # the pin is a second call: it must fit the stage too
+                done.append({"id": card["id"], "result": "next run"})
+                continue
+            ok, out = place_pin(card, engine_fn, lessons)
+        except Exception as e:                         # (one video's broken media never stops the stage)
+            ok, out = False, f"the cut was refused: {e}" if isinstance(e, (pl.CardError, ValueError)) else \
+                f"the cut or pin step failed: {type(e).__name__}: {e}"
         if not ok:
-            if out.startswith("cut:"):
-                with pl.lock():
-                    card2 = pl.load(card["id"])
-                    pl.log(card2, "maker", "cut refused", out[:300])
-                    pl.save(card2)
-                    refusals = _since_words(card2, "cut refused")
-                if refusals >= CUT_REFUSALS:           # the found clips keep missing: search again, wider
-                    done.append(_no_clip(card, answer.get("scene") or "", f"{refusals} cuts refused: a new search"))
-                else:
-                    done.append({"id": card["id"], "result": "pick again", "why": out})
-            else:
-                note_try("maker.clip", card, False, out)
-                done.append({"id": card["id"], "result": "error", "why": out})
+            note_try("maker.clip", card, False, out)
+            done.append({"id": card["id"], "result": "error", "why": out})
             continue
         answer2, fields = out
         with pl.lock():
@@ -1314,7 +1306,7 @@ def _no_clip(card, scene, note):
         # version is what sends the card back to the clip finder.
         pl.log(card2, "maker", "no clip", note)
         if scene:
-            notes = (re.sub(r"scene: [^|]*", "", card2["content"].get("notes", "")).strip(" |") + f" | scene: {scene}")
+            notes = pl.with_scene(card2["content"].get("notes", ""), scene)
             if notes != card2["content"].get("notes", ""):
                 pl.edit(card2, {"notes": notes}, "maker", note="a new scene for the next search")
         pl.save(card2)

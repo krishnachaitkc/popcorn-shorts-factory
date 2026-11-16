@@ -306,16 +306,17 @@ def media_length(video):
 def find(cid, top_n=TOP_N, scene=""):
     card = pl.load(cid)
     content = card["content"]
-    if not scene:                                   # the Maker writes "scene: ..." into the notes
-        m = re.search(r"scene:\s*([^|]+)", content.get("notes") or "")
-        scene = m.group(1).strip() if m else ""
+    scene = scene or pl.scene_of(content)           # the Maker writes "scene: ..." into the notes
     folder = CLIPS / cid
     folder.mkdir(parents=True, exist_ok=True)
     misses = sum(1 for h in card.get("history") or []
                  if h.get("event") == "no clip" or h.get("note") == "no clip shows it: a new search")
     wide = misses > 0                               # a miss: search wider and give the Maker more to look at
     import scout
-    ref = scout.reference(cid) if content.get("inspired_by") else None   # the proven Short: our map to the moment
+    try:                                            # the proven Short: our map to the moment
+        ref = scout.reference(cid) if content.get("inspired_by") else None
+    except (OSError, ValueError, subprocess.SubprocessError) as e:   # (a bad link must not cost the search)
+        ref = {"error": str(e)[:200]}
     ref_title = (ref or {}).get("title", "")
     ranked = rank(search(content, scene=scene, wide=wide, ref_title=ref_title), content, scene)
     keys = keywords(content)
@@ -437,14 +438,16 @@ def cut(cid, vid, start, duration, by="maker", preview=False, frame=None):
                          cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
     if run.returncode != 0 or not (ROOT / out).exists():
         raise pl.CardError(f"clip_transform failed: {(run.stderr or run.stdout)[-400:]}")
-    (CLIPS / cid / "cut.json").write_text(json.dumps({"video": vid, **plan}, indent=2), encoding="utf-8")
     if preview:
         return ROOT / out
-    pl.edit(card, {"clip_path": out.as_posix(), "clip_crop": "none", "duration": f"{duration:g}",
-                   "clip_source": f"{cand['url']}&t={int(start)}s", "clip_channel": cand["channel"]}, by,
-            note=(f"cut {start}s +{duration}s from {cand['channel']}" + (" (official)" if cand["official"] else "")
-                  + (": " + "; ".join(plan["notes"]) if plan["notes"] else ""))[:300])
-    pl.save(card)
+    (CLIPS / cid / "cut.json").write_text(json.dumps({"video": vid, **plan}, indent=2), encoding="utf-8")
+    with pl.lock():                                 # (the card may have changed during the minutes of cutting)
+        card = pl.load(cid)
+        pl.edit(card, {"clip_path": out.as_posix(), "clip_crop": "none", "duration": f"{duration:g}",
+                       "clip_source": f"{cand['url']}&t={int(start)}s", "clip_channel": cand["channel"]}, by,
+                note=(f"cut {start}s +{duration}s from {cand['channel']}" + (" (official)" if cand["official"] else "")
+                      + (": " + "; ".join(plan["notes"]) if plan["notes"] else ""))[:300])
+        pl.save(card)
     return card
 
 

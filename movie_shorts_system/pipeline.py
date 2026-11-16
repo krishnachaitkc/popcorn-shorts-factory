@@ -361,6 +361,23 @@ def log(card, by, event, note="", **extra):
     card.setdefault("history", []).append(entry)
 
 
+SCENE = re.compile(r"(?:^|\|)\s*scene:\s*([^|]*)")
+
+
+def scene_of(content):
+    """The moment on screen the Maker last described (notes "... | scene: ..."): the newest one counts."""
+    found = SCENE.findall((content or {}).get("notes") or "")
+    return found[-1].strip() if found else ""
+
+
+def with_scene(notes, scene):
+    """The notes with one scene: older scene descriptions are dropped (a stale one once sent the clip search
+    after the wrong moment)."""
+    rest = SCENE.sub("", notes or "").strip(" |")
+    scene = (scene or "").strip()
+    return (rest + " | " if rest and scene else rest) + (f"scene: {scene}" if scene else "")
+
+
 def pin_problems(raw):
     try:
         calls = json.loads(raw) if str(raw or "").strip() else []

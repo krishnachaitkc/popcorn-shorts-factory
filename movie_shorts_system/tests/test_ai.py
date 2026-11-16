@@ -371,7 +371,7 @@ def clip_card(ws, status="clip_ready"):
 
 
 CLIP_PASS = {"shows_moment": True, "pin_true": True, "framing_ok": True, "cut_clean": True, "problems": []}
-PIN_OK = {"cut_ok": True, "pin": {"emoji": "🚪", "label": "THE DOOR", "x": 0.4, "y": 0.5, "start": 1.0, "end": 4.0}}
+PIN_OK = {"pin": {"emoji": "🚪", "label": "THE DOOR", "x": 0.4, "y": 0.5, "start": 1.0, "end": 4.0}}
 
 
 @pytest.fixture
@@ -455,23 +455,43 @@ def test_the_clip_step_picks_cuts_then_pins_on_the_cut(ws, no_media):
     assert "pin_grid.jpg" in calls[1]["prompt"] and json.loads(c["content"]["callouts"])[0]["label"] == "THE DOOR"
 
 
-def test_a_cut_the_maker_refuses_is_picked_again_then_searched_again(ws, no_media):
-    card = clip_card(ws, status="fact_checked")
-    folder = pl.PIPE / "clips" / card["id"]
-    folder.mkdir(parents=True)
-    (folder / "candidates.json").write_text(json.dumps({"candidates": [{"id": "v1", "title": "door scene"}]}),
-                                            encoding="utf-8")
-    calls = []
+def test_one_videos_broken_media_never_stops_the_clip_step(ws, no_media, monkeypatch):
+    import clip_finder
+    first = clip_card(ws, status="fact_checked")
+    second = clip_card(ws, status="fact_checked")
+    for card in (first, second):
+        folder = pl.PIPE / "clips" / card["id"]
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "candidates.json").write_text(json.dumps({"candidates": [{"id": "v1", "title": "door"}]}),
+                                                encoding="utf-8")
+    real_cut = clip_finder.cut
+
+    def cut(cid, *a, **k):
+        if cid == first["id"]:
+            raise OSError("ffmpeg could not read the download")
+        return real_cut(cid, *a, **k)
+    monkeypatch.setattr(clip_finder, "cut", cut)
 
     def answer(prompt):
         if "## Task: pick the clip" in prompt:
-            return {"found": True, "video_id": "v1", "start": 3, "duration": 6, "why": "maybe"}
-        return {"cut_ok": False, "cut_problems": "Jack's head is cut off on the left", "pin": PIN_OK["pin"]}
-    assert ai.maker_clip(engine_fn=fake(answer, calls))[0]["result"] == "pick again"
-    assert pl.load(card["id"])["status"] == "fact_checked"
-    out = ai.maker_clip(engine_fn=fake(answer, calls))
-    assert "Jack's head is cut off" in calls[2]["prompt"]                # the next pick is told why
-    assert out[0]["result"] == "new search" and ai.clip_searches(pl.load(card["id"])) == 1
+            return {"found": True, "video_id": "v1", "start": 3, "duration": 6, "why": "it is"}
+        return PIN_OK
+    out = {r["id"]: r for r in ai.maker_clip(engine_fn=fake(answer))}
+    assert out[first["id"]]["result"] == "error" and "OSError" in out[first["id"]]["why"]
+    assert out[second["id"]]["result"] == "clip_ready"
+    assert "ffmpeg could not read" in ai.refused_before("maker.clip", pl.load(first["id"]))
+
+
+def test_a_pin_redo_never_moves_a_card_its_fix_sent_back(ws, no_media):
+    card = clip_card(ws)
+    c = pl.load(card["id"])
+    pl.fix_or_reject(c, "checker", "final look", "clip_ready", ["the pin is on the wall"])
+    pl.save(c)
+    calls = []
+    out = ai.maker_fix(engine_fn=fake({"fields": {"fact": FIELDS["fact"].replace("line", "words")}, "note": "x",
+                                       "redo": "pin"}, calls))
+    c = pl.load(card["id"])
+    assert out[0]["result"] == "skipped" and c["status"] == "drafted" and len(calls) == 1   # back to the fact check
 
 
 def test_a_final_look_redo_sends_the_clip_back_through_the_clip_step(ws, no_media):

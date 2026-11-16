@@ -414,7 +414,7 @@ def _run(kind, now, today, day, runner, dry_run):
 
 PRODUCTION = ("write", "fixes", "fact_report", "fact_check", "clips", "clip_pick", "clip_check", "render", "qc_sheet",
               "qc_check")
-MAX_ROUNDS = 8           # production rounds in one run; a round in which no video moves ends the loop
+MAX_ROUNDS = 12          # production rounds in one run; a round in which no video moves ends the loop
 
 
 def _snapshot():

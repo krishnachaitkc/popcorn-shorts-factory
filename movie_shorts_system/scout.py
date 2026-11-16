@@ -167,26 +167,27 @@ def shots(video, start, end, threshold=0.32):
 
 def snap(start, duration, cuts, cues=(), lo=4.0, hi=10.0):
     """Clean ends for a cut, keeping it 4-10 s. cuts: shot-change times; cues: [{"start", "end"}] spoken lines.
-    In order: the start goes onto a nearby shot change (or past a split-second of the old shot); a line is never
-    cut in half (the end waits for it to finish, or comes before it); then the end goes onto a nearby shot
-    change when that cuts no line, and never leaves a split-second of the next shot. Returns (start, duration,
-    notes)."""
+    - The start goes onto a nearby shot change, and never into the middle of a line (back to the line's start
+      when that is close, else just after it).
+    - The end never cuts a line in half: it waits for the line to finish, or comes before it.
+    - Then the end goes onto a nearby shot change, or before a split-second of the next shot, when that cuts no
+      line. Returns (start, duration, notes)."""
     notes = []
 
     def mid_line(t):
         return next((q for q in cues if q["start"] + 0.05 < t < q["end"] - 0.05), None)
 
-    near = [c for c in cuts if abs(c - start) <= 0.6]
+    near = [c for c in cuts if abs(c - start) <= 0.6 and not mid_line(c)]
     if near:
         new = min(near, key=lambda c: abs(c - start))
         if abs(new - start) > 0.05:
             notes.append(f"start moved {new - start:+.2f}s onto the shot change")
         start = new
-    else:
-        inside = [c for c in cuts if start < c < start + 0.5]
-        if inside:
-            start = inside[-1]
-            notes.append("start moved past a split-second of the previous shot")
+    q = mid_line(start)
+    if q:
+        new = q["start"] if start - q["start"] <= 1.5 else q["end"] + 0.1
+        notes.append(f"start moved {new - start:+.2f}s out of the middle of a line")
+        start = new
     end = start + duration
     q = mid_line(end)
     if q:
@@ -196,17 +197,14 @@ def snap(start, duration, cuts, cues=(), lo=4.0, hi=10.0):
         elif q["start"] - 0.1 - start >= lo:
             notes.append(f"end moved {q['start'] - 0.1 - end:+.2f}s to before an unfinished line")
             end = q["start"] - 0.1
-    near = [c for c in cuts if abs(c - end) <= 0.8 and lo <= c - 0.04 - start <= hi and not mid_line(c - 0.04)]
-    if near:
-        new = min(near, key=lambda c: abs(c - end)) - 0.04            # the last frame of the old shot
+    fits = [c for c in cuts if lo <= c - 0.04 - start <= hi and not mid_line(c - 0.04)]
+    near = [c for c in fits if abs(c - end) <= 0.8]
+    tail = [c for c in fits if end - 0.5 < c < end]
+    if near or tail:
+        new = min(near or tail, key=lambda c: abs(c - end)) - 0.04      # the last frame of the old shot
         if abs(new - end) > 0.05:
             notes.append(f"end moved {new - end:+.2f}s onto the shot change")
         end = new
-    else:
-        tail = [c for c in cuts if end - 0.5 < c < end and c - 0.04 - start >= lo]
-        if tail:
-            end = tail[0] - 0.04
-            notes.append("end moved before a split-second of the next shot")
     duration = min(max(end - start, lo), hi)
     return round(start, 2), round(duration, 2), notes
 

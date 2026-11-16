@@ -443,7 +443,11 @@ def sheet(video, out, calls=None, grid=False, step=0.5, cols=3, width=480):
     import clip_finder
     length = clip_finder.media_length(video)
     times = [round(i * step, 2) for i in range(int(max(0.0, length - 0.05) / step) + 1)]
-    tiles = []
+    tiles, strip = [], 28                 # the time sits on a strip above the frame, never over a label
+    try:
+        fnt = ImageFont.truetype("C:/Windows/Fonts/consolab.ttf", 20)
+    except OSError:
+        fnt = ImageFont.load_default()
     for t in times:
         img = _grab(video, t)
         if img is None:
@@ -452,13 +456,11 @@ def sheet(video, out, calls=None, grid=False, step=0.5, cols=3, width=480):
             img.alpha_composite(frame(calls, t))
         if grid:
             _draw_grid(img)
-        img = img.convert("RGB").resize((width, round(width * CH / CW)), Image.LANCZOS)
-        d = ImageDraw.Draw(img)
-        fnt = ImageFont.truetype("C:/Windows/Fonts/consolab.ttf", 20)
-        box = d.textbbox((width - 80, 6), f"{t:4.1f}s", font=fnt)
-        d.rectangle((box[0] - 5, box[1] - 4, box[2] + 5, box[3] + 4), fill=(0, 0, 0))
-        d.text((width - 80, 6), f"{t:4.1f}s", font=fnt, fill=(255, 212, 0))
-        tiles.append(img)
+        pic = img.convert("RGB").resize((width, round(width * CH / CW)), Image.LANCZOS)
+        tile = Image.new("RGB", (width, pic.height + strip), (0, 0, 0))
+        tile.paste(pic, (0, strip))
+        ImageDraw.Draw(tile).text((6, 3), f"{t:4.1f}s", font=fnt, fill=(255, 212, 0))
+        tiles.append(tile)
     if not tiles:
         return None
     w, h, gap = tiles[0].width, tiles[0].height, 6
@@ -472,12 +474,16 @@ def sheet(video, out, calls=None, grid=False, step=0.5, cols=3, width=480):
 
 
 def end_at_shot(calls, shot_times, min_show=1.2):
-    """A pin never stays on after its shot changes (the thing it points at is gone): its end comes forward to
-    the next shot change, unless that would show it for under min_show seconds."""
+    """A pin lives inside one shot (the thing it points at is gone after a cut): a shot change soon after its
+    start moves the start past it (most of the showing is in the new shot), and its end comes forward to the
+    next shot change after that."""
     for c in calls:
         if not c.get("emoji"):
             continue
         s, e = float(c["start"]), float(c["end"])
+        early = [t for t in shot_times if s < t < s + min_show and e - t >= min_show]
+        if early:
+            s = c["start"] = round(early[-1] + 0.05, 2)
         nxt = [t for t in shot_times if s + min_show <= t < e]
         if nxt:
             c["end"] = round(nxt[0] - 0.05, 2)
