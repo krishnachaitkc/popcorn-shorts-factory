@@ -1,0 +1,103 @@
+# -*- coding: utf-8 -*-
+"""Clip finder (clip_finder.py): ranking, subtitles and moments, offline."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import clip_finder as cf  # noqa: E402
+
+CONTENT = {"movie": "Raiders of the Lost Ark", "year": "1981", "highlight": "swordsman",
+           "fact": "In Raiders of the Lost Ark (1981), Indy shoots the swordsman because Harrison Ford had dysentery "
+                   "and could not film the scripted whip fight.",
+           "title": "Indy Shot the Swordsman Because Ford Was Sick"}
+
+
+def cand(vid, channel, title, verified=True, duration=160, views=1_000_000, cid=""):
+    return {"id": vid, "url": f"https://www.youtube.com/watch?v={vid}", "channel": channel, "channel_id": cid,
+            "verified": verified, "duration": duration, "views": views, "title": title}
+
+
+def test_official_scene_beats_popular_reuploads_and_reactions():
+    found = [
+        cand("a", "el toro", "Indiana Jones - Raiders Of The Lost Ark (1981) - Sword Fight", False, 17, 2_187_890),
+        cand("b", "Mixed Reactions", "Reactors Reaction To The Shortest Boss Fight | Raiders Of The Lost Ark (1981)",
+             True, 974, 44_480),
+        cand("c", "Movieclips", "Raiders of the Lost Ark (1/10) Movie CLIP - The Boulder Chase (1981) HD"),
+        cand("d", "Movieclips", "Raiders of the Lost Ark (3/10) Movie CLIP - Sword vs. Gun (1981) HD",
+             cid="UC3gNmTGu-TTbFPpfSs5kNkg"),
+        cand("e", "Some Fan", "Raiders of the Lost Ark FULL MOVIE", False, 6900, 9_000_000),
+    ]
+    ranked = cf.rank(found, CONTENT)
+    assert [c["id"] for c in ranked[:2]] == ["d", "c"]           # the right official scene first
+    assert ranked[0]["official"] and not next(c for c in ranked if c["id"] == "a")["official"]
+    assert next(c for c in ranked if c["id"] == "b")["score"] < 0  # reactions sink
+    assert ranked[-1]["id"] in ("b", "e")
+
+
+def test_a_copycat_with_an_official_name_needs_the_badge():
+    assert cf.official("Movieclips", "", True)
+    assert not cf.official("Movieclips", "", False)
+    assert cf.official("Anything", "UC3gNmTGu-TTbFPpfSs5kNkg", False)     # a trusted id needs no badge
+
+
+def test_words_meet_at_their_stem():
+    assert cf.stem("swordsman") == cf.stem("swords") == cf.stem("sword") == "sword"
+    keys = cf.keywords(CONTENT)
+    assert "sword" in keys and keys["sword"] >= 2 and "raiders" not in keys and "1981" not in keys
+
+
+VTT = """WEBVTT
+Kind: captions
+Language: en
+
+00:00:01.000 --> 00:00:03.000
+Where is the <c>ark</c>?
+
+00:00:40.500 --> 00:00:42.000
+- Give me the whip!
+
+00:00:42.000 --> 00:00:44.000
+Throw me the idol.
+
+00:00:42.000 --> 00:00:44.000
+Throw me the idol.
+
+00:01:20.000 --> 00:01:22.500
+He pulls out the sword and the crowd backs off.
+"""
+
+
+def test_subtitles_are_parsed_and_the_fact_words_found():
+    cues = cf.parse_vtt(VTT)
+    assert cues[0] == {"start": 1.0, "end": 3.0, "text": "Where is the ark?"}
+    assert len(cues) == 4                                            # repeated rolling lines collapse
+    found = cf.moments(cues, cf.keywords(CONTENT))
+    assert found and found[0]["start"] == 79.0 and "sword" in found[0]["words"]
+    assert any("whip" in m["words"] for m in found)
+
+
+def test_queries_carry_the_film_and_the_fact():
+    qs = cf.queries(CONTENT)
+    assert qs[0].startswith("Raiders of the Lost Ark 1981 swordsman")
+    assert all("Raiders of the Lost Ark" in q for q in qs)
+
+
+JP = {"movie": "Jurassic Park", "year": "1993", "highlight": "guitar string",
+      "fact": "In Jurassic Park (1993), the rippling water glass was not a computer effect. Michael Lantieri ran a "
+              "guitar string through the car floor and plucked it.",
+      "title": "Jurassic Park's Rippling Water Was Made With a Guitar String"}
+
+
+def test_the_scene_on_screen_beats_the_making_of_and_the_sequel():
+    found = [
+        cand("seq", "Movieclips", "The Lost World: Jurassic Park (8/10) Movie CLIP - Backyard Dino (1997) HD"),
+        cand("rex", "Jurassic World", "The T. rex Escapes the Paddock in 4K HDR | Jurassic Park", duration=487),
+        cand("diy", "dredimura", "I Recreated Jurassic Park's Water Ripple... With Guitar", False, 738),
+        cand("how", "Fandor", "How The Famous Water Cup Scene In Jurassic Park Was Shot", True, 92),
+    ]
+    ranked = cf.rank(found, JP, scene="water glass T-Rex")
+    assert ranked[0]["id"] == "rex"                                   # what viewers saw
+    assert next(c for c in ranked if c["id"] == "seq")["score"] < ranked[0]["score"] - 40   # another year
+    top = ranked[0]["score"]
+    assert all(next(c for c in ranked if c["id"] == k)["score"] < top - 60 for k in ("diy", "how"))  # making-of sinks
+    assert cf.queries(JP, "water glass T-Rex")[0] == "Jurassic Park 1993 movie clip water glass T-Rex"

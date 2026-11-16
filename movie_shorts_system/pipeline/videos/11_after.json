@@ -1,0 +1,458 @@
+{
+  "id": "11_after",
+  "status": "clip_ready",
+  "spare": true,
+  "content": {
+    "date": "2026-11-17",
+    "slot": "",
+    "movie": "After the Sunset",
+    "year": "2004",
+    "fact": "In After the Sunset (2004), the scene of Pierce Brosnan and Woody Harrelson sharing one bed was their first day of shooting. Salma Hayek wasn't working that day, but came to set to spy on them.",
+    "highlight": "first day of shooting",
+    "title": "After the Sunset's bed scene was Brosnan and Harrelson's first day",
+    "comment": "Nothing breaks the ice with a new co-star like waking up cuddling on day one. Salma showing up on her day off just to watch is the most relatable move in the movie.",
+    "emotion": "",
+    "background": "",
+    "clip_path": "clips/11_after.mp4",
+    "clip_crop": "none",
+    "disclosure": "yes",
+    "notes": " | scene: After the Sunset (2004), the Bahamas villa bedroom: wide two-shot of Pierce Brosnan (Max) and Woody Harrelson (Stan) in the same bed, both men visible under the same covers, waking up side by side — Harrelson in his dark suit and tie, Brosnan in a lightweight shirt — then the double take and bickering as they realize who they are next to. Card payoff is the two actors' first day of shooting together, so the cut needs both faces in that one bed in a single continuous take.",
+    "top_emoji": "🎬",
+    "comment_emoji": "😳",
+    "duration": "9",
+    "fact_source_url": "https://movieweb.com/salma-hayek-and-pierce-brosnan-talk-about-after-the-sunset/",
+    "fact_source_2": "https://www.pluggedin.com/movie-reviews/afterthesunset/",
+    "clip_source": "https://www.youtube.com/watch?v=8P8TlZ4QIOM&t=6s",
+    "description": "Brosnan called the sequence \"pretty silly, but it's endearing,\" and Hayek said she walked in and found it \"so funny.\" In the film, Max ends up in Stan's hotel bed after Lola kicks him out for the night.",
+    "cta_caption": "",
+    "cta_emoji": "",
+    "outfit": "",
+    "slot_type": "proven",
+    "inspired_by": "https://www.youtube.com/shorts/sTsx4Ae7TH8",
+    "series": "on_set",
+    "callouts": "[{\"start\": 1.5, \"end\": 3.2, \"emoji\": \"🎭\", \"at\": [480, 563], \"label\": \"BROSNAN & HARRELSON\"}]",
+    "clip_channel": "Daniel Peichic"
+  },
+  "backing": {
+    "kind": "hit",
+    "ref": "https://www.youtube.com/shorts/sTsx4Ae7TH8",
+    "note": "JustSpoody: 15,000,000 views, 189.9x its median",
+    "source": "competitor_hit",
+    "score": 151.5,
+    "idea": "Woody Harrelson had to hug Salma Hayek, but did this | After the Sunset (2004)",
+    "sources_agreeing": "1",
+    "x_median": 189.9
+  },
+  "checks": {
+    "facts": {
+      "verdict": "pass",
+      "method": "quote proof",
+      "problems": [],
+      "warnings": [],
+      "statements": [
+        {
+          "id": "S1",
+          "part": "card",
+          "text": "In After the Sunset (2004), the scene of Pierce Brosnan and Woody Harrelson sharing one bed was their first day of shooting.",
+          "must_prove": true,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "You spend almost as much time in bed with Woody Harrelson as you do with Salma.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "That was our first day of work, the sequence with Woody and I.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "Pierce Brosnan as Max Burdett; ... Woody Harrelson as Stanley Lloyd",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "When Max stays at Lloyd’s hotel after Lola kicks him out one night, he and Lloyd sleep in the same bed, shirtless.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S2",
+          "part": "card",
+          "text": "Salma Hayek wasn't working that day, but came to set to spy on them.",
+          "must_prove": true,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "It was the first day and I wasn't working. I came to spy on them.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "I walked in and saw them.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S3",
+          "part": "title",
+          "text": "After the Sunset's bed scene was Brosnan and Harrelson's first day",
+          "must_prove": true,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "You spend almost as much time in bed with Woody Harrelson as you do with Salma.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "That was our first day of work, the sequence with Woody and I.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "When Max stays at Lloyd’s hotel after Lola kicks him out one night, he and Lloyd sleep in the same bed, shirtless.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S4",
+          "part": "take",
+          "text": "Nothing breaks the ice with a new co-star like waking up cuddling on day one.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "That was our first day of work, the sequence with Woody and I.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "FBI agents show up the next morning and find them together.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "Lloyd’s arm is draped over Max when they arrive",
+              "found": true
+            }
+          ],
+          "note": "The 'breaks the ice' part is our opinion. The facts inside it (waking up cuddled, shot on day one) are backed by the quotes."
+        },
+        {
+          "id": "S5",
+          "part": "take",
+          "text": "Salma showing up on her day off just to watch is the most relatable move in the movie.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "It was the first day and I wasn't working. I came to spy on them.",
+              "found": true
+            }
+          ],
+          "note": "'Most relatable move' is our opinion. The fact that she came on her day off to watch is backed."
+        },
+        {
+          "id": "S6",
+          "part": "description",
+          "text": "Brosnan called the sequence \"pretty silly, but it's endearing,\" and Hayek said she walked in and found it \"so funny.\" In the film, Max ends up in Stan's hotel bed after Lola kicks him out for the night.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "I thought it was pretty silly, but it's endearing and engaging.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "I walked in and saw them. It was so funny.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "Woody Harrelson as Stanley Lloyd",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "When Max stays at Lloyd’s hotel after Lola kicks him out one night, he and Lloyd sleep in the same bed, shirtless.",
+              "found": true
+            }
+          ],
+          "note": "The sources call the character Stanley Lloyd; 'Stan' is a normal short form of Stanley."
+        }
+      ],
+      "fixable": true,
+      "fix_hint": "",
+      "sources": [
+        {
+          "n": 1,
+          "url": "https://movieweb.com/salma-hayek-and-pierce-brosnan-talk-about-after-the-sunset/",
+          "site": "movieweb.com",
+          "sha256": "1c6024f425fe9401",
+          "fetched_at": "2026-11-15T19:16:38Z"
+        },
+        {
+          "n": 2,
+          "url": "https://www.pluggedin.com/movie-reviews/afterthesunset/",
+          "site": "pluggedin.com",
+          "sha256": "8a5dfc3297bd6c91",
+          "fetched_at": "2026-11-15T19:16:38Z"
+        }
+      ],
+      "at": "2026-11-15T19:18:38Z",
+      "by": "checker"
+    }
+  },
+  "render": {},
+  "upload": {},
+  "metrics": {},
+  "rejected": null,
+  "history": [
+    {
+      "at": "2026-11-15T19:06:42Z",
+      "by": "planner",
+      "event": "create",
+      "to": "idea",
+      "note": "lead pool score 151.5"
+    },
+    {
+      "at": "2026-11-15T19:06:42Z",
+      "by": "planner",
+      "event": "edit",
+      "fields": [
+        "inspired_by"
+      ]
+    },
+    {
+      "at": "2026-11-15T19:13:16Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "fact",
+        "highlight",
+        "title",
+        "comment",
+        "description",
+        "series",
+        "fact_source_url",
+        "fact_source_2",
+        "top_emoji",
+        "comment_emoji",
+        "notes"
+      ],
+      "note": "written by the Maker"
+    },
+    {
+      "at": "2026-11-15T19:13:16Z",
+      "by": "maker",
+      "event": "advance",
+      "from": "idea",
+      "to": "drafted",
+      "note": "I couldn't prove the idea's claim, so I replaced it. The competitor short only says Harrelson \"had to hug Salma Hayek, but did this\". I found no source on any site that describes a Harrelson–Hayek hug"
+    },
+    {
+      "at": "2026-11-15T19:18:38Z",
+      "by": "checker",
+      "event": "record",
+      "section": "facts"
+    },
+    {
+      "at": "2026-11-15T19:18:38Z",
+      "by": "checker",
+      "event": "advance",
+      "from": "drafted",
+      "to": "fact_checked",
+      "note": "every statement proven by a quote found in its source"
+    },
+    {
+      "at": "2026-11-16T04:22:09Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "notes"
+      ],
+      "note": "no clip shows it: a new search"
+    },
+    {
+      "at": "2026-11-16T05:25:54Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "notes"
+      ],
+      "note": "no clip shows it: a new search"
+    },
+    {
+      "at": "2026-11-16T06:08:24Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "notes"
+      ],
+      "note": "no clip shows it: a new search"
+    },
+    {
+      "at": "2026-11-16T07:20:44Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "notes"
+      ],
+      "note": "no clip shows it: a new search"
+    },
+    {
+      "at": "2026-11-16T08:20:00Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "notes"
+      ],
+      "note": "no clip shows it: a new search"
+    },
+    {
+      "at": "2026-11-16T09:19:05Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "notes"
+      ],
+      "note": "no clip shows it: a new search"
+    },
+    {
+      "at": "2026-11-16T11:13:13Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "clip_path",
+        "clip_crop",
+        "duration",
+        "clip_source",
+        "clip_channel"
+      ],
+      "note": "cut 6.0s +9.0s from Daniel Peichic"
+    },
+    {
+      "at": "2026-11-16T11:13:13Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "callouts",
+        "top_emoji",
+        "comment_emoji"
+      ],
+      "note": "emoji pin: Same bed"
+    },
+    {
+      "at": "2026-11-16T11:13:13Z",
+      "by": "maker",
+      "event": "advance",
+      "from": "fact_checked",
+      "to": "clip_ready",
+      "note": "Every Movieclips and Rotten Tomatoes candidate here is the wrong film — their frame sheets show Ethan Hawke and Julie Delpy in Before Sunset (2004), so a cut from them would be a different movie entir"
+    },
+    {
+      "at": "2026-11-16T11:20:50Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "render"
+    },
+    {
+      "at": "2026-11-16T11:20:50Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "preflight"
+    },
+    {
+      "at": "2026-11-16T11:20:50Z",
+      "by": "renderer",
+      "event": "advance",
+      "from": "clip_ready",
+      "to": "rendered",
+      "note": "clip comes from 'Daniel Peichic', not an official studio or licensed channel; re-used uploads are the highest reuse risk; the presenter's face sits under YouTube's bottom text on a phone"
+    },
+    {
+      "at": "2026-11-16T12:05:46Z",
+      "by": "t3",
+      "event": "sent back for a fix",
+      "from": "rendered",
+      "to": "clip_ready",
+      "note": "round 1 of 3: pin_ok: the SAME BED pin sits on a bar scene; there is no bed on screen"
+    },
+    {
+      "at": "2026-11-16T12:33:49Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "callouts"
+      ],
+      "note": "fix: None of the candidate clips shows the bed, so I kept the bar two-shot of Brosnan and Harrelson and swapped the SAME BED pin for a \"BROSNAN & HARRELSON\" pin limited to the window where both are on screen."
+    },
+    {
+      "at": "2026-11-16T12:55:12Z",
+      "by": "checker",
+      "event": "sent back for a fix",
+      "from": "clip_ready",
+      "to": "clip_ready",
+      "note": "round 1 of 3: No bed and no bedroom anywhere in the clip. The card's moment is the Bahamas villa bedroom wide two-shot of Max and Stan under the same covers plus the double take; the sheet contains zero frames of a bed, covers, pillows or any interior bedroom.; The clip is two unrelated blocks spliced together with a jump: 0.00-1.00 s is an outdoor close-up of one bearded man against greenery (drinking at a table), 1.50-5.50 s is a completely different interior — a tiki bar with a lit table lamp, a bartender at the back, one man in a Hawaiian shirt, the other dark-haired with a shell necklace in an open light shirt — and 6.00-8.50 s cuts back to the identical outdoor close-up. There is no continuous take and the opening shot is visibly reused at the tail.; The pin window 1.5-3.2 s lands on the bar two-shot, not the bed scene, so the label sits on footage that is not the moment being described. Both men's faces are large and centrally framed throughout that window, so the pin cannot be off every face; with x/y unset it defaults to centre, directly over their heads."
+    }
+  ],
+  "rescue": {
+    "rounds": 1,
+    "log": [
+      {
+        "at": "2026-11-16T12:05:46Z",
+        "gate": "final look",
+        "by": "t3",
+        "problems": [
+          "pin_ok: the SAME BED pin sits on a bar scene; there is no bed on screen"
+        ],
+        "hint": "Use the shot of Brosnan and Harrelson in the one bed if any candidate shows it; otherwise keep a shot of both actors and let the pin name them, not SAME BED."
+      },
+      {
+        "at": "2026-11-16T12:55:12Z",
+        "gate": "clip check",
+        "by": "checker",
+        "problems": [
+          "No bed and no bedroom anywhere in the clip. The card's moment is the Bahamas villa bedroom wide two-shot of Max and Stan under the same covers plus the double take; the sheet contains zero frames of a bed, covers, pillows or any interior bedroom.",
+          "The clip is two unrelated blocks spliced together with a jump: 0.00-1.00 s is an outdoor close-up of one bearded man against greenery (drinking at a table), 1.50-5.50 s is a completely different interior — a tiki bar with a lit table lamp, a bartender at the back, one man in a Hawaiian shirt, the other dark-haired with a shell necklace in an open light shirt — and 6.00-8.50 s cuts back to the identical outdoor close-up. There is no continuous take and the opening shot is visibly reused at the tail.",
+          "The pin window 1.5-3.2 s lands on the bar two-shot, not the bed scene, so the label sits on footage that is not the moment being described. Both men's faces are large and centrally framed throughout that window, so the pin cannot be off every face; with x/y unset it defaults to centre, directly over their heads.",
+          "No pin overlay is visible in the frame sheet at 1:50-3:20 or anywhere else, so the pin is either missing, off-screen or mis-timed — in all three cases it does not read on the frame it is supposed to label.",
+          "The two men in the bar are not the card's pairing either: the bed pair is Brosnan (Max) in a lightweight shirt and Harrelson (Stan) in a dark suit and tie. Here the men are in a floral shirt with a tattooed forearm and an open grey shirt with a necklace — no suit, no tie, no Brosnan/Harrelson two-shot."
+        ],
+        "hint": "Re-cut from the real bed scene: the wide two-shot in the villa bedroom where both men are under the same covers and both faces stay visible in one continuous take through the wake-up, the double take and the bickering — no cutting away to bars or daytime exteriors. If the bed footage is not in the clip folder at all, the wrong clip was pulled and it must be re-sourced. Then retime the 🎭 BROSNAN & HARRELSON pin onto that two-shot and give it explicit x/y in the empty space between or above their heads (headboard band) so it touches no face, and verify the label reads on the frames it covers."
+      }
+    ],
+    "by_gate": {
+      "final look": 1,
+      "clip check": 1
+    },
+    "total": 2,
+    "open": true,
+    "gate": "clip check",
+    "max": 3,
+    "problems": [
+      "No bed and no bedroom anywhere in the clip. The card's moment is the Bahamas villa bedroom wide two-shot of Max and Stan under the same covers plus the double take; the sheet contains zero frames of a bed, covers, pillows or any interior bedroom.",
+      "The clip is two unrelated blocks spliced together with a jump: 0.00-1.00 s is an outdoor close-up of one bearded man against greenery (drinking at a table), 1.50-5.50 s is a completely different interior — a tiki bar with a lit table lamp, a bartender at the back, one man in a Hawaiian shirt, the other dark-haired with a shell necklace in an open light shirt — and 6.00-8.50 s cuts back to the identical outdoor close-up. There is no continuous take and the opening shot is visibly reused at the tail.",
+      "The pin window 1.5-3.2 s lands on the bar two-shot, not the bed scene, so the label sits on footage that is not the moment being described. Both men's faces are large and centrally framed throughout that window, so the pin cannot be off every face; with x/y unset it defaults to centre, directly over their heads.",
+      "No pin overlay is visible in the frame sheet at 1:50-3:20 or anywhere else, so the pin is either missing, off-screen or mis-timed — in all three cases it does not read on the frame it is supposed to label.",
+      "The two men in the bar are not the card's pairing either: the bed pair is Brosnan (Max) in a lightweight shirt and Harrelson (Stan) in a dark suit and tie. Here the men are in a floral shirt with a tattooed forearm and an open grey shirt with a necklace — no suit, no tie, no Brosnan/Harrelson two-shot."
+    ],
+    "hint": "Re-cut from the real bed scene: the wide two-shot in the villa bedroom where both men are under the same covers and both faces stay visible in one continuous take through the wake-up, the double take and the bickering — no cutting away to bars or daytime exteriors. If the bed footage is not in the clip folder at all, the wrong clip was pulled and it must be re-sourced. Then retime the 🎭 BROSNAN & HARRELSON pin onto that two-shot and give it explicit x/y in the empty space between or above their heads (headboard band) so it touches no face, and verify the label reads on the frames it covers.",
+    "at": "2026-11-16T12:55:12Z"
+  }
+}

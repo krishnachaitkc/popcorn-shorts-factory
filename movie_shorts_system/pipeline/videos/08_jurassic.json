@@ -1,0 +1,634 @@
+{
+  "id": "08_jurassic",
+  "status": "qc_passed",
+  "spare": false,
+  "content": {
+    "date": "2026-11-22",
+    "slot": "5",
+    "movie": "Jurassic Park",
+    "year": "1993",
+    "fact": "In Jurassic Park (1993), the rippling cup of water was not a computer effect. Special-effects supervisor Michael Lantieri rigged a guitar string in the car and plucked it to make the cup ripple.",
+    "highlight": "guitar string",
+    "title": "Jurassic Park's Rippling Water Was Made With a Guitar String",
+    "comment": "A guitar string, a cup of water, and one very patient effects supervisor. No CGI needed for the moment that made the T. rex feel close.",
+    "emotion": "auto",
+    "background": "cool",
+    "clip_path": "clips/08_jurassic.mp4",
+    "clip_crop": "none",
+    "disclosure": "yes",
+    "notes": "First publish batch; fact verified 2 sources; official Jurassic World channel clip",
+    "top_emoji": "💧",
+    "comment_emoji": "🎸",
+    "duration": "10",
+    "fact_source_url": "https://www.koimoi.com/hollywood-news/did-you-know-the-iconic-water-ripple-scene-in-jurassic-park-was-created-with-a-guitar-string-heres-how-they-did-it/",
+    "fact_source_2": "https://screenrant.com/jurassic-park-rippling-water-effect-t-rex-difficult-filmed/",
+    "clip_source": "https://www.youtube.com/watch?v=Rc_i5TKdmhs&t=17s",
+    "description": "The famous rippling cup was practical. A plucked guitar string rigged in the car did the work, not CGI. Michael Lantieri found the trick by putting a glass on a guitar.",
+    "cta_caption": "",
+    "cta_emoji": "",
+    "outfit": "",
+    "slot_type": "experiment",
+    "inspired_by": "",
+    "series": "how_they_did_it",
+    "callouts": "[{\"start\": 1.0, \"end\": 5.0, \"emoji\": \"🎸\", \"at\": [528, 384], \"label\": \"GUITAR STRING\"}]",
+    "clip_channel": "Jurassic World"
+  },
+  "backing": {
+    "kind": "manual",
+    "note": "picked by hand before the planner existed"
+  },
+  "checks": {
+    "facts": {
+      "verdict": "pass",
+      "method": "quote proof",
+      "problems": [],
+      "warnings": [],
+      "statements": [
+        {
+          "id": "S1",
+          "part": "card",
+          "text": "In Jurassic Park (1993), the rippling cup of water was not a computer effect.",
+          "must_prove": true,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "But hold up—this wasn’t some fancy CGI trickery.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "Director Steven Spielberg, always a master of practical effects, turned to Special Effects Supervisor Michael Lantieri to conjure up this iconic moment without breaking the bank on CGI.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "To accomplish the final shot, Lantieri ran a guitar string from the cup through the floor of the car, then tuned it and plucked.",
+              "found": true
+            }
+          ],
+          "note": "Source 2 does not use the word CGI but says the final shot was done with a physically rigged, plucked guitar string, i.e. a practical effect."
+        },
+        {
+          "id": "S2",
+          "part": "card",
+          "text": "Special-effects supervisor Michael Lantieri rigged a guitar string in the car and plucked it to make the cup ripple.",
+          "must_prove": true,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "Special Effects Supervisor Michael Lantieri",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "He attached a guitar string to the dashboard of the Ford Explorer in the film and plucked it like a rock star at just the right moment to create that mesmerizing ripple.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "To accomplish the final shot, Lantieri ran a guitar string from the cup through the floor of the car, then tuned it and plucked.",
+              "found": true
+            }
+          ],
+          "note": "The sources differ on where the string was fixed (dashboard vs. through the floor), so 'in the car' is the right level of detail. Keep it that way."
+        },
+        {
+          "id": "S3",
+          "part": "title",
+          "text": "Jurassic Park's Rippling Water Was Made With a Guitar String",
+          "must_prove": true,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "Iconic Water Ripple Scene in Jurassic Park Was Created with a Guitar String",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "To accomplish the final shot, Lantieri ran a guitar string from the cup through the floor of the car, then tuned it and plucked.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S4",
+          "part": "take",
+          "text": "A guitar string, a cup of water, and one very patient effects supervisor.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 2,
+              "text": "Per Great Big Story, Lantieri and his team worked for three weeks to ensure the ripples from this scene matched Steven Spielberg's vision for the effect.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "To accomplish the final shot, Lantieri ran a guitar string from the cup through the floor of the car, then tuned it and plucked.",
+              "found": true
+            }
+          ],
+          "note": "'Very patient' is our take, backed by the three weeks of work. The guitar string and the cup are facts from the sources."
+        },
+        {
+          "id": "S5",
+          "part": "take",
+          "text": "No CGI needed for the moment that made the T. rex feel close.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "But hold up—this wasn’t some fancy CGI trickery.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "Having the water ripples match the thuds of the T-Rex's footsteps was imperative to creating that sense of impending doom, which is why Spielberg placed so much emphasis on getting it just right.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S6",
+          "part": "description",
+          "text": "The famous rippling cup was practical.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "Director Steven Spielberg, always a master of practical effects, turned to Special Effects Supervisor Michael Lantieri to conjure up this iconic moment without breaking the bank on CGI.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "To accomplish the final shot, Lantieri ran a guitar string from the cup through the floor of the car, then tuned it and plucked.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S7",
+          "part": "description",
+          "text": "A plucked guitar string rigged in the car did the work, not CGI.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "He attached a guitar string to the dashboard of the Ford Explorer in the film and plucked it like a rock star at just the right moment to create that mesmerizing ripple.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "But hold up—this wasn’t some fancy CGI trickery.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "To accomplish the final shot, Lantieri ran a guitar string from the cup through the floor of the car, then tuned it and plucked.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S8",
+          "part": "description",
+          "text": "Michael Lantieri found the trick by putting a glass on a guitar.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "messing around with a guitar one night, I set a glass [on it] and started playing notes on a guitar and got to the right frequency, a right note, and it did exactly what I wanted it to do.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "While playing with one of his guitars, Lantieri placed a drink on the face of the instrument.",
+              "found": true
+            }
+          ],
+          "note": ""
+        }
+      ],
+      "fixable": true,
+      "fix_hint": "",
+      "sources": [
+        {
+          "n": 1,
+          "url": "https://www.koimoi.com/hollywood-news/did-you-know-the-iconic-water-ripple-scene-in-jurassic-park-was-created-with-a-guitar-string-heres-how-they-did-it/",
+          "site": "koimoi.com",
+          "sha256": "38862b2321f3de6a",
+          "fetched_at": "2026-11-15T10:52:15Z"
+        },
+        {
+          "n": 2,
+          "url": "https://screenrant.com/jurassic-park-rippling-water-effect-t-rex-difficult-filmed/",
+          "site": "screenrant.com",
+          "sha256": "e099e46f68854a8f",
+          "fetched_at": "2026-11-15T10:52:17Z"
+        }
+      ],
+      "at": "2026-11-15T19:09:11Z",
+      "by": "checker"
+    },
+    "preflight": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "the presenter's face sits under YouTube's bottom text on a phone",
+        "picked by hand: the card has no backing evidence"
+      ],
+      "at": "2026-11-16T11:18:13Z",
+      "by": "renderer"
+    },
+    "qc": {
+      "verdict": "pass",
+      "answers": {
+        "first_frame_hooks": true,
+        "text_readable": true,
+        "right_moment": true,
+        "nothing_hidden": true,
+        "pin_ok": true,
+        "reaction_fits": true,
+        "no_glitches": true,
+        "worth_sharing": true
+      },
+      "problems": [],
+      "fix": "look",
+      "fix_hint": "",
+      "facts": {
+        "duration": 10.0,
+        "width": 1080,
+        "height": 1920,
+        "fps": 30.0,
+        "audio": true,
+        "loudness_lufs": -16.6
+      },
+      "warnings": [],
+      "at": "2026-11-16T11:27:48Z",
+      "by": "checker"
+    }
+  },
+  "render": {
+    "file": "out/08_jurassic.mp4",
+    "size_mb": 7.95,
+    "at": "2026-11-16T11:18:13Z",
+    "by": "renderer"
+  },
+  "upload": {},
+  "metrics": {},
+  "history": [
+    {
+      "at": "2026-11-15T09:44:57Z",
+      "by": "t3",
+      "event": "create",
+      "to": "idea",
+      "note": "imported from content.csv"
+    },
+    {
+      "at": "2026-11-15T09:44:57Z",
+      "by": "t3",
+      "event": "advance",
+      "from": "idea",
+      "to": "drafted",
+      "note": "imported"
+    },
+    {
+      "at": "2026-11-15T09:44:57Z",
+      "by": "t3",
+      "event": "advance",
+      "from": "drafted",
+      "to": "fact_checked",
+      "note": "imported"
+    },
+    {
+      "at": "2026-11-15T09:44:57Z",
+      "by": "t3",
+      "event": "advance",
+      "from": "fact_checked",
+      "to": "clip_ready",
+      "note": "imported"
+    },
+    {
+      "at": "2026-11-15T10:54:02Z",
+      "by": "t3",
+      "event": "reopen",
+      "from": "clip_ready",
+      "to": "drafted",
+      "note": "quote proof 2026-11-15: 'plastic cup' (take) is in neither source"
+    },
+    {
+      "at": "2026-11-15T12:53:30Z",
+      "by": "t3",
+      "event": "record",
+      "section": "facts"
+    },
+    {
+      "at": "2026-11-15T12:53:30Z",
+      "by": "t3",
+      "event": "sent back for a fix",
+      "from": "drafted",
+      "to": "drafted",
+      "note": "round 1 of 2: S4 is unsupported: 'plastic cup' is in neither source; the Checker's verdict is 'fail': S4 says a plastic cup; the sources say a cup of water, never plastic."
+    },
+    {
+      "at": "2026-11-15T19:04:42Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "comment"
+      ],
+      "note": "fix: Changed 'a plastic cup' to 'a cup of water' in the comment, which is the wording both sources use; nothing else changed."
+    },
+    {
+      "at": "2026-11-15T19:07:18Z",
+      "by": "checker",
+      "event": "record",
+      "section": "facts"
+    },
+    {
+      "at": "2026-11-15T19:07:18Z",
+      "by": "checker",
+      "event": "sent back for a fix",
+      "from": "drafted",
+      "to": "drafted",
+      "note": "round 2 of 2: S2 is unsupported: Both sources support the guitar string, the plucking, and Lantieri as the effects supervisor. 'Through the car floor' comes only from Source 2. Source 1 says the string was attached to the dashboard, so the card's location detail is contradicted and not proven by both.; S7 is unsupported: 'Not CGI' and 'guitar string' are supported. 'Through the car floor' appears only in Source 2 and is contradicted by Source 1, which says the string was attached to the dashboard.; the Checker's verdict is 'fail': S2 (card, must be proven by both sources) fails on one detail. Source 2 says Lantieri ran the guitar string \"through the floor of the car\", but Source 1 says he \"attached a guitar string to the dashboard of the Ford Explorer\". The sources disagree on where the string was, so \"through the car floor\" is not proven by both. S7 repeats the same disputed detail. The main fact is confirmed by both sources: a plucked guitar string, not CGI, made the cup ripple, and Lantieri was the special-effects supervisor."
+    },
+    {
+      "at": "2026-11-15T19:08:30Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "fact",
+        "description"
+      ],
+      "note": "fix: I took the disputed string location (\"through the car floor\") out of the card and the description and replaced it with \"rigged in the car\", which both sources support; I also changed \"water glass\" to \"cup of water\" to match the sources' wording."
+    },
+    {
+      "at": "2026-11-15T19:09:11Z",
+      "by": "checker",
+      "event": "record",
+      "section": "facts"
+    },
+    {
+      "at": "2026-11-15T19:09:11Z",
+      "by": "checker",
+      "event": "fixed",
+      "note": "passed fact_checked after 2 fix round(s)"
+    },
+    {
+      "at": "2026-11-15T19:09:11Z",
+      "by": "checker",
+      "event": "advance",
+      "from": "drafted",
+      "to": "fact_checked",
+      "note": "every statement proven by a quote found in its source"
+    },
+    {
+      "at": "2026-11-16T04:20:49Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "clip_path",
+        "clip_crop",
+        "duration",
+        "clip_source",
+        "clip_channel"
+      ],
+      "note": "cut 17.0s +10.0s from Jurassic World (official)"
+    },
+    {
+      "at": "2026-11-16T04:20:49Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "callouts",
+        "top_emoji",
+        "comment_emoji"
+      ],
+      "note": "emoji pin: Guitar string"
+    },
+    {
+      "at": "2026-11-16T04:20:49Z",
+      "by": "maker",
+      "event": "advance",
+      "from": "fact_checked",
+      "to": "clip_ready",
+      "note": "The official Jurassic World upload of the paddock scene opens with the cup-of-water beat. The frame sheet shows the dashboard cups at 0:16, a closer cup at 0:21 and a close-up of the cup at 0:27, then"
+    },
+    {
+      "at": "2026-11-16T04:29:42Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "render"
+    },
+    {
+      "at": "2026-11-16T04:29:42Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "preflight"
+    },
+    {
+      "at": "2026-11-16T04:29:42Z",
+      "by": "renderer",
+      "event": "advance",
+      "from": "clip_ready",
+      "to": "rendered",
+      "note": "the presenter's face sits under YouTube's bottom text on a phone; picked by hand: the card has no backing evidence"
+    },
+    {
+      "at": "2026-11-16T04:35:02Z",
+      "by": "checker",
+      "event": "record",
+      "section": "qc"
+    },
+    {
+      "at": "2026-11-16T04:35:02Z",
+      "by": "checker",
+      "event": "reject",
+      "from": "rendered",
+      "to": "rejected",
+      "note": "final look: still failing after 2 fix round(s): pin_ok: Is the emoji at the spot, small, off every face, and the label in a calm corner?; At 7.50 s the pin emoji is planted on the boy's face (cheek/jaw area, beside his mouth) instead of on an empty part of the shot; the pin is correct on the cup in the 1.60 s and 5.00 s frames, so this is a placement slip, not a design flaw.; The 'GUITAR STRING' label sits almost flush against the left frame edge in the 2.00 s frame, leaving no margin on a phone."
+    },
+    {
+      "at": "2026-11-16T05:40:27Z",
+      "by": "t3",
+      "event": "restored",
+      "from": "rejected",
+      "to": "rendered",
+      "note": "dropped by a bug: the fact check's 2 rounds also counted for the final look; a pin fix is a fixable detail"
+    },
+    {
+      "at": "2026-11-16T05:40:27Z",
+      "by": "checker",
+      "event": "sent back for a fix",
+      "from": "rendered",
+      "to": "clip_ready",
+      "note": "round 1 of 2: pin_ok: at 7.50 s the camera cuts to the boy and the guitar pin sits beside his mouth"
+    },
+    {
+      "at": "2026-11-16T06:02:53Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "callouts"
+      ],
+      "note": "fix: Ended the guitar pin at 5.0 s, just before the cut to the boy's close-up, keeping the same spot on the cup and the GUITAR STRING label."
+    },
+    {
+      "at": "2026-11-16T06:22:49Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "render"
+    },
+    {
+      "at": "2026-11-16T06:22:49Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "preflight"
+    },
+    {
+      "at": "2026-11-16T06:22:49Z",
+      "by": "renderer",
+      "event": "fixed",
+      "note": "passed rendered after 1 fix round(s)"
+    },
+    {
+      "at": "2026-11-16T06:22:49Z",
+      "by": "renderer",
+      "event": "advance",
+      "from": "clip_ready",
+      "to": "rendered",
+      "note": "the presenter's face sits under YouTube's bottom text on a phone; picked by hand: the card has no backing evidence"
+    },
+    {
+      "at": "2026-11-16T06:29:24Z",
+      "by": "checker",
+      "event": "record",
+      "section": "qc"
+    },
+    {
+      "at": "2026-11-16T06:29:24Z",
+      "by": "checker",
+      "event": "sent back for a fix",
+      "from": "rendered",
+      "to": "clip_ready",
+      "note": "round 2 of 2: nothing_hidden: Is nothing important under YouTube's buttons, title or progress bar (the drawn zones)?; The yellow \"HOW THEY DID IT\" tab is placed above the red dashed top safe line, i.e. inside the drawn top UI strip, so the phone's clock / YouTube's top icons can sit on top of it and clip it."
+    },
+    {
+      "at": "2026-11-16T09:29:02Z",
+      "by": "t3",
+      "event": "template fixed",
+      "note": "the final look's only problem was ours: the series tab sat under the phone's clock. The tab now sits inside the card; this round is given back"
+    },
+    {
+      "at": "2026-11-16T11:18:13Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "render"
+    },
+    {
+      "at": "2026-11-16T11:18:13Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "preflight"
+    },
+    {
+      "at": "2026-11-16T11:18:13Z",
+      "by": "renderer",
+      "event": "fixed",
+      "note": "passed rendered after 1 fix round(s)"
+    },
+    {
+      "at": "2026-11-16T11:18:13Z",
+      "by": "renderer",
+      "event": "advance",
+      "from": "clip_ready",
+      "to": "rendered",
+      "note": "the presenter's face sits under YouTube's bottom text on a phone; picked by hand: the card has no backing evidence"
+    },
+    {
+      "at": "2026-11-16T11:27:48Z",
+      "by": "checker",
+      "event": "record",
+      "section": "qc"
+    },
+    {
+      "at": "2026-11-16T11:27:48Z",
+      "by": "checker",
+      "event": "advance",
+      "from": "rendered",
+      "to": "qc_passed",
+      "note": "final look passed"
+    }
+  ],
+  "rescue": {
+    "rounds": 1,
+    "log": [
+      {
+        "at": "2026-11-15T12:53:30Z",
+        "gate": "fact check",
+        "by": "t3",
+        "problems": [
+          "S4 is unsupported: 'plastic cup' is in neither source",
+          "the Checker's verdict is 'fail': S4 says a plastic cup; the sources say a cup of water, never plastic."
+        ],
+        "hint": "The sources say a cup of water, never a plastic cup. Suggested take: 'A guitar string, a cup of water, and one very patient effects supervisor.'"
+      },
+      {
+        "at": "2026-11-15T19:07:18Z",
+        "gate": "fact check",
+        "by": "checker",
+        "problems": [
+          "S2 is unsupported: Both sources support the guitar string, the plucking, and Lantieri as the effects supervisor. 'Through the car floor' comes only from Source 2. Source 1 says the string was attached to the dashboard, so the card's location detail is contradicted and not proven by both.",
+          "S7 is unsupported: 'Not CGI' and 'guitar string' are supported. 'Through the car floor' appears only in Source 2 and is contradicted by Source 1, which says the string was attached to the dashboard.",
+          "the Checker's verdict is 'fail': S2 (card, must be proven by both sources) fails on one detail. Source 2 says Lantieri ran the guitar string \"through the floor of the car\", but Source 1 says he \"attached a guitar string to the dashboard of the Ford Explorer\". The sources disagree on where the string was, so \"through the car floor\" is not proven by both. S7 repeats the same disputed detail. The main fact is confirmed by both sources: a plucked guitar string, not CGI, made the cup ripple, and Lantieri was the special-effects supervisor."
+        ],
+        "hint": "Remove the string's location from S2 and S7, or make it vague, because the sources disagree (Source 1: attached to the dashboard of the Ford Explorer; Source 2: run from the cup through the floor of the car). Both sources support: \"Special-effects supervisor Michael Lantieri rigged a guitar string in the car and plucked it to make the cup of water ripple.\" For S7, use for example: \"A plucked guitar string hidden in the car did the work, not CGI.\" Everything else can stay as it is."
+      },
+      {
+        "at": "2026-11-16T05:40:27Z",
+        "gate": "final look",
+        "by": "checker",
+        "problems": [
+          "pin_ok: at 7.50 s the camera cuts to the boy and the guitar pin sits beside his mouth"
+        ],
+        "hint": "End the pin before the cut to the boy's close-up (it should show only while the cups are on screen, about 1.6-5.0 s). Keep the guitar emoji, its spot on the cup and the GUITAR STRING label."
+      },
+      {
+        "at": "2026-11-16T06:29:24Z",
+        "gate": "final look",
+        "by": "checker",
+        "problems": [
+          "nothing_hidden: Is nothing important under YouTube's buttons, title or progress bar (the drawn zones)?",
+          "The yellow \"HOW THEY DID IT\" tab is placed above the red dashed top safe line, i.e. inside the drawn top UI strip, so the phone's clock / YouTube's top icons can sit on top of it and clip it."
+        ],
+        "hint": "Move the \"HOW THEY DID IT\" tab down so its whole yellow box sits below the top dashed line (where the white fact card already starts), keeping the card and clip exactly where they are; everything else in the frame is clear of the drawn zones."
+      }
+    ],
+    "by_gate": {
+      "fact check": 2,
+      "final look": 1
+    },
+    "total": 2,
+    "open": false,
+    "gate": "final look",
+    "max": 2,
+    "problems": [
+      "nothing_hidden: Is nothing important under YouTube's buttons, title or progress bar (the drawn zones)?",
+      "The yellow \"HOW THEY DID IT\" tab is placed above the red dashed top safe line, i.e. inside the drawn top UI strip, so the phone's clock / YouTube's top icons can sit on top of it and clip it."
+    ],
+    "hint": "Move the \"HOW THEY DID IT\" tab down so its whole yellow box sits below the top dashed line (where the white fact card already starts), keeping the card and clip exactly where they are; everything else in the frame is clear of the drawn zones.",
+    "at": "2026-11-16T06:29:24Z"
+  }
+}

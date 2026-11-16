@@ -1,0 +1,85 @@
+{
+  "id": "09_role",
+  "built_at": "2026-11-16T11:00:03Z",
+  "movie": "Role Models (2008)",
+  "statements": [
+    {
+      "id": "S1",
+      "part": "card",
+      "text": "In Role Models (2008), the Wings hit Martin keeps singing was never by Wings.",
+      "must_prove": true
+    },
+    {
+      "id": "S2",
+      "part": "card",
+      "text": "A.D.",
+      "must_prove": true
+    },
+    {
+      "id": "S3",
+      "part": "card",
+      "text": "Miles, who plays Martin, co-wrote it, and the credits list Not Wings as the band.",
+      "must_prove": true
+    },
+    {
+      "id": "S4",
+      "part": "title",
+      "text": "The Role Models \"Wings hit\" was written by the guy singing it",
+      "must_prove": true
+    },
+    {
+      "id": "S5",
+      "part": "take",
+      "text": "\"Not Wings\" is the most honest band name ever printed in a credit roll.",
+      "must_prove": false
+    },
+    {
+      "id": "S6",
+      "part": "take",
+      "text": "Martin would still swear it charted in the '70s.",
+      "must_prove": false
+    },
+    {
+      "id": "S7",
+      "part": "description",
+      "text": "The song is \"Love Take Me Down (to the Streets),\" written by A.D.",
+      "must_prove": false
+    },
+    {
+      "id": "S8",
+      "part": "description",
+      "text": "Miles with Charles Gansa.",
+      "must_prove": false
+    },
+    {
+      "id": "S9",
+      "part": "description",
+      "text": "The end-credits version is sung by Joey Curatolo, a performer in a Beatles tribute band.",
+      "must_prove": false
+    }
+  ],
+  "text_hash": "01815bb706e1102c",
+  "sources": [
+    {
+      "n": 1,
+      "url": "https://en.wikipedia.org/wiki/Role_Models",
+      "file": "source1.txt",
+      "site": "wikipedia.org",
+      "title": "Role Models - Wikipedia",
+      "fetched_at": "2026-11-15T19:16:27Z",
+      "chars": 12256,
+      "sha256": "83b085fee9ffb65e"
+    },
+    {
+      "n": 2,
+      "url": "https://screenrant.com/role-models-9-behind-the-scenes-facts-about-the-paul-rudd-movie/",
+      "file": "source2.txt",
+      "site": "screenrant.com",
+      "title": "Role Models: 9 Behind-The-Scenes Facts About The Paul Rudd Movie",
+      "fetched_at": "2026-11-15T19:16:29Z",
+      "chars": 4735,
+      "sha256": "36efd17d9610df5a"
+    }
+  ],
+  "problems": []
+}

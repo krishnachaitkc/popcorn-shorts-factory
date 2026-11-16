@@ -1,0 +1,67 @@
+{
+  "id": "15_goonies",
+  "built_at": "2026-11-16T04:00:43Z",
+  "movie": "The Goonies (1985)",
+  "statements": [
+    {
+      "id": "S1",
+      "part": "card",
+      "text": "In The Goonies (1985), the Hebrew prayer Chunk recites when he realizes he has flagged down Jake Fratelli was Jeff Cohen's own ad-lib.",
+      "must_prove": true
+    },
+    {
+      "id": "S2",
+      "part": "title",
+      "text": "Chunk's Hebrew prayer in The Goonies was Jeff Cohen's ad-lib",
+      "must_prove": true
+    },
+    {
+      "id": "S3",
+      "part": "take",
+      "text": "Staring down a Fratelli, the kid skipped the screaming and went straight to praying.",
+      "must_prove": false
+    },
+    {
+      "id": "S4",
+      "part": "take",
+      "text": "Honestly, same.",
+      "must_prove": false
+    },
+    {
+      "id": "S5",
+      "part": "description",
+      "text": "The prayer wasn't Cohen's only trick as Chunk.",
+      "must_prove": false
+    },
+    {
+      "id": "S6",
+      "part": "description",
+      "text": "For the tearful confession to the Fratellis, he thought about his mom dying to make himself cry.",
+      "must_prove": false
+    }
+  ],
+  "text_hash": "b5b3c6a396812e97",
+  "sources": [
+    {
+      "n": 1,
+      "url": "https://www.cheatsheet.com/entertainment/the-goonies-jeff-cohen-thought-of-his-mom-dying-to-make-himself-cry-during-his-confession-scene-with-the-fratellis.html/",
+      "file": "source1.txt",
+      "site": "cheatsheet.com",
+      "title": "'The Goonies': Jeff Cohen Thought of His Mom Dying to Make Himself Cry During His Confession Scene With the Fratellis",
+      "fetched_at": "2026-11-16T03:40:32Z",
+      "chars": 3903,
+      "sha256": "233de7263a02c1ab"
+    },
+    {
+      "n": 2,
+      "url": "https://karliray.blog/2023/03/04/behind-the-scenes-saturday-the-goonies/comment-page-1/",
+      "file": "source2.txt",
+      "site": "karliray.blog",
+      "title": "Behind The Scenes Saturday: The Goonies",
+      "fetched_at": "2026-11-16T03:40:33Z",
+      "chars": 7109,
+      "sha256": "2de165d4d5f4502c"
+    }
+  ],
+  "problems": []
+}

@@ -1,0 +1,17 @@
+{
+  "commentator": {
+    "engine": "openbot",
+    "model": "deepseek/deepseek-v4-pro",
+    "effort": "high"
+  },
+  "checker": {
+    "engine": "commandcode",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "effort": "high"
+  },
+  "maker": {
+    "engine": "commandcode",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "effort": "high"
+  }
+}

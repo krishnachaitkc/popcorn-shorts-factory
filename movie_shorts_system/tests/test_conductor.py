@@ -1,0 +1,262 @@
+# -*- coding: utf-8 -*-
+"""Conductor, renderer and health monitor, offline: fake scripts, fake clock, a throwaway folder."""
+import json
+import os
+import sys
+import time
+import xml.dom.minidom
+from datetime import datetime
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import conductor as cd  # noqa: E402
+import health  # noqa: E402
+import pipeline as pl  # noqa: E402
+import planner  # noqa: E402
+
+IST = cd.IST
+
+
+@pytest.fixture
+def ws(tmp_path, monkeypatch):
+    for name, path in (("ROOT", tmp_path), ("PIPE", tmp_path / "pipeline"), ("CARDS", tmp_path / "pipeline" / "videos"),
+                       ("STATE", tmp_path / "pipeline" / "merge_state.json"),
+                       ("BACKUPS", tmp_path / "pipeline" / "backups"), ("CONTENT", tmp_path / "content.csv"),
+                       ("QUEUE", tmp_path / "out" / "upload_queue.csv"), ("UPLOAD_LOG", tmp_path / "uploads_log.csv"),
+                       ("ALERTS", tmp_path / "ops" / "alerts.jsonl")):
+        monkeypatch.setattr(pl, name, path)
+    state = tmp_path / "ops" / "state"
+    for name, path in (("ROOT", tmp_path), ("STATE_DIR", state), ("RUNS", state / "runs"),
+                       ("LOGS", tmp_path / "ops" / "logs"), ("CARD_DONE", state / "card_stages.json"),
+                       ("LOCK", state / "conductor.lock")):
+        monkeypatch.setattr(cd, name, path)
+    monkeypatch.setattr(health, "STATE_DIR", state)
+    monkeypatch.setattr(health, "HEALTH", state / "health.json")
+    monkeypatch.setattr(health, "POPPED", state / "popped.json")
+    monkeypatch.setitem(pl.CFG, "upload", {**pl.CFG.get("upload", {}), "live_enabled": False})
+    return tmp_path
+
+
+def at(hhmm, day="2026-11-17"):
+    return datetime.fromisoformat(f"{day}T{hhmm}").replace(tzinfo=IST)
+
+
+class Fake:
+    """Stands in for the scripts: records each call, fails the ones it is told to."""
+
+    def __init__(self, fail=()):
+        self.calls, self.fail = [], set(fail)
+
+    def __call__(self, args, timeout):
+        self.calls.append(" ".join(args))
+        return (1, "boom") if any(f in " ".join(args) for f in self.fail) else (0, "fine")
+
+
+def make_card(movie, status="idea", date="2026-11-18", slot="1", spare=False, hot=False, fix_wait=False):
+    backing = {"kind": "trend" if hot else "lead", "evidence": "test", "ref": "https://example.com/x", "score": 5}
+    card = pl.new(movie, "trend" if hot else "proven", backing, "planner", year="2000", spare=spare, date=date,
+                  slot="" if spare else slot)
+    card["status"] = status
+    card["history"].append({"at": pl.now(), "by": "t3", "event": "advance", "to": status})
+    if fix_wait:
+        card["rescue"] = {"open": True, "rounds": 1, "log": []}
+        card["history"].append({"at": pl.now(), "by": "checker", "event": "sent back for a fix", "to": status})
+    pl.save(card)
+    return card
+
+
+def test_a_day_resumes_without_doing_anything_twice(ws):
+    fake = Fake(fail=("reddit_miner",))
+    out = cd.run("daily", now=at("06:05"), runner=fake, health_check=False)
+    st = out["stages"]
+    assert st["numbers"] == "skipped"                    # nothing uploaded yet
+    assert st["hits"] == "skipped"                       # 2026-11-17 is a Tuesday
+    assert st["trends"] == "ok" and st["plan"] == "ok" and st["reddit"] == "failed"
+    assert st["pick_review"] == "waiting" and st["upload"] == "not yet"   # the morning runs back to back from 05:30
+    assert "planner.py plan --date 2026-11-18" in fake.calls
+    first = len(fake.calls)
+    out = cd.run("daily", now=at("07:05"), runner=fake, health_check=False)
+    assert out["stages"]["pick_review"] == "waiting"     # the AI roles come with step 12
+    again = fake.calls[first:]
+    assert again == ["reddit_miner.py"]                  # only the failed stage is tried again
+    cd.run("daily", now=at("08:05"), runner=fake, health_check=False)
+    cd.run("daily", now=at("09:05"), runner=fake, health_check=False)
+    assert fake.calls.count("reddit_miner.py") == 3      # three tries, then it gives up for the day
+    out = cd.run("daily", now=at("15:55"), runner=fake, health_check=False)
+    assert out["stages"]["upload"] == "skipped"          # not live: the launch decision
+    assert (ws / "ops" / "logs" / "2026-11-17" / "reddit.log").exists()
+
+
+def test_per_card_stages_run_once_per_version(ws):
+    a = make_card("Alien", status="drafted")
+    make_card("Brazil", status="drafted", slot="2", fix_wait=True)    # waiting for the Maker: left alone
+    fake = Fake()
+    cd.run("daily", now=at("08:35"), runner=fake, health_check=False)
+    assert [c for c in fake.calls if c.startswith("fact_report")] == [f"fact_report.py build {a['id']}"]
+    cd.run("daily", now=at("09:35"), runner=fake, health_check=False)
+    assert len([c for c in fake.calls if c.startswith("fact_report")]) == 1
+    card = pl.load(a["id"])
+    pl.edit(card, {"fact": "A new fact about the film."}, "maker")
+    pl.save(card)
+    cd.run("daily", now=at("10:35"), runner=fake, health_check=False)
+    assert len([c for c in fake.calls if c.startswith("fact_report")]) == 2   # it changed: built again
+
+
+def test_a_failing_card_is_set_aside_after_its_tries(ws):
+    a = make_card("Alien", status="drafted")
+    fake = Fake(fail=("fact_report",))
+    for h in ("08:35", "09:35", "10:35", "11:35"):
+        out = cd.run("daily", now=at(h), runner=fake, health_check=False)
+    assert len([c for c in fake.calls if c.startswith("fact_report")]) == 3
+    state = json.loads(cd.run_path("daily", "2026-11-17").read_text(encoding="utf-8"))
+    assert out["stages"]["fact_report"] == "failed" and a["id"] in state["stages"]["fact_report"]["detail"]
+
+
+def test_two_runs_never_overlap(ws):
+    with pl.lock(timeout=0, path=cd.LOCK):
+        out = cd.run("daily", now=at("06:05"), runner=Fake(), health_check=False)
+    assert out["busy"]
+
+
+def test_a_ready_spare_covers_a_stuck_slot_and_a_hot_pick_moves_on(ws):
+    s1, s2 = (str(s) for s in planner.slots_for(2))         # the day's two slots (US evening first)
+    slow = make_card("Alien", status="clip_ready", slot=s1)
+    hot = make_card("Brazil", status="drafted", slot=s2, hot=True)
+    ready = make_card("Casablanca", status="qc_passed", spare=True)
+    ready["backing"]["score"] = 9
+    pl.save(ready)
+    ready2 = make_card("Dune", status="qc_passed", spare=True)
+    moved = cd.reslot("2026-11-18")
+    slow, hot, ready, ready2 = (pl.load(c["id"]) for c in (slow, hot, ready, ready2))
+    assert slow["spare"] and not slow["content"]["slot"]
+    assert hot["content"]["date"] == "2026-11-19" and hot["content"]["slot"] == s1
+    assert {ready["content"]["slot"], ready2["content"]["slot"]} == {s1, s2} and not ready["spare"]
+    assert any("moves to 2026-11-19" in m for m in moved)
+
+
+def test_cleanup_removes_only_old_downloads(ws):
+    src = ws / "clips" / "_src"
+    src.mkdir(parents=True)
+    old, new = src / "old.mp4", src / "new.mp4"
+    old.write_bytes(b"x" * 10)
+    new.write_bytes(b"y")
+    past = time.time() - 20 * 86400
+    os.utime(old, (past, past))
+    facts = ws / "pipeline" / "facts" / "01_alien"
+    facts.mkdir(parents=True)
+    (facts / "source1.txt").write_text("evidence", encoding="utf-8")
+    os.utime(facts / "source1.txt", (past, past))
+    gone = cd.cleanup()
+    assert [p.name for p, _, _ in gone] == ["old.mp4"] and old.exists()      # a dry run removes nothing
+    cd.cleanup(apply=True)
+    assert not old.exists() and new.exists() and (facts / "source1.txt").exists()
+
+
+def test_task_xml_is_valid_and_silent():
+    for name in cd.TASKS:
+        doc = xml.dom.minidom.parseString(cd.task_xml(name).replace('encoding="UTF-16"', 'encoding="UTF-8"'))
+        cmd = doc.getElementsByTagName("Command")[0].firstChild.data
+        assert cmd.lower().endswith("pythonw.exe") or cmd.lower().endswith("python.exe")
+        assert doc.getElementsByTagName("WakeToRun")[0].firstChild.data == "true"
+    assert "<Friday/>" in cd.task_xml("Weekly") and "PT18H01M" in cd.task_xml("Daily")
+
+
+# ---------------------------------------------------------------- health
+
+def test_pop_ups_come_once_per_problem(ws):
+    checks = [health.check("Disk", "red", "1 GB free"), health.check("Job cards", "green", "fine")]
+    alerts = [{"level": "yellow", "title": "y"}, {"level": "red", "title": "Policy page changed", "detail": "d"}]
+    shown, popped = health.popups(checks, {}, alerts)
+    assert [t for t, _ in shown] == ["Popcorn Buddies: Policy page changed", "Popcorn Buddies: Disk is red"]
+    shown, popped = health.popups(checks, popped, alerts)
+    assert shown == []                                    # still red, already told
+    shown, popped = health.popups([health.check("Disk", "green", "ok")], popped, alerts)
+    shown, _ = health.popups(checks, popped, alerts)
+    assert [t for t, _ in shown] == ["Popcorn Buddies: Disk is red"]   # red again later: told again
+
+
+def test_overall_ignores_off_and_takes_the_worst():
+    assert health.overall([health.check("a", "off", ""), health.check("b", "green", "")]) == "green"
+    assert health.overall([health.check("a", "amber", ""), health.check("b", "red", "")]) == "red"
+
+
+def test_health_run_writes_the_file_and_pops_up(ws, monkeypatch):
+    pl.alert("red", "library", "YouTube changed a policy page", "details")
+    tasks = {n: {"installed": False, "status": "", "next": ""} for n in cd.TASKS}
+    shown = []
+    out = health.run(now=at("10:00"), notify_fn=lambda t, x: shown.append(t), tasks=tasks, free=2e9)
+    names = {c["name"]: c["level"] for c in out["checks"]}
+    assert names["Scheduler"] == "off" and names["Uploads"] == "off" and names["Disk"] == "red"
+    assert out["overall"] == "red" and len(shown) == 2
+    assert json.loads((ws / "ops" / "state" / "health.json").read_text(encoding="utf-8"))["overall"] == "red"
+    health.run(now=at("11:00"), notify_fn=lambda t, x: shown.append(t), tasks=tasks, free=2e9)
+    assert len(shown) == 2
+
+
+def test_a_given_up_upload_is_red(ws, monkeypatch):
+    cd.run_path("daily", "2026-11-17").parent.mkdir(parents=True)
+    cd.run_path("daily", "2026-11-17").write_text(json.dumps(
+        {"stages": {"upload": {"status": "failed", "tries": 3, "detail": "quota"}}}), encoding="utf-8")
+    assert health.check_run(at("15:00"), True)["level"] == "red"
+
+
+# ---------------------------------------------------------------- renderer
+
+def test_the_renderer_records_and_sends_back(ws, monkeypatch):
+    import renderer
+    monkeypatch.setattr(renderer, "ROOT", ws)
+    monkeypatch.setattr(pl, "merge", lambda *a, **k: [])
+    card = make_card("Alien", status="clip_ready")
+    card["content"].update(title="A title")
+    card["checks"]["facts"] = {"passed": True}
+    pl.save(card)
+    (ws / "out").mkdir(exist_ok=True)
+
+    def make(cid):
+        (ws / "out" / f"{cid}.mp4").write_bytes(b"0" * 1000)
+        return 0, "ok"
+
+    monkeypatch.setattr(pl, "missing_for", lambda c, s: [])
+    out = renderer.render(card["id"], make=make, check=lambda cid: {"passed": True, "errors": [], "warnings": []})
+    assert out["result"] == "rendered" and pl.load(card["id"])["status"] == "rendered"
+    other = make_card("Brazil", status="clip_ready", slot="2")
+    bad = {"passed": False, "errors": ["title is too similar to an earlier title"], "warnings": []}
+    out = renderer.render(other["id"], make=make, check=lambda cid: bad)
+    c = pl.load(other["id"])
+    assert out["result"] == "fix" and c["status"] == "drafted" and c["rescue"]["gate"] == "preflight"
+
+
+def test_a_started_day_is_finished_in_the_same_run(ws, monkeypatch):
+    """Sent back at the final look, fixed and rendered again, then passed: all in one run, not the next hour."""
+    monkeypatch.setattr(cd, "ai_ready", lambda: True)
+    monkeypatch.setattr(cd, "_clip_checked", lambda card: True)      # the clip check has its own test
+    card = make_card("Jaws", status="clip_ready")
+    looks = []
+
+    def runner(args, timeout):
+        line = " ".join(args)
+        c = pl.load(card["id"])
+        if line.startswith("renderer.py") and c["status"] == "clip_ready":
+            c["status"] = "rendered"
+            pl.log(c, "renderer", "advance", to="rendered")
+        elif "checker.qc" in line and c["status"] == "rendered":
+            looks.append(1)
+            c["status"] = "clip_ready" if len(looks) == 1 else "qc_passed"
+            pl.log(c, "checker", "advance", to=c["status"])
+        pl.save(c)
+        return 0, "fine"
+    cd.run("daily", now=at("06:05"), runner=runner, health_check=False)
+    assert pl.load(card["id"])["status"] == "qc_passed" and len(looks) == 2
+
+
+def test_a_cut_the_checker_has_not_passed_is_not_rendered(ws, monkeypatch):
+    """Wrong clips once went clip_ready -> rendered unchecked: render now waits for the clip check."""
+    monkeypatch.setattr(cd, "ai_ready", lambda: True)
+    monkeypatch.setattr(cd, "_clip_checked", lambda card: False)
+    make_card("Jaws", status="clip_ready")
+    fake = Fake()
+    cd.run("daily", now=at("06:05"), runner=fake, health_check=False)
+    assert not any(c.startswith("renderer.py") for c in fake.calls)
+    assert any("ai.py checker.clip" in c for c in fake.calls)

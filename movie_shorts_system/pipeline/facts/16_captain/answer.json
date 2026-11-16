@@ -1,0 +1,117 @@
+{
+  "verdict": "pass",
+  "statements": [
+    {
+      "id": "S1",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "There was a crane on the deck which was another 150 feet up, so you’re probably 300 feet up from the water."
+        },
+        {
+          "source": 1,
+          "text": "And I wasn’t gonna do it."
+        },
+        {
+          "source": 2,
+          "text": "There was a crane on the deck which was another 150 feet up, so you’re probably 300 feet up from the water."
+        },
+        {
+          "source": 2,
+          "text": "And I wasn’t gonna do it."
+        },
+        {
+          "source": 2,
+          "text": "Grillo's Brock Rumlow first appeared in 2014's Captain America: The Winter Soldier"
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "But when Johansson said that she was doing the stunt, Grillo could no longer sit it out."
+        },
+        {
+          "source": 1,
+          "text": "And Scarlett Johansson said, 'Well I’m doing it!' So she went and did it, and then I had to do it."
+        },
+        {
+          "source": 2,
+          "text": "And Scarlett Johansson said, 'Well I’m doing it!' So she went and did it, and then I had to do it."
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "And Scarlett Johansson said, 'Well I’m doing it!' So she went and did it, and then I had to do it."
+        },
+        {
+          "source": 1,
+          "text": "they dropped us so that it looked like we were flying onto the boat"
+        },
+        {
+          "source": 2,
+          "text": "And Scarlett Johansson said, 'Well I’m doing it!' So she went and did it, and then I had to do it."
+        },
+        {
+          "source": 2,
+          "text": "they dropped us so that it looked like we were flying onto the boat"
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "verdict": "opinion",
+      "note": "our joke, states no fact"
+    },
+    {
+      "id": "S5",
+      "verdict": "opinion",
+      "note": "our reaction, states no fact"
+    },
+    {
+      "id": "S6",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "In a recent interview with Collider, Grillo revealed some of the stunts in his career that he almost didn’t do."
+        },
+        {
+          "source": 1,
+          "text": "He explains that the aircraft carrier was around 150 feet above the water, and they were attached to a crane that was another 150 feet up from the carrier"
+        },
+        {
+          "source": 1,
+          "text": "And it was pitch black! It was nighttime."
+        },
+        {
+          "source": 2,
+          "text": "Grillo told Collider."
+        }
+      ]
+    },
+    {
+      "id": "S7",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "Grillo initially said that he wouldn’t do it, suggesting that his stuntman handle it instead."
+        },
+        {
+          "source": 2,
+          "text": "Let my guy do it, I’m not doing it."
+        }
+      ]
+    }
+  ]
+}

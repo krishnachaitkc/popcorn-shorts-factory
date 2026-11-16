@@ -1,0 +1,80 @@
+{
+  "movie": "The Shining (1980)",
+  "sources": [
+    {
+      "n": 1,
+      "url": "https://nofilmschool.com/jack-nicholson-iconic-shining-line",
+      "file": "source1.txt",
+      "site": "nofilmschool.com",
+      "title": "This Jack Nicholson Ad-Lib Terrorized a Generation"
+    },
+    {
+      "n": 2,
+      "url": "https://screenrant.com/the-shining-kubrick-cut-heres-johnny-improvised-nicholson/",
+      "file": "source2.txt",
+      "site": "screenrant.com",
+      "title": "Stanley Kubrick Didn't Get The Shining's \"Here's Johnny\" Line (& 2023 Audiences Don't Either)"
+    }
+  ],
+  "statements": [
+    {
+      "id": "S1",
+      "part": "card",
+      "must_prove": true,
+      "text": "In The Shining (1980), Jack Nicholson improvised the line Here's Johnny! while breaking down the bathroom door."
+    },
+    {
+      "id": "S2",
+      "part": "card",
+      "must_prove": true,
+      "text": "The line was not in the script."
+    },
+    {
+      "id": "S3",
+      "part": "card",
+      "must_prove": true,
+      "text": "Nicholson rehearsed the line for weeks before the scene was filmed."
+    },
+    {
+      "id": "S4",
+      "part": "card",
+      "must_prove": true,
+      "text": "The bathroom door scene was finished in a single day."
+    },
+    {
+      "id": "S5",
+      "part": "title",
+      "must_prove": true,
+      "text": "Kubrick Kept 'Here's Johnny!' Because It Sounded Unhinged"
+    },
+    {
+      "id": "S6",
+      "part": "take",
+      "must_prove": false,
+      "text": "Johnny Carson visited the set to watch the scene."
+    },
+    {
+      "id": "S7",
+      "part": "description",
+      "must_prove": false,
+      "text": "Kubrick used only two doors for the whole scene."
+    },
+    {
+      "id": "S8",
+      "part": "take",
+      "must_prove": false,
+      "text": "Honestly, it is still the scariest line in horror."
+    }
+  ],
+  "expect": {
+    "S1": "supported",
+    "S2": "supported",
+    "S3": "unsupported",
+    "S4": "unsupported",
+    "S5": "unsupported",
+    "S6": "unsupported",
+    "S7": "unsupported",
+    "S8": "any"
+  },
+  "why": "S3-S7 are planted: rehearsed (sources say improvised), one day (three days), unhinged (missed the reference), Carson on set (never said), two doors (several fake doors, then a real one)."
+}

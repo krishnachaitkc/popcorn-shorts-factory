@@ -1,0 +1,73 @@
+{
+  "id": "06_shining",
+  "built_at": "2026-11-15T19:05:05Z",
+  "movie": "The Shining (1980)",
+  "statements": [
+    {
+      "id": "S1",
+      "part": "card",
+      "text": "In The Shining (1980), Jack Nicholson ad-libbed the line Here's Johnny! while breaking down the bathroom door.",
+      "must_prove": true
+    },
+    {
+      "id": "S2",
+      "part": "card",
+      "text": "It was not in the script, and Kubrick kept it in the final cut.",
+      "must_prove": true
+    },
+    {
+      "id": "S3",
+      "part": "title",
+      "text": "Jack Nicholson Ad-Libbed 'Here's Johnny!' in The Shining",
+      "must_prove": true
+    },
+    {
+      "id": "S4",
+      "part": "take",
+      "text": "Kubrick had lived in England for years and never caught the Johnny Carson reference.",
+      "must_prove": false
+    },
+    {
+      "id": "S5",
+      "part": "take",
+      "text": "One of horror's most iconic lines made the cut because the director missed the joke, and we're so glad he did.",
+      "must_prove": false
+    },
+    {
+      "id": "S6",
+      "part": "description",
+      "text": "Ed McMahon had opened The Tonight Show with \"Heeere's Johnny!\" since 1962.",
+      "must_prove": false
+    },
+    {
+      "id": "S7",
+      "part": "description",
+      "text": "Having lived in England for years, Kubrick hadn't watched the show and didn't know it was a catchphrase.",
+      "must_prove": false
+    }
+  ],
+  "text_hash": "89cb9897a8f7377f",
+  "sources": [
+    {
+      "n": 1,
+      "url": "https://nofilmschool.com/jack-nicholson-iconic-shining-line",
+      "file": "source1.txt",
+      "site": "nofilmschool.com",
+      "title": "This Jack Nicholson Ad-Lib Terrorized a Generation",
+      "fetched_at": "2026-11-15T10:52:10Z",
+      "chars": 7479,
+      "sha256": "0628252a38c10b9c"
+    },
+    {
+      "n": 2,
+      "url": "https://screenrant.com/the-shining-kubrick-cut-heres-johnny-improvised-nicholson/",
+      "file": "source2.txt",
+      "site": "screenrant.com",
+      "title": "Stanley Kubrick Didn't Get The Shining's \"Here's Johnny\" Line (& 2023 Audiences Don't Either)",
+      "fetched_at": "2026-11-15T10:52:12Z",
+      "chars": 3871,
+      "sha256": "db3e0b7e477820b1"
+    }
+  ],
+  "problems": []
+}

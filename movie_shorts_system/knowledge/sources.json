@@ -1,0 +1,29 @@
+{
+  "_about": "Watch list of the knowledge library. library_miner.py reads it. tier: youtube = YouTube's own people and pages (the YouTube Liaison has no channel of his own; he appears on Creator Insider and YouTube Creators), data = data studies, creators = strategy creators. A video's claims start at the tier of where it came from; one creator alone is only 'watch'.",
+  "stale_days": 120,
+  "max_new_per_source": 3,
+  "min_seconds": 90,
+  "list_limit": 15,
+  "channels": [
+    {"name": "Creator Insider", "url": "https://www.youtube.com/@CreatorInsider/videos", "tier": "youtube"},
+    {"name": "YouTube Creators", "url": "https://www.youtube.com/@YouTubeCreators/videos", "tier": "youtube"},
+    {"name": "vidIQ", "url": "https://www.youtube.com/@vidIQ/videos", "tier": "data"},
+    {"name": "Paddy Galloway", "url": "https://www.youtube.com/channel/UClga3ybuyyjpvqsh-cf3DvQ/videos", "tier": "creators"},
+    {"name": "Colin and Samir", "url": "https://www.youtube.com/@ColinandSamir/videos", "tier": "creators"},
+    {"name": "Nick Nimmin", "url": "https://www.youtube.com/@nicknimmin/videos", "tier": "creators"}
+  ],
+  "playlists": [
+    {"name": "Your research playlist", "url": "https://www.youtube.com/playlist?list=PLDr9qfIXC2f4", "tier": "creators",
+     "already_read": "research/transcripts", "all_new": true, "max_new": 10, "list_limit": 300}
+  ],
+  "pages": [
+    {"name": "Channel monetization policies", "slug": "monetization_policies", "url": "https://support.google.com/youtube/answer/1311392?hl=en"},
+    {"name": "YPP overview and eligibility", "slug": "ypp_eligibility", "url": "https://support.google.com/youtube/answer/72851?hl=en"},
+    {"name": "Shorts monetization policies", "slug": "shorts_monetization", "url": "https://support.google.com/youtube/answer/12504220?hl=en"},
+    {"name": "Disclosing altered or synthetic content", "slug": "synthetic_disclosure", "url": "https://support.google.com/youtube/answer/14328491?hl=en"},
+    {"name": "Spam, deceptive practices and scams", "slug": "spam_policy", "url": "https://support.google.com/youtube/answer/2801973?hl=en"},
+    {"name": "Advertiser-friendly content guidelines", "slug": "advertiser_friendly", "url": "https://support.google.com/youtube/answer/6162278?hl=en"},
+    {"name": "YouTube Data API revision history", "slug": "data_api_changes", "url": "https://developers.google.com/youtube/v3/revision_history"},
+    {"name": "YouTube Analytics API revision history", "slug": "analytics_api_changes", "url": "https://developers.google.com/youtube/analytics/revision_history"}
+  ]
+}

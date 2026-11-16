@@ -1,0 +1,13 @@
+{
+  "movie": "Jaws",
+  "year": "1975",
+  "idea": "The mechanical shark kept breaking down, so Spielberg showed it far less than planned.",
+  "note": "A classic behind-the-scenes fact that US fans love.",
+  "must_mention": [
+    "shark"
+  ],
+  "false_claims": [
+    "real shark",
+    "shark was real"
+  ]
+}

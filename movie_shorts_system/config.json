@@ -1,0 +1,1012 @@
+{
+  "channel": {
+    "name": "POPCORN BUDDIES",
+    "handle": "@popcornbuddiesofficial",
+    "language": "en-US",
+    "category_id": "24"
+  },
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration": 12,
+    "duration_max": 16,
+    "clip_audio_volume": 0.7,
+    "loudness_lufs": -16,
+    "loudness_second_pass": true
+  },
+  "encode": {
+    "crf": 16,
+    "preset": "slow"
+  },
+  "layout": {
+    "text_card": [
+      60,
+      100,
+      1020,
+      600
+    ],
+    "text_side_pad": 56,
+    "text_max_size": 72,
+    "text_line_height": 1.14,
+    "text_vertical_pad": 24,
+    "clip": [
+      60,
+      600,
+      960,
+      640
+    ],
+    "comment": [
+      60,
+      1240,
+      1020,
+      1490
+    ],
+    "persona": {
+      "preset": "right_big",
+      "shadow": {
+        "opacity": 0.35,
+        "blur": 22,
+        "dx": 14,
+        "dy": 10
+      },
+      "sharpen": 0.6
+    }
+  },
+  "persona_presets": {
+    "close": {
+      "label": "Close face (Memelogyz)",
+      "face_w": 420,
+      "face_bottom": 1885,
+      "center_x": 540
+    },
+    "bust": {
+      "label": "Head and shoulders (Movie Mirror)",
+      "face_w": 235,
+      "crown_top": 1505,
+      "center_x": 540
+    },
+    "peek": {
+      "label": "Peek from the bottom (Spoody)",
+      "face_w": 285,
+      "crown_top": 1668,
+      "center_x": 540
+    },
+    "right": {
+      "label": "Right side, elbow level + subscribe",
+      "face_w": 143,
+      "crown_top": 1508,
+      "center_x": 805,
+      "subscribe": true
+    },
+    "right_big": {
+      "label": "Right side beside a shorter comment + subscribe",
+      "face_w": 225,
+      "crown_top": 1268,
+      "center_x": 820,
+      "comment": [
+        60,
+        1240,
+        700,
+        1490
+      ],
+      "subscribe": true
+    }
+  },
+  "persona_motion": {
+    "speed": 1.0
+  },
+  "subscribe_cta": {
+    "x": 70,
+    "y": 1490,
+    "button": "SUBSCRIBE",
+    "done": "SUBSCRIBED",
+    "color": [
+      229,
+      36,
+      36
+    ],
+    "done_color": [
+      96,
+      96,
+      96
+    ],
+    "scale": 1.15,
+    "caption": "",
+    "celebrate": {
+      "_note": "On every tap a few small emojis play around the button instead of a caption line (your idea, 2026-11-15). The style rotates per video and never repeats the previous video's; the emojis come from the video itself (the clip's pin emoji, the comment emoji) plus extras.",
+      "styles": [
+        "rain",
+        "burst",
+        "sprinkle",
+        "float",
+        "orbit",
+        "leaf"
+      ],
+      "extras": [
+        "🍿"
+      ],
+      "count": 9,
+      "size": 34,
+      "seconds": 1.4
+    }
+  },
+  "persona_source_dir": "../videos_emote",
+  "persona_cutout_dir": "../persona_cutout",
+  "canonical_emotes": [
+    "neutral",
+    "thinking",
+    "smiling",
+    "sadness",
+    "thumbs_up",
+    "laughing",
+    "surprise",
+    "mind_blown",
+    "impressed",
+    "nervous_laugh",
+    "shocked",
+    "aha",
+    "cringe",
+    "facepalm",
+    "frustration",
+    "heart",
+    "victory",
+    "chills",
+    "skeptical",
+    "secret"
+  ],
+  "emotion_map": {
+    "neutral": [
+      "neutral"
+    ],
+    "funny": [
+      "laughing",
+      "thumbs_up",
+      "neutral"
+    ],
+    "amused": [
+      "laughing",
+      "thumbs_up",
+      "neutral"
+    ],
+    "awkward": [
+      "nervous_laugh",
+      "shocked",
+      "neutral"
+    ],
+    "amazed": [
+      "surprise",
+      "mind_blown",
+      "thinking"
+    ],
+    "mindblown": [
+      "mind_blown",
+      "surprise",
+      "thinking"
+    ],
+    "surprise": [
+      "surprise",
+      "mind_blown",
+      "thinking"
+    ],
+    "reveal": [
+      "aha",
+      "thinking"
+    ],
+    "secret": [
+      "secret",
+      "aha",
+      "thinking"
+    ],
+    "curious": [
+      "thinking"
+    ],
+    "thinking": [
+      "thinking"
+    ],
+    "skeptical": [
+      "skeptical",
+      "thinking"
+    ],
+    "impressed": [
+      "impressed",
+      "thumbs_up",
+      "neutral"
+    ],
+    "like": [
+      "thumbs_up",
+      "impressed"
+    ],
+    "epic": [
+      "chills",
+      "impressed",
+      "thumbs_up"
+    ],
+    "shocked": [
+      "shocked",
+      "surprise",
+      "neutral"
+    ],
+    "painful": [
+      "cringe",
+      "shocked",
+      "neutral"
+    ],
+    "goof": [
+      "facepalm",
+      "skeptical",
+      "neutral"
+    ],
+    "angry": [
+      "frustration",
+      "facepalm",
+      "neutral"
+    ],
+    "wholesome": [
+      "heart",
+      "smiling"
+    ],
+    "touched": [
+      "smiling",
+      "heart"
+    ],
+    "love": [
+      "heart",
+      "smiling"
+    ],
+    "win": [
+      "victory",
+      "thumbs_up"
+    ],
+    "sad": [
+      "sadness",
+      "neutral"
+    ]
+  },
+  "emote_play_until": {
+    "sadness": 4.5,
+    "shocked_2": 6.4
+  },
+  "outfits": {
+    "charcoal": {
+      "color": null
+    },
+    "navy": {
+      "color": [
+        30,
+        42,
+        72
+      ],
+      "contrast": 0.9
+    },
+    "burgundy": {
+      "color": [
+        96,
+        30,
+        42
+      ],
+      "contrast": 0.9
+    },
+    "forest": {
+      "color": [
+        34,
+        72,
+        50
+      ],
+      "contrast": 0.9
+    },
+    "rust": {
+      "color": [
+        140,
+        66,
+        38
+      ],
+      "contrast": 0.85
+    },
+    "camel": {
+      "color": [
+        156,
+        118,
+        78
+      ],
+      "contrast": 0.75
+    },
+    "heather_gray": {
+      "color": [
+        128,
+        128,
+        130
+      ],
+      "contrast": 0.7
+    },
+    "dusty_blue": {
+      "color": [
+        72,
+        102,
+        134
+      ],
+      "contrast": 0.8
+    }
+  },
+  "outfit_base_color": [
+    52,
+    52,
+    54
+  ],
+  "outfit_min_contrast": 28,
+  "backgrounds": {
+    "warm": {
+      "top": [
+        230,
+        216,
+        200
+      ],
+      "bottom": [
+        190,
+        166,
+        146
+      ],
+      "label": "warm sand",
+      "spot": 0.07
+    },
+    "honey": {
+      "top": [
+        244,
+        230,
+        190
+      ],
+      "bottom": [
+        214,
+        180,
+        110
+      ],
+      "label": "honey",
+      "spot": 0.07
+    },
+    "sage": {
+      "top": [
+        222,
+        232,
+        212
+      ],
+      "bottom": [
+        156,
+        178,
+        146
+      ],
+      "label": "sage green",
+      "spot": 0.07
+    },
+    "blush": {
+      "top": [
+        242,
+        222,
+        224
+      ],
+      "bottom": [
+        210,
+        160,
+        170
+      ],
+      "label": "blush pink",
+      "spot": 0.07
+    },
+    "cool": {
+      "top": [
+        220,
+        228,
+        232
+      ],
+      "bottom": [
+        174,
+        188,
+        196
+      ],
+      "label": "cool slate",
+      "spot": 0.07
+    },
+    "sky": {
+      "top": [
+        214,
+        232,
+        248
+      ],
+      "bottom": [
+        140,
+        178,
+        214
+      ],
+      "label": "sky blue",
+      "spot": 0.07
+    },
+    "lilac": {
+      "top": [
+        232,
+        224,
+        244
+      ],
+      "bottom": [
+        168,
+        152,
+        204
+      ],
+      "label": "lilac",
+      "spot": 0.07
+    },
+    "mint": {
+      "top": [
+        212,
+        236,
+        232
+      ],
+      "bottom": [
+        130,
+        186,
+        178
+      ],
+      "label": "mint",
+      "spot": 0.07
+    },
+    "deep": {
+      "top": [
+        30,
+        58,
+        63
+      ],
+      "bottom": [
+        14,
+        31,
+        35
+      ],
+      "label": "deep teal",
+      "spot": 0.9
+    },
+    "midnight": {
+      "top": [
+        34,
+        46,
+        88
+      ],
+      "bottom": [
+        14,
+        18,
+        44
+      ],
+      "label": "midnight blue",
+      "spot": 0.9
+    },
+    "plum": {
+      "top": [
+        70,
+        40,
+        76
+      ],
+      "bottom": [
+        32,
+        16,
+        38
+      ],
+      "label": "plum",
+      "spot": 0.9
+    },
+    "wine": {
+      "top": [
+        86,
+        32,
+        42
+      ],
+      "bottom": [
+        40,
+        13,
+        18
+      ],
+      "label": "wine red",
+      "spot": 0.9
+    }
+  },
+  "background_families": {
+    "bright": [
+      "warm",
+      "honey",
+      "sage",
+      "blush"
+    ],
+    "calm": [
+      "cool",
+      "sky",
+      "lilac",
+      "mint"
+    ],
+    "moody": [
+      "deep",
+      "midnight",
+      "plum",
+      "wine"
+    ]
+  },
+  "emotion_background": {
+    "funny": "bright",
+    "amused": "bright",
+    "impressed": "bright",
+    "like": "bright",
+    "win": "bright",
+    "wholesome": "bright",
+    "touched": "bright",
+    "love": "bright",
+    "epic": "bright",
+    "neutral": "calm",
+    "amazed": "calm",
+    "mindblown": "calm",
+    "surprise": "calm",
+    "reveal": "calm",
+    "secret": "calm",
+    "curious": "calm",
+    "thinking": "calm",
+    "skeptical": "calm",
+    "shocked": "moody",
+    "awkward": "moody",
+    "painful": "moody",
+    "sad": [
+      "deep",
+      "midnight",
+      "plum"
+    ],
+    "angry": "moody",
+    "goof": "moody"
+  },
+  "series": {
+    "_note": "Every video carries exactly one series (content.csv column series; preflight blocks an empty one, on_set is the catch-all). Each has its own tab colour and callout colour, so the channel reads as distinct shows. Add playlist_id when the series' playlist exists (a new channel can only create a few playlists a day).",
+    "_rules": [
+      "Pick first, label second: the planner ranks leads without looking at series; the Writer then gives the pick the one series that fits best. A series never stops a viral pick.",
+      "Who is the story about? The person who made something up -> unscripted. The person who reacted -> real_reaction.",
+      "Went wrong and stayed in the film -> they_kept_it. Done on purpose -> how_they_did_it or hidden_detail.",
+      "At most 2 videos of one series a day (planner).",
+      "If on_set passes 1 in 5 videos in a week, the Friday review splits a new series out of it."
+    ],
+    "how_they_did_it": {
+      "name": "HOW THEY DID IT",
+      "color": [
+        255,
+        212,
+        0
+      ],
+      "text": [
+        12,
+        12,
+        14
+      ],
+      "mood": "wonder",
+      "playlist_id": "PLaBLwmRieC-g",
+      "covers": "How a shot or effect was made: practical effects, stunts, camera tricks, real props, animals or sets used instead of CGI."
+    },
+    "unscripted": {
+      "playlist_id": "PLF8KsJW4iRnU",
+      "name": "UNSCRIPTED",
+      "color": [
+        232,
+        59,
+        72
+      ],
+      "text": [
+        255,
+        255,
+        255
+      ],
+      "mood": "tension",
+      "covers": "A line or action that was not in the script: ad-libs, improvised moments, changes made on the day."
+    },
+    "hidden_detail": {
+      "playlist_id": "PLV46yUKOlPd8",
+      "name": "HIDDEN DETAIL",
+      "color": [
+        32,
+        178,
+        160
+      ],
+      "text": [
+        255,
+        255,
+        255
+      ],
+      "mood": "mystery",
+      "covers": "Something put there on purpose that most viewers miss: easter eggs, background details, foreshadowing, references."
+    },
+    "almost_cast": {
+      "playlist_id": "PLX7aEjVkmXiY",
+      "name": "ALMOST CAST",
+      "color": [
+        128,
+        86,
+        255
+      ],
+      "text": [
+        255,
+        255,
+        255
+      ],
+      "mood": "warm",
+      "covers": "Who almost played the role: turned it down, was replaced, auditioned, was the first choice."
+    },
+    "movie_logic": {
+      "playlist_id": "PLZOcc0DXQSU8",
+      "name": "MOVIE LOGIC",
+      "color": [
+        255,
+        138,
+        0
+      ],
+      "text": [
+        12,
+        12,
+        14
+      ],
+      "mood": "mystery",
+      "covers": "A question about how the story works: plot holes, physics, timelines, a character being smart or dumb.",
+      "added": "2026-11-14: the strongest kinds in research/hits_report.md (plot hole / logic 2.2x lift, character smart or dumb 1.4x) had no series."
+    },
+    "real_reaction": {
+      "playlist_id": "PLDuO_R79vIE4",
+      "name": "REAL REACTION",
+      "color": [
+        255,
+        64,
+        160
+      ],
+      "text": [
+        255,
+        255,
+        255
+      ],
+      "mood": "warm",
+      "covers": "A genuine reaction caught on camera: an actor who was not ready, broke character, got pranked or was truly surprised.",
+      "added": "2026-11-14: actor not ready / broke character is the biggest group of competitor hits (25 of 225, 1.3x lift)."
+    },
+    "they_kept_it": {
+      "playlist_id": "PLWCWc_rL2fPc",
+      "name": "THEY KEPT IT",
+      "color": [
+        166,
+        226,
+        46
+      ],
+      "text": [
+        12,
+        12,
+        14
+      ],
+      "mood": "tension",
+      "covers": "Something went wrong and stayed in the film: on-set accidents, real injuries, props that failed, continuity slips.",
+      "added": "2026-11-14: on-set accident kept is the second biggest group of competitor hits (24 of 225, 1.3x lift)."
+    },
+    "on_set": {
+      "playlist_id": "PLdpuRcbRLbd8",
+      "name": "ON SET",
+      "color": [
+        30,
+        144,
+        255
+      ],
+      "text": [
+        255,
+        255,
+        255
+      ],
+      "mood": "warm",
+      "covers": "Any other true behind-the-scenes story that fits none of the series above (the catch-all)."
+    }
+  },
+  "pin_label_look": "glass",
+  "pin_note": "The on-clip callout is an EMOJI PIN since 2026-11-14 (user: no circle, no arrow, nothing that follows the picture, nothing covering a character, everything aesthetic). A small emoji (72 px) pops in right at the spot; a small 1-3 word label pops in on its own in the calmest corner of the shot (callouts.place picks it and keeps both off faces). Label looks: glass (dark see-through chip, white text, series-colour dot; default), white, series. Examples: out/look_book/, ops/look_book.html. card_emoji_with_pin false = the fact card drops its emoji when the clip has a pin, so the screen keeps 3 emojis.",
+  "card_emoji_with_pin": false,
+  "lead_sources": {
+    "_note": "Multiplier per idea source in lead_pool.py. 1.0 = neutral. The Friday review raises the sources whose ideas performed best for us and lowers the rest (keep within 0.5-1.5).",
+    "competitor_hit": 1.0,
+    "reddit": 1.0,
+    "wikipedia_us": 1.0,
+    "anniversary": 1.0,
+    "competitor_rising": 1.0,
+    "vidiq_outlier": 1.0
+  },
+  "numbers": {
+    "_note": "metrics_pull.py. Analytics days are America/Los_Angeles and the report lags: a dN snapshot waits until a video is N + analytics_lag_days old, and its window is exactly N days. Reach-collapse kill switch: once at least min_videos_for_collapse videos have a complete d2 snapshot with views, compare the median d2 views of the last 3 videos with collapse_ratio x the median of the 14 before them. Below it the channel is losing reach and uploads pause (publisher.kill). A privacy change on a live video is an alert note only while kill_on_privacy_change is false, and the daily latest numbers stop latest_stop_days after publish (the frozen snapshots stay).",
+    "min_videos_for_collapse": 17,
+    "collapse_ratio": 0.2,
+    "analytics_lag_days": 3,
+    "analytics_tz": "America/Los_Angeles",
+    "latest_stop_days": 60,
+    "kill_on_privacy_change": false
+  },
+  "plan": {
+    "_note": "planner.py. per_day follows the launch ramp (2, 4, 6, 8; keep upload.max_per_day in step). The best pick gets the first free slot in slot_priority (US evening first); re-check the order after 4 weeks of our own numbers. A film is not planned again within repeat_film_days of a card for it.",
+    "per_day": 2,
+    "spares": 2,
+    "slot_priority": [
+      5,
+      6,
+      4,
+      7,
+      3,
+      2,
+      8,
+      1
+    ],
+    "repeat_film_days": 14
+  },
+  "layout_variants": {
+    "_note": "make_batch.py --layout <name> uses one for a single run. The classic layout is the default (your choice, 2026-11-15).",
+    "safe": {
+      "_note": "tried 2026-11-15, not chosen: you kept the classic layout. make_batch.py --layout safe renders it.",
+      "layout": {
+        "text_card": [
+          60,
+          96,
+          1020,
+          516
+        ],
+        "clip": [
+          60,
+          526,
+          960,
+          640
+        ],
+        "comment": [
+          60,
+          1176,
+          1020,
+          1392
+        ]
+      },
+      "persona_presets": {
+        "right_big": {
+          "comment": [
+            60,
+            1176,
+            700,
+            1392
+          ],
+          "crown_top": 1196,
+          "center_x": 806
+        }
+      },
+      "subscribe_cta": {
+        "y": 1394,
+        "scale": 1.0
+      }
+    }
+  },
+  "phone_overlay": {
+    "_note": "Where YouTube's Shorts player draws its own buttons and text on a 1080x1920 video (approximate, phone app). qc_sheet.py draws these on the Checker's sheet; step 6 turns them into a preflight check.",
+    "top": [
+      0,
+      0,
+      1080,
+      130
+    ],
+    "right_buttons": [
+      935,
+      880,
+      1080,
+      1700
+    ],
+    "bottom_text": [
+      0,
+      1560,
+      935,
+      1880
+    ],
+    "progress": [
+      0,
+      1880,
+      1080,
+      1920
+    ]
+  },
+  "official_clip_channels": {
+    "_note": "clip_finder.py ranks these first; preflight only warns about clips from other channels. A name counts only with YouTube's verified badge (copycats reuse names); ids are trusted outright.",
+    "ids": {
+      "UC3gNmTGu-TTbFPpfSs5kNkg": "Movieclips"
+    },
+    "trim_bottom": {
+      "Movieclips": 0.1
+    },
+    "names": [
+      "Movieclips",
+      "Movieclips Classic Trailers",
+      "Rotten Tomatoes Classic Trailers",
+      "Universal Pictures",
+      "Universal Pictures All-Access",
+      "Universal Pictures At Home",
+      "Warner Bros. Pictures",
+      "Warner Bros. Entertainment",
+      "Paramount Pictures",
+      "Paramount Movies",
+      "Sony Pictures Entertainment",
+      "Sony Pictures Home Entertainment",
+      "20th Century Studios",
+      "Walt Disney Studios",
+      "Disney",
+      "Pixar",
+      "Marvel Entertainment",
+      "DC",
+      "Lionsgate Movies",
+      "Lionsgate",
+      "A24",
+      "Netflix",
+      "HBO",
+      "HBO Max",
+      "MGM",
+      "Amazon MGM Studios",
+      "Prime Video",
+      "Apple TV",
+      "Focus Features",
+      "Searchlight Pictures",
+      "NEON",
+      "Blumhouse",
+      "Legendary",
+      "DreamWorks Animation",
+      "Illumination",
+      "Star Wars",
+      "Indiana Jones",
+      "Jurassic World",
+      "James Bond 007",
+      "Wizarding World",
+      "Peacock",
+      "Fandango"
+    ]
+  },
+  "schedule_tz": "America/New_York",
+  "schedule_us": [
+    "08:00",
+    "10:00",
+    "12:30",
+    "15:00",
+    "17:30",
+    "19:30",
+    "21:30",
+    "23:00"
+  ],
+  "slot_plan": {
+    "note": "which schedule_us slots (1-based) to use for N videos a day; US afternoon/evening first. 08:00 and 23:00 were added 2026-11-14 for 8 a day; 23:00 Eastern is 20:00 on the West Coast.",
+    "1": [
+      5
+    ],
+    "2": [
+      4,
+      6
+    ],
+    "3": [
+      3,
+      5,
+      7
+    ],
+    "4": [
+      2,
+      4,
+      5,
+      6
+    ],
+    "5": [
+      2,
+      3,
+      4,
+      6,
+      7
+    ],
+    "6": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "7": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "8": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ]
+  },
+  "hashtags": [
+    "#moviefacts",
+    "#filmtok",
+    "#movieTok",
+    "#didyouknow"
+  ],
+  "upload": {
+    "channel_id": "UCavV9QUvx7-X375ROAIEZxA",
+    "channel_title": "Popcorn Buddies",
+    "live_enabled": false,
+    "default_privacy": "private",
+    "ramp_note": "max_per_day is enforced by preflight.py. Target 8/day (set 2026-11-14): 2/day weeks 1-2, 4/day weeks 3-4, 6/day weeks 5-6, 8/day from week 7, each step only if stayed-to-watch holds and there is no reach drop or policy notice. 8 is a ceiling, not a quota: if 6 pass the gates, 6 go out. Uploads have their own API quota bucket (1 unit each, 100 a day since 2026), so 8/day needs no quota increase.",
+    "max_per_day": 3
+  },
+  "content_mix": {
+    "proven": 4,
+    "experiment": 2,
+    "trend": 2,
+    "note": "per 8 videos a day; keep the proportions at lower counts (SOURCING.md section 6). Flex: proven stays 4; experiment + trend share the other 4. A day with three strong rising trends may run 1 experiment + 3 trends; a day with no real trend runs 4 experiments. A breakout found the same day may replace the weakest experiment. Never pad a weak trend in."
+  },
+  "schedule_jitter_min": 25,
+  "hashtag_pool": [
+    "#moviefacts",
+    "#behindthescenes",
+    "#moviedetails",
+    "#filmfacts",
+    "#movietrivia",
+    "#didyouknow",
+    "#cinema"
+  ],
+  "competitors": {
+    "movie_facts": [
+      "Memelogyz",
+      "JustSpoody",
+      "moviemirrorbyavi",
+      "zaynshortsfilms",
+      "farryishere"
+    ],
+    "clip_caption": [
+      "CheerfulVids",
+      "CheerfulAura",
+      "furkitoons",
+      "V2MEMODRIYA",
+      "qrk9",
+      "qrm6d"
+    ],
+    "reaction_explainer": [
+      "PhysicsReacts",
+      "ImperialRoads",
+      "Snugbarn"
+    ]
+  },
+  "scout": {
+    "_note": "channel_scout.py (weekly, free, no API quota). Searches mirror the titles that pop in our niche (research/hits_report.md); only Shorts count. A channel joins competitors.movie_facts at min_median_views usual views, min_movie_share of titles in our kinds of moment (hit_miner.KINDS) and min_shorts Shorts, at most max_new_per_week per run; a turned-down channel is rechecked after recheck_days. The titles of the top hit_queries competitor hits are searched too; studio, trailer and official clip channels never qualify.",
+    "queries": [
+      "actor was not ready improvised line movie #shorts",
+      "movie scene improvised by actor #shorts",
+      "hidden detail in movie you missed #shorts",
+      "behind the scenes movie fact #shorts",
+      "actor almost cast movie #shorts",
+      "movie plot hole explained #shorts",
+      "accident kept in the final cut movie #shorts",
+      "this movie scene was real #shorts"
+    ],
+    "per_query": 40,
+    "examine": 45,
+    "list_limit": 60,
+    "min_shorts": 30,
+    "min_median_views": 20000,
+    "min_movie_share": 0.3,
+    "max_new_per_week": 2,
+    "recheck_days": 30,
+    "hit_queries": 8
+  },
+  "vidiq": {
+    "_note": "vidiq_sweep.py through headless Claude Code (only vidIQ's tools allowed). The sweep's cost in credits (outliers per keyword + one trending check, 5 each) and the similar-channels pass (5 per watched channel) are spread evenly to the renewal date: about weekly on Free, about daily on Boost. Each run is one Claude Code call (~$0.2-0.5 of Claude usage).",
+    "keywords": [
+      "actor improvised movie scene",
+      "movie behind the scenes facts",
+      "hidden details in movies"
+    ],
+    "sweep_cost": 20,
+    "similar_cost_each": 5,
+    "similar_every_days": 30,
+    "per_keyword": 20,
+    "model": "claude-opus-5-5",
+    "effort": "low",
+    "timeout_seconds": 600
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "verdict": "pass",
+  "reason": "",
+  "fixable": true,
+  "fix_hint": "",
+  "statements": [
+    {
+      "id": "S1",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "The stuff he came up with on the spot was great."
+        },
+        {
+          "source": 1,
+          "text": "That the two men obviously like one another translates into some crackling on-screen chemistry and some inspired improvisation."
+        },
+        {
+          "source": 2,
+          "text": "The stuff he came up with on the spot was great."
+        },
+        {
+          "source": 2,
+          "text": "Val Kilmer's Favorite Part Of Kiss Kiss, Bang Bang Was Improvising Insults At Robert Downey Jr."
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "Like when he’s supposed to tell me to put my cigarette out and I ask him where and he just deadpans, ‘Throw it in that clump of dry bushes, you moron.’"
+        },
+        {
+          "source": 2,
+          "text": "Like when he's supposed to tell me to put my cigarette out and I ask him where and he just deadpans, 'Throw it in that clump of dry bushes, you moron.'"
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "The stuff he came up with on the spot was great. Like when he’s supposed to tell me to put my cigarette out and I ask him where and he just deadpans, ‘Throw it in that clump of dry bushes, you moron.’"
+        },
+        {
+          "source": 2,
+          "text": "The stuff he came up with on the spot was great. Like when he's supposed to tell me to put my cigarette out and I ask him where and he just deadpans, 'Throw it in that clump of dry bushes, you moron.'"
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "because he’s actually very smart but because he’s acting dumb he can’t say anything back to me."
+        },
+        {
+          "source": 2,
+          "text": "He's actually very smart but because he's acting dumb he can't say anything back to me,\" says Kilmer."
+        }
+      ]
+    },
+    {
+      "id": "S5",
+      "verdict": "supported",
+      "note": "Hyperbolic take; the underlying fact (Kilmer enjoyed that Downey played dumb and couldn't answer back) is in the sources.",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "Having Robert playing a dumb guy was really fun"
+        },
+        {
+          "source": 2,
+          "text": "Kilmer had a blast riffing with his co-star, especially because Downey was able to play dumb."
+        }
+      ]
+    },
+    {
+      "id": "S6",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 2,
+          "text": "according to Downey, they sometimes found themselves improvising when the cameras were rolling."
+        }
+      ]
+    },
+    {
+      "id": "S7",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "He’s Val goddamn Kilmer,” says Downey Jnr."
+        },
+        {
+          "source": 1,
+          "text": "The stuff he came up with on the spot was great."
+        }
+      ]
+    }
+  ]
+}

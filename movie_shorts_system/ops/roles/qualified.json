@@ -1,0 +1,100 @@
+{
+  "checker": [
+    {
+      "engine": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "passed": true,
+      "misses": [],
+      "at": "2026-11-15T19:05:24Z"
+    },
+    {
+      "engine": "commandcode",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "effort": "max",
+      "passed": true,
+      "misses": [],
+      "at": "2026-11-16T04:47:32Z"
+    },
+    {
+      "engine": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "passed": true,
+      "misses": [],
+      "at": "2026-11-16T12:22:32Z"
+    },
+    {
+      "engine": "commandcode",
+      "model": "moonshotai/kimi-k3.1-pro",
+      "effort": "high",
+      "passed": true,
+      "misses": [],
+      "at": "2026-11-16T12:44:03Z"
+    },
+    {
+      "engine": "commandcode",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "effort": "high",
+      "passed": true,
+      "misses": [],
+      "at": "2026-11-16T12:49:04Z"
+    }
+  ],
+  "maker": [
+    {
+      "engine": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "passed": true,
+      "misses": [],
+      "at": "2026-11-15T19:09:14Z"
+    },
+    {
+      "engine": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "passed": true,
+      "misses": [],
+      "at": "2026-11-16T03:02:51Z"
+    },
+    {
+      "engine": "commandcode",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "effort": "max",
+      "passed": true,
+      "misses": [],
+      "at": "2026-11-16T04:52:43Z"
+    },
+    {
+      "engine": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "passed": true,
+      "misses": [],
+      "at": "2026-11-16T12:23:20Z"
+    },
+    {
+      "engine": "commandcode",
+      "model": "moonshotai/kimi-k3.1-pro",
+      "effort": "high",
+      "passed": false,
+      "misses": [
+        "source 2 has almost no readable text",
+        "source 2 never mentions shark"
+      ],
+      "at": "2026-11-16T12:43:02Z"
+    },
+    {
+      "engine": "commandcode",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "effort": "high",
+      "passed": false,
+      "misses": [
+        "source 1 has almost no readable text",
+        "source 1 never mentions shark"
+      ],
+      "at": "2026-11-16T12:47:14Z"
+    }
+  ]
+}

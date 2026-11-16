@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Popcorn Buddies Pipeline</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;display=swap">
+<style>
+/* T3 inline view: every colour comes from T3's theme. */
+:root {
+  --pb-paper: transparent; --pb-card: var(--card); --pb-ink: var(--foreground); --pb-ink-2: var(--muted-foreground);
+  --pb-muted: var(--muted-foreground); --pb-line: var(--border); --pb-chip: var(--secondary); --pb-on-ink: var(--background);
+  --pb-ai: var(--info, #6b7cff); --pb-script: var(--muted-foreground);
+  --pb-you: var(--warning, #f5c400); --pb-on-you: var(--warning-surface, #2a2108); --pb-you-ink: var(--warning, #c99a00);
+  --pb-you-pill: var(--warning-surface, #3a2e08); --pb-you-pill-ink: var(--warning-foreground, var(--warning, #f5c400));
+  --pb-gate: var(--destructive, #e5484d); --pb-on-gate: var(--destructive-foreground, #ffffff);
+  --pb-done: var(--success, #2fa36b); --pb-loop: var(--chart-2, var(--primary));
+  --pb-yt: var(--destructive, #e5484d); --pb-on-yt: var(--destructive-foreground, #ffffff);
+  --pb-radius: var(--radius, 10px);
+  --pb-font-display: "Archivo", var(--font-sans), sans-serif; --pb-font-body: var(--font-sans), sans-serif;
+  --pb-font-mono: var(--font-mono), monospace;
+  --pb-f-wall-top: #c7cfd6; --pb-f-wall-bot: #97a2ac; --pb-f-card: #ffffff; --pb-f-clip: #1d282c;
+  --pb-f-glass: rgba(255, 255, 255, .07); --pb-f-text: #3d4149; --pb-f-bold: #101114; --pb-f-muted: #8d939c;
+  --pb-f-yellow: #ffd400; --pb-f-red: #e52424; --pb-f-white: #ffffff; --pb-f-skin: #c9946f; --pb-f-skin-2: #b78260;
+  --pb-f-hair: #3a2a20; --pb-f-outfit: #243457; --pb-f-zone: #e5243b; --pb-f-mark: #15171d;
+}
+.masthead .eyebrow, .masthead h1 { display: none; }
+</style>
+
+<style>
+.pb { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 44px;
+      font-family: var(--pb-font-body); font-size: 15px; line-height: 1.55; color: var(--pb-ink); }
+.pb *, .pb *::before, .pb *::after { box-sizing: border-box; }
+.pb h1, .pb h2, .pb h3 { font-family: var(--pb-font-display); font-weight: 800; font-stretch: 78%;
+      text-transform: uppercase; letter-spacing: .015em; line-height: 1.04; margin: 0; text-wrap: balance; }
+.pb h1 { font-size: clamp(32px, 5.4vw, 50px); }
+.pb h2 { font-size: 25px; }
+.pb h3 { font-size: 17px; letter-spacing: .03em; }
+.pb p { margin: 0; }
+.eyebrow { font-family: var(--pb-font-mono); font-size: 11.5px; font-weight: 600; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--pb-muted); }
+.masthead { display: flex; flex-direction: column; gap: 10px; }
+.lede { font-size: 17px; max-width: 64ch; }
+.sec-head { display: flex; flex-direction: column; gap: 6px; margin: 0 0 16px; }
+.sec-head p { color: var(--pb-muted); max-width: 66ch; font-size: 14.5px; }
+.note { font-size: 13.5px; color: var(--pb-muted); margin-top: 12px; max-width: 72ch; }
+.ic { width: 14px; height: 14px; flex: none; display: inline-block; vertical-align: -2px; }
+[tabindex]:focus-visible { outline: 2px solid var(--pb-ai); outline-offset: 3px; border-radius: 4px; }
+
+/* icon paint, shared by the page and the drawings */
+.i-ai { fill: var(--pb-ai); }
+.i-script { fill: var(--pb-script); }
+.i-cut { fill: none; stroke: var(--pb-on-ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.i-you { fill: var(--pb-you); }
+.i-you-fg { fill: var(--pb-on-you); }
+.i-gate { fill: var(--pb-gate); }
+.i-gate-x { fill: none; stroke: var(--pb-on-gate); stroke-width: 1.9; stroke-linecap: round; }
+.i-yt { fill: var(--pb-yt); }
+.i-yt-fg { fill: var(--pb-on-yt); }
+.i-done { fill: var(--pb-done); }
+.i-done-fg { fill: none; stroke: var(--pb-on-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* where we are */
+.route-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 18px; }
+.route-list li { position: relative; display: flex; flex-direction: column; gap: 3px; padding-top: 28px; min-width: 0; }
+.route-list li::before { content: ""; position: absolute; top: 6px; left: 0; right: -18px; height: 2px; background: var(--pb-line); }
+.route-list li:last-child::before { right: auto; width: 14px; }
+.route-list li.done::before { background: var(--pb-done); }
+.route-list .node { position: absolute; top: 0; left: 0; width: 14px; height: 14px; border-radius: 50%;
+      background: var(--pb-card); border: 2px solid var(--pb-muted); z-index: 1; }
+.route-list .done .node { background: var(--pb-done); border-color: var(--pb-done); }
+.route-list .now .node { background: var(--pb-you); border-color: var(--pb-you);
+      box-shadow: 0 0 0 5px color-mix(in srgb, var(--pb-you) 28%, transparent); }
+.route-list .tag { font-family: var(--pb-font-mono); font-size: 11px; font-weight: 600; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--pb-muted); }
+.route-list .done .tag { color: var(--pb-done); }
+.route-list .now .tag { color: var(--pb-you-ink); }
+.route-list b { font-size: 15.5px; line-height: 1.3; }
+.route-list .txt { font-size: 13.5px; color: var(--pb-muted); line-height: 1.45; }
+
+/* the pipeline drawing */
+.legend { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px;
+      font-size: 13px; color: var(--pb-muted); }
+.legend li { display: inline-flex; align-items: center; gap: 7px; }
+.legend .ln { width: 22px; height: 14px; }
+.pl { margin: 0; }
+.pl-scroll { overflow-x: auto; }
+.pl-scroll > svg { display: block; width: 100%; max-width: 900px; min-width: 680px; height: auto; }
+.pl figcaption { font-size: 13.5px; color: var(--pb-muted); margin-top: 12px; max-width: 74ch; }
+.pl .box { fill: var(--pb-card); stroke: var(--pb-line); stroke-width: 1.25; }
+.pl .box.gate { stroke: var(--pb-gate); stroke-width: 1.6; }
+.pl .num-c { fill: var(--pb-ink); }
+.pl .num { fill: var(--pb-on-ink); font: 700 11px var(--pb-font-mono); text-anchor: middle; }
+.pl .num.num2 { font-size: 9.5px; }
+.pl .name { fill: var(--pb-ink); font-family: var(--pb-font-display); font-weight: 800; font-stretch: 78%;
+      font-size: 15px; letter-spacing: .03em; }
+.pl .who { fill: var(--pb-ink); font: 700 12.5px var(--pb-font-body); }
+.pl .what { fill: var(--pb-muted); font: 12px var(--pb-font-body); }
+.pl .chip { fill: var(--pb-chip); }
+.pl .st { fill: var(--pb-ink-2); font: 500 10.5px var(--pb-font-mono); }
+.pl .flow, .loop, .flow-thin { fill: none; }
+.pl .flow { stroke: var(--pb-ink-2); stroke-width: 1.6; }
+.pl .flow-thin { stroke: var(--pb-ink-2); stroke-width: 1.2; }
+.pl .flow-thin.later { stroke-dasharray: 3 3; }
+.m-flow { fill: var(--pb-ink-2); }
+.loop { stroke: var(--pb-loop); stroke-width: 2.4; stroke-linejoin: round; }
+.m-loop, .pl .loop-dot { fill: var(--pb-loop); }
+.pl .loop-label { fill: var(--pb-loop); font: 600 9.5px var(--pb-font-mono); letter-spacing: .14em; }
+.pl .src { fill: var(--pb-card); stroke: var(--pb-line); stroke-width: 1.1; }
+.pl .src.later { fill: none; stroke: var(--pb-muted); stroke-dasharray: 4 3; }
+.pl .src-label { fill: var(--pb-muted); font: 600 10px var(--pb-font-mono); letter-spacing: .12em; }
+.pl .src-name { fill: var(--pb-ink); font: 700 12.5px var(--pb-font-body); }
+.pl .src-sub { fill: var(--pb-muted); font: 11px var(--pb-font-body); }
+.pl .band { fill: var(--pb-card); stroke: var(--pb-loop); stroke-width: 1.5; }
+.pl .band-sub { fill: var(--pb-muted); font: 12px var(--pb-font-body); }
+.pl .band-line { fill: var(--pb-ink); font: 12.5px var(--pb-font-body); }
+.pl .band-line.kill { fill: var(--pb-gate); font-weight: 700; }
+.pl .you-pill { fill: var(--pb-you-pill); }
+.pl .you-text { fill: var(--pb-you-pill-ink); font: 700 12px var(--pb-font-body); }
+.pl .you-line { fill: none; stroke: var(--pb-you-ink); stroke-width: 1.6; stroke-dasharray: 3 3; }
+.pl .you-dot { fill: var(--pb-you-ink); }
+
+/* step cards */
+.step-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+.step { background: var(--pb-card); border: 1px solid var(--pb-line); border-radius: var(--pb-radius); padding: 16px;
+      display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.step.gate { border-color: color-mix(in srgb, var(--pb-gate) 60%, var(--pb-line)); }
+.step header { display: flex; align-items: center; gap: 10px; }
+.snum { width: 24px; height: 24px; border-radius: 50%; background: var(--pb-ink); color: var(--pb-on-ink); flex: none;
+      font: 700 11.5px/24px var(--pb-font-mono); text-align: center; }
+.step h3 { flex: 1; min-width: 0; }
+.when { font-family: var(--pb-font-mono); font-size: 12px; color: var(--pb-muted); white-space: nowrap; }
+.who { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.who li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; line-height: 1.35; }
+.model { font-family: var(--pb-font-mono); font-size: 11.5px; color: var(--pb-muted); }
+.state { font-family: var(--pb-font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
+      padding: 1px 7px; border-radius: 999px; border: 1px solid; white-space: nowrap; line-height: 1.5; }
+.state.built { color: var(--pb-done); border-color: color-mix(in srgb, var(--pb-done) 50%, transparent); }
+.state.part { color: var(--pb-ink-2); border-style: dashed; border-color: var(--pb-ink-2); }
+.state.todo { color: var(--pb-muted); border-style: dashed; border-color: var(--pb-muted); }
+.state.ok { color: var(--pb-you-ink); border-color: var(--pb-you-ink); }
+.step p { font-size: 14.5px; }
+.step .rule { display: flex; gap: 8px; align-items: flex-start; color: var(--pb-gate); font-weight: 700; font-size: 14px; }
+.step .rule .ic { margin-top: 3px; }
+.step .aside { font-size: 13.5px; color: var(--pb-muted); font-style: italic; }
+.step .out { font-size: 12.5px; color: var(--pb-muted); margin-top: auto; padding-top: 2px; }
+.step .out code, .mono { font-family: var(--pb-font-mono); }
+.step .out code { font-size: 12px; color: var(--pb-ink); background: var(--pb-chip); padding: 1px 7px; border-radius: 6px; }
+
+/* inside one Short */
+.anat { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 28px; align-items: start; }
+.frame { margin: 0; }
+.frame > svg { display: block; width: 100%; height: auto; }
+.frame figcaption { font-size: 12.5px; color: var(--pb-muted); margin-top: 8px; text-align: center; }
+.fr-wall-top { stop-color: var(--pb-f-wall-top); }
+.fr-wall-bot { stop-color: var(--pb-f-wall-bot); }
+.fr-card { fill: var(--pb-f-card); }
+.fr-clip { fill: var(--pb-f-clip); }
+.fr-glass { fill: var(--pb-f-glass); }
+.fr-text { fill: var(--pb-f-text); }
+.fr-bold { fill: var(--pb-f-bold); }
+.fr-yellow { fill: var(--pb-f-yellow); }
+.fr-red { fill: var(--pb-f-red); }
+.fr-skin { fill: var(--pb-f-skin); }
+.fr-skin2 { fill: var(--pb-f-skin-2); }
+.fr-hair { fill: var(--pb-f-hair); }
+.fr-outfit { fill: var(--pb-f-outfit); }
+.fr-chip { fill: var(--pb-f-bold); fill-opacity: .72; }
+.fr-ring { fill: none; stroke: var(--pb-f-yellow); stroke-width: 9; }
+.fr-arrow { fill: none; stroke: var(--pb-f-yellow); stroke-width: 7; }
+.fr-t { fill: var(--pb-f-bold); font-family: var(--pb-font-body); font-weight: 700; }
+.fr-t.fr-light { font-weight: 400; }
+.fr-t.fr-muted { fill: var(--pb-f-muted); }
+.fr-t.fr-white { fill: var(--pb-f-white); }
+.fr-zone { fill: none; stroke: var(--pb-f-zone); stroke-width: 8; stroke-dasharray: 26 16; }
+.fr-t.fr-zone-t { fill: var(--pb-f-zone); }
+.fr-mark { fill: var(--pb-f-mark); stroke: var(--pb-f-white); stroke-width: 7; }
+.fr-mark-n { fill: var(--pb-f-white); font: 700 50px var(--pb-font-mono); text-anchor: middle; }
+.parts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; counter-reset: part; font-size: 14.5px; }
+.parts li { counter-increment: part; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; }
+.parts li::before { content: counter(part); width: 24px; height: 24px; border-radius: 50%; background: var(--pb-ink);
+      color: var(--pb-on-ink); font: 700 11.5px/24px var(--pb-font-mono); text-align: center; }
+.zone-key { display: inline-block; width: 22px; height: 11px; margin-right: 8px; vertical-align: -1px;
+      border: 2px dashed var(--pb-f-zone); border-radius: 3px; }
+
+/* tables */
+.table-wrap { overflow-x: auto; }
+.pb table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.pb th, .pb td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--pb-line); vertical-align: top; }
+.pb th { font-family: var(--pb-font-mono); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--pb-muted); }
+.pb td.t { font-family: var(--pb-font-mono); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pb th.c, .pb td.c { text-align: center; }
+.slots { min-width: 640px; }
+.team-t { min-width: 600px; }
+.team-t td.mono { font-size: 12.5px; white-space: nowrap; }
+.use { display: inline-block; width: 22px; height: 22px; line-height: 22px; border-radius: 50%; background: var(--pb-ink);
+      color: var(--pb-on-ink); font-size: 12px; font-weight: 700; }
+.nouse { color: var(--pb-muted); }
+.lead { font-family: var(--pb-font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--pb-muted);
+      border: 1px solid var(--pb-line); border-radius: 999px; padding: 0 6px; margin-left: 4px; }
+.cadence { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; font-size: 14.5px; }
+.cadence li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; }
+.cadence b { font-family: var(--pb-font-mono); font-size: 12.5px; font-weight: 600; padding-top: 2px; }
+
+/* progress */
+.build-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 28px; }
+.checks, .todo { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 14.5px; }
+.checks li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; }
+.checks li .ic { width: 16px; height: 16px; margin-top: 3px; }
+.todo { counter-reset: todo; }
+.todo li { counter-increment: todo; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; }
+.todo li::before { content: counter(todo); width: 22px; height: 22px; border-radius: 50%; border: 1.5px dashed var(--pb-muted);
+      color: var(--pb-muted); font: 600 11px/19px var(--pb-font-mono); text-align: center; }
+.golive-h { margin-top: 32px; }
+.golive { list-style: none; counter-reset: go; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.golive li { counter-increment: go; background: var(--pb-card); border: 1px solid var(--pb-line); border-radius: var(--pb-radius);
+      padding: 16px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; min-width: 0; }
+.golive li::before { content: "Step " counter(go); font: 600 11px var(--pb-font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--pb-muted); }
+.golive b { font-size: 15px; }
+.golive span { color: var(--pb-muted); }
+
+/* your part */
+.you-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 20px; margin: 0; font-size: 14.5px; }
+.you-list dt { font-family: var(--pb-font-mono); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--pb-muted); padding-top: 3px; }
+.you-list dd { margin: 0; }
+
+@media (max-width: 680px) {
+  .golive { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .route-list { grid-template-columns: 1fr; gap: 16px; }
+  .route-list li { padding: 0 0 0 30px; }
+  .route-list li::before { top: 14px; bottom: -16px; left: 6px; right: auto; width: 2px; height: auto; }
+  .route-list li:last-child::before { display: none; }
+  .route-list .node { top: 3px; }
+  .anat { grid-template-columns: 1fr; }
+  .frame { max-width: 240px; width: 100%; margin: 0 auto; }
+  .cadence li { grid-template-columns: 1fr; gap: 0; }
+}
+@media (max-width: 460px) {
+  .golive { grid-template-columns: 1fr; }
+  .you-list { grid-template-columns: 1fr; gap: 2px; }
+  .you-list dd { margin-bottom: 10px; }
+}
+</style>
+</head>
+<body>
+<main class="pb">
+
+<header class="masthead">
+  <p class="eyebrow">Popcorn Buddies &#183; system map &#183; 16 Nov 2026</p>
+  <h1>How a movie fact becomes a Short</h1>
+  <p class="lede">Every day the system finds ideas, writes them, checks every fact, cuts the film clip, builds the video, judges it and schedules it for US viewers. Every Friday it reads the numbers and changes what it makes next. Your part is small: glance at the control room, where the Commentator explains the day, and stop any video you don't like.</p>
+</header>
+
+<section class="route">
+  <div class="sec-head"><span class="eyebrow">Where we are</span></div>
+  <ol class="route-list">
+    <li class="done"><span class="node"></span><span class="tag">Done &#183; 14 Nov</span><b>Channel and uploader</b><span class="txt">Channel live, uploads locked to Popcorn Buddies, login no longer expires every 7 days, privacy page online.</span></li>
+    <li class="now"><span class="node"></span><span class="tag">Now</span><b>Autopilot built</b><span class="txt">All 12 parts are built and tested here: job cards, planner, fact proof, clip finder, final look, safe zones, upload extras, numbers, channel scout, knowledge library, conductor and health monitor, and the AI roles. The Windows tasks are installed, so the day now runs itself. Uploads stay off.</span></li>
+    <li class="next"><span class="node"></span><span class="tag">Next</span><b>Practice week</b><span class="txt">Create the Popcorn Commentator agent in OpenBot. Then 7 days on the real clock with uploads off. After that, the launch decision.</span></li>
+    <li class="last"><span class="node"></span><span class="tag">Last</span><b>Launch</b><span class="txt">One decision: the start date. Then 2 videos a day, rising to 8.</span></li>
+  </ol>
+</section>
+
+<section class="pipeline">
+  <div class="sec-head"><span class="eyebrow">The pipeline</span><h2>One video's trip, every day</h2></div>
+  <ul class="legend"><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path class="i-ai" d="M7,0 C7.9,5.1 8.9,6.1 14,7 C8.9,7.9 7.9,8.9 7,14 C6.1,8.9 5.1,7.9 0,7 C5.1,6.1 6.1,5.1 7,0 Z"/></svg>AI (Opus 5.5): decides</li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></svg>Script on your PC: does the work, no AI</li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle class="i-you" cx="7" cy="7" r="7"/><circle class="i-you-fg" cx="7" cy="5.3" r="2.4"/><path class="i-you-fg" d="M3.1,11.8 C3.5,9.4 5,8.4 7,8.4 C9,8.4 10.5,9.4 10.9,11.8 Z"/></svg>You</li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><polygon class="i-gate" points="9.68,0.53 13.47,4.32 13.47,9.68 9.68,13.47 4.32,13.47 0.53,9.68 0.53,4.32 4.32,0.53"/><path class="i-gate-x" d="M4.7,4.7 L9.3,9.3 M9.3,4.7 L4.7,9.3"/></svg>Gate: can stop a video</li><li><svg class="ln" viewBox="0 0 22 14" aria-hidden="true"><path class="loop" d="M1,7 H15"/><path class="m-loop" d="M13,2.5 L21,7 L13,11.5 Z"/></svg>Weekly loop</li></ul>
+  <figure class="pl">
+    <div class="pl-scroll" tabindex="0" aria-label="Pipeline diagram; scrolls sideways on small screens">
+<svg viewBox="0 0 760 620" role="img" aria-label="Pipeline diagram. Four idea sources feed the lead pool in step 1, Find ideas. Then step 2 Pick topics, 3 Write, 4 Check facts (a gate), 5 Cut the clip, 6 Build video (a gate), 7 Final look (a gate), 8 Schedule, 9 Goes live on YouTube, and 10 Learn. You can veto a video between Schedule and Goes live, and the Commentator explains the day in the control room at 15:00. A weekly loop runs from Learn back to Find ideas and Pick topics.">
+<defs><marker id="pl-ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path class="m-flow" d="M0,0.8 L10,5 L0,9.2 Z"/></marker><marker id="pl-ah-loop" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="m-loop" d="M0,0.8 L10,5 L0,9.2 Z"/></marker></defs>
+<path class="loop" d="M38,579 H18 V64 H37" marker-end="url(#pl-ah-loop)"/>
+<path class="loop" d="M18,216 H37" marker-end="url(#pl-ah-loop)"/>
+<circle class="loop-dot" cx="18" cy="216" r="3.2"/>
+<text class="loop-label" transform="translate(11 470) rotate(-90)">WEEKLY LOOP</text>
+<rect class="box" x="38" y="8" width="164" height="112" rx="10"/>
+<circle class="num-c" cx="55" cy="27" r="10"/><text class="num" x="55" y="31">1</text>
+<text class="name" x="71" y="32">FIND IDEAS</text>
+<g transform="translate(50 48) scale(0.9286)"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></g><text class="who" x="69" y="59">lead pool</text>
+<g transform="translate(50 66) scale(0.9286)"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></g><text class="who" x="69" y="77">idea finders</text>
+<text class="what" x="50" y="100">ranks every idea</text>
+<text class="src-label" x="222" y="21">4 IDEA SOURCES</text>
+<rect class="src" x="222" y="30" width="125" height="46" rx="8"/>
+<text class="src-name" x="232" y="49">Competitor hits</text>
+<text class="src-sub" x="232" y="66">Mondays + 2x a day</text>
+<path class="flow-thin" d="M284.5,76 V94"/>
+<rect class="src" x="357" y="30" width="125" height="46" rx="8"/>
+<text class="src-name" x="367" y="49">Reddit posts</text>
+<text class="src-sub" x="367" y="66">every day</text>
+<path class="flow-thin" d="M419.5,76 V94"/>
+<rect class="src" x="492" y="30" width="125" height="46" rx="8"/>
+<text class="src-name" x="502" y="49">US trends</text>
+<text class="src-sub" x="502" y="66">every day</text>
+<path class="flow-thin" d="M554.5,76 V94"/>
+<rect class="src later" x="627" y="30" width="125" height="46" rx="8"/>
+<text class="src-name" x="637" y="49">Insta / TikTok</text>
+<text class="src-sub" x="637" y="66">later, via vidIQ</text>
+<path class="flow-thin later" d="M689.5,76 V94"/>
+<path class="flow-thin later" d="M689.5,94 H554.5"/>
+<path class="flow" d="M554.5,94 H203" marker-end="url(#pl-ah)"/>
+<path class="flow" d="M120,120 V147" marker-end="url(#pl-ah)"/>
+<rect class="box" x="38" y="148" width="164" height="136" rx="10"/>
+<circle class="num-c" cx="55" cy="167" r="10"/>
+<text class="num" x="55" y="171">2</text>
+<text class="name" x="71" y="172">PICK TOPICS</text>
+<g transform="translate(50 188) scale(0.9286)"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></g>
+<text class="who" x="69" y="199">planner</text>
+<g transform="translate(50 206) scale(0.9286)"><path class="i-ai" d="M7,0 C7.9,5.1 8.9,6.1 14,7 C8.9,7.9 7.9,8.9 7,14 C6.1,8.9 5.1,7.9 0,7 C5.1,6.1 6.1,5.1 7,0 Z"/></g>
+<text class="who" x="69" y="217">Maker</text>
+<text class="what" x="50" y="240">8 videos + 2 spares</text>
+<text class="what" x="50" y="255">each backed by proof</text>
+<rect class="chip" x="48" y="261" width="144" height="16" rx="8"/>
+<text class="st" x="56" y="272.5">&#8594; idea</text>
+<rect class="box" x="222" y="148" width="164" height="136" rx="10"/>
+<circle class="num-c" cx="239" cy="167" r="10"/>
+<text class="num" x="239" y="171">3</text>
+<text class="name" x="255" y="172">WRITE</text>
+<g transform="translate(234 188) scale(0.9286)"><path class="i-ai" d="M7,0 C7.9,5.1 8.9,6.1 14,7 C8.9,7.9 7.9,8.9 7,14 C6.1,8.9 5.1,7.9 0,7 C5.1,6.1 6.1,5.1 7,0 Z"/></g>
+<text class="who" x="253" y="199">Maker</text>
+<text class="what" x="234" y="240">fact, title, series,</text>
+<text class="what" x="234" y="255">our take, two sources</text>
+<rect class="chip" x="232" y="261" width="144" height="16" rx="8"/>
+<text class="st" x="240" y="272.5">&#8594; drafted</text>
+<rect class="box gate" x="406" y="148" width="164" height="136" rx="10"/>
+<circle class="num-c" cx="423" cy="167" r="10"/>
+<text class="num" x="423" y="171">4</text>
+<text class="name" x="439" y="172">CHECK FACTS</text>
+<g transform="translate(545 157) scale(1.1429)"><polygon class="i-gate" points="9.68,0.53 13.47,4.32 13.47,9.68 9.68,13.47 4.32,13.47 0.53,9.68 0.53,4.32 4.32,0.53"/><path class="i-gate-x" d="M4.7,4.7 L9.3,9.3 M9.3,4.7 L4.7,9.3"/></g>
+<g transform="translate(418 188) scale(0.9286)"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></g>
+<text class="who" x="437" y="199">fact report</text>
+<g transform="translate(418 206) scale(0.9286)"><path class="i-ai" d="M7,0 C7.9,5.1 8.9,6.1 14,7 C8.9,7.9 7.9,8.9 7,14 C6.1,8.9 5.1,7.9 0,7 C5.1,6.1 6.1,5.1 7,0 Z"/></g>
+<text class="who" x="437" y="217">Checker</text>
+<text class="what" x="418" y="240">a quote proves each</text>
+<text class="what" x="418" y="255">claim; doubt = rejected</text>
+<rect class="chip" x="416" y="261" width="144" height="16" rx="8"/>
+<text class="st" x="424" y="272.5">&#8594; fact_checked</text>
+<rect class="box" x="590" y="148" width="164" height="136" rx="10"/>
+<circle class="num-c" cx="607" cy="167" r="10"/>
+<text class="num" x="607" y="171">5</text>
+<text class="name" x="623" y="172">CUT THE CLIP</text>
+<g transform="translate(602 188) scale(0.9286)"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></g>
+<text class="who" x="621" y="199">clip finder</text>
+<g transform="translate(602 206) scale(0.9286)"><path class="i-ai" d="M7,0 C7.9,5.1 8.9,6.1 14,7 C8.9,7.9 7.9,8.9 7,14 C6.1,8.9 5.1,7.9 0,7 C5.1,6.1 6.1,5.1 7,0 Z"/></g>
+<text class="who" x="621" y="217">Maker</text>
+<text class="what" x="602" y="240">official clip, 4-10 s</text>
+<text class="what" x="602" y="255">emoji + label on it</text>
+<rect class="chip" x="600" y="261" width="144" height="16" rx="8"/>
+<text class="st" x="608" y="272.5">&#8594; clip_ready</text>
+<path class="flow" d="M202,216 H221" marker-end="url(#pl-ah)"/>
+<path class="flow" d="M386,216 H405" marker-end="url(#pl-ah)"/>
+<path class="flow" d="M570,216 H589" marker-end="url(#pl-ah)"/>
+<path class="flow" d="M672,284 V331" marker-end="url(#pl-ah)"/>
+<rect class="box gate" x="590" y="332" width="164" height="136" rx="10"/>
+<circle class="num-c" cx="607" cy="351" r="10"/>
+<text class="num" x="607" y="355">6</text>
+<text class="name" x="623" y="356">BUILD VIDEO</text>
+<g transform="translate(729 341) scale(1.1429)"><polygon class="i-gate" points="9.68,0.53 13.47,4.32 13.47,9.68 9.68,13.47 4.32,13.47 0.53,9.68 0.53,4.32 4.32,0.53"/><path class="i-gate-x" d="M4.7,4.7 L9.3,9.3 M9.3,4.7 L4.7,9.3"/></g>
+<g transform="translate(602 372) scale(0.9286)"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></g>
+<text class="who" x="621" y="383">renderer</text>
+<g transform="translate(602 390) scale(0.9286)"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></g>
+<text class="who" x="621" y="401">auto checks</text>
+<text class="what" x="602" y="424">assembles the Short</text>
+<text class="what" x="602" y="439">stops near-copies</text>
+<rect class="chip" x="600" y="445" width="144" height="16" rx="8"/>
+<text class="st" x="608" y="456.5">&#8594; rendered</text>
+<rect class="box gate" x="406" y="332" width="164" height="136" rx="10"/>
+<circle class="num-c" cx="423" cy="351" r="10"/>
+<text class="num" x="423" y="355">7</text>
+<text class="name" x="439" y="356">FINAL LOOK</text>
+<g transform="translate(545 341) scale(1.1429)"><polygon class="i-gate" points="9.68,0.53 13.47,4.32 13.47,9.68 9.68,13.47 4.32,13.47 0.53,9.68 0.53,4.32 4.32,0.53"/><path class="i-gate-x" d="M4.7,4.7 L9.3,9.3 M9.3,4.7 L4.7,9.3"/></g>
+<g transform="translate(418 372) scale(0.9286)"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></g>
+<text class="who" x="437" y="383">QC sheet</text>
+<g transform="translate(418 390) scale(0.9286)"><path class="i-ai" d="M7,0 C7.9,5.1 8.9,6.1 14,7 C8.9,7.9 7.9,8.9 7,14 C6.1,8.9 5.1,7.9 0,7 C5.1,6.1 6.1,5.1 7,0 Z"/></g>
+<text class="who" x="437" y="401">Checker</text>
+<text class="what" x="418" y="424">watches like a viewer</text>
+<text class="what" x="418" y="439">on a phone screen</text>
+<rect class="chip" x="416" y="445" width="144" height="16" rx="8"/>
+<text class="st" x="424" y="456.5">&#8594; qc_passed</text>
+<rect class="box" x="222" y="332" width="164" height="136" rx="10"/>
+<circle class="num-c" cx="239" cy="351" r="10"/>
+<text class="num" x="239" y="355">8</text>
+<text class="name" x="255" y="356">SCHEDULE</text>
+<g transform="translate(234 372) scale(0.9286)"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></g>
+<text class="who" x="253" y="383">uploader</text>
+<text class="what" x="234" y="424">uploads it private,</text>
+<text class="what" x="234" y="439">set for a US time</text>
+<rect class="chip" x="232" y="445" width="144" height="16" rx="8"/>
+<text class="st" x="240" y="456.5">&#8594; scheduled</text>
+<rect class="box" x="38" y="332" width="164" height="136" rx="10"/>
+<circle class="num-c" cx="55" cy="351" r="10"/>
+<text class="num" x="55" y="355">9</text>
+<text class="name" x="71" y="356">GOES LIVE</text>
+<g transform="translate(50 372) scale(0.9286)"><rect class="i-yt" x="0" y="2" width="14" height="10" rx="3"/><path class="i-yt-fg" d="M5.6,4.6 L9.6,7 L5.6,9.4 Z"/></g>
+<text class="who" x="69" y="383">YouTube</text>
+<text class="what" x="50" y="424">at its US time slot</text>
+<text class="what" x="50" y="439">8 am - 11 pm ET</text>
+<rect class="chip" x="48" y="445" width="144" height="16" rx="8"/>
+<text class="st" x="56" y="456.5">&#8594; published</text>
+<path class="flow" d="M590,400 H571" marker-end="url(#pl-ah)"/>
+<path class="flow" d="M406,400 H387" marker-end="url(#pl-ah)"/>
+<path class="flow" d="M222,400 H203" marker-end="url(#pl-ah)"/>
+<path class="flow" d="M120,468 V507" marker-end="url(#pl-ah)"/>
+<path class="you-line" d="M212,316 V390"/><circle class="you-dot" cx="212" cy="392" r="3"/>
+<rect class="you-pill" x="127" y="292" width="170" height="24" rx="12"/><g transform="translate(135 297) scale(1.0000)"><circle class="i-you" cx="7" cy="7" r="7"/><circle class="i-you-fg" cx="7" cy="5.3" r="2.4"/><path class="i-you-fg" d="M3.1,11.8 C3.5,9.4 5,8.4 7,8.4 C9,8.4 10.5,9.4 10.9,11.8 Z"/></g><text class="you-text" x="155" y="308.5">you can veto here</text>
+<path class="you-line" d="M304,468 V476"/>
+<rect class="you-pill" x="222" y="476" width="246" height="24" rx="12"/><g transform="translate(230 481) scale(1.0000)"><circle class="i-you" cx="7" cy="7" r="7"/><circle class="i-you-fg" cx="7" cy="5.3" r="2.4"/><path class="i-you-fg" d="M3.1,11.8 C3.5,9.4 5,8.4 7,8.4 C9,8.4 10.5,9.4 10.9,11.8 Z"/></g><text class="you-text" x="250" y="492.5">15:00 &#183; day wrap in the control room</text>
+<rect class="band" x="38" y="508" width="716" height="104" rx="10"/>
+<circle class="num-c" cx="55" cy="527" r="10"/><text class="num num2" x="55" y="530.5">10</text>
+<text class="name" x="71" y="532">LEARN</text>
+<text class="band-sub" x="124" y="532">every morning, and every Friday</text>
+<rect class="chip" x="644" y="516" width="100" height="16" rx="8"/><text class="st" x="652" y="527.5">&#8594; measured</text>
+<g transform="translate(50 548) scale(0.9286)"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></g><text class="band-line" x="69" y="559">Every morning, each video's views, watch time and new subscribers come back from YouTube.</text>
+<g transform="translate(50 568) scale(0.9286)"><path class="i-ai" d="M7,0 C7.9,5.1 8.9,6.1 14,7 C8.9,7.9 7.9,8.9 7,14 C6.1,8.9 5.1,7.9 0,7 C5.1,6.1 6.1,5.1 7,0 Z"/></g><text class="band-line" x="69" y="579">Fridays: what won with US viewers gets more slots, and the knowledge library updates.</text>
+<g transform="translate(50 588) scale(0.9286)"><polygon class="i-gate" points="9.68,0.53 13.47,4.32 13.47,9.68 9.68,13.47 4.32,13.47 0.53,9.68 0.53,4.32 4.32,0.53"/><path class="i-gate-x" d="M4.7,4.7 L9.3,9.3 M9.3,4.7 L4.7,9.3"/></g><text class="band-line kill" x="69" y="599">Kill switch: if views collapse or YouTube blocks a video, uploads pause and a pop-up tells you.</text>
+</svg>
+    </div>
+    <figcaption>The small tag at the bottom of each box is the video's status after that step. A video stopped at a gate goes back to be fixed, with the reason written down, and one of the 2 spares covers its slot meanwhile; a fixed hot pick takes the next free slot. Only a false main fact drops it: fewer good videos go out rather than more weak ones, and a strong pick is never thrown away for a fixable detail. The line down the left side is the weekly loop: Friday's results change what the planner ranks and what the Maker picks.</figcaption>
+  </figure>
+</section>
+
+<section class="steps">
+  <div class="sec-head"><span class="eyebrow">Step by step</span><h2>What happens at each step</h2><p>Times are India time. Scripts do the work and can't make things up; the AI decides, writes and checks.</p></div>
+  <div class="step-grid"><article class="step"><header><span class="snum">1</span><h3>Find ideas</h3><span class="when">05:30</span></header><ul class="who"><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></svg><b>Idea miners + lead pool</b><span class="model">4 scripts</span><span class="state built">built</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></svg><b>Rising-now check</b><span class="model">rising_now.py</span><span class="state built">built</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></svg><b>Channel scout + vidIQ sweep</b><span class="model">channel_scout.py, vidiq_sweep.py</span><span class="state built">built</span></li></ul><p>Four sources every morning: competitor Shorts that got 3x or more their channel&#x27;s usual views (all re-read every Monday, the newest checked twice a day so a breakout is caught while it is still rising), the top Reddit movie-detail posts, films Americans are looking up on Wikipedia right now, and release anniversaries. Every idea gets a score, and the best become a suggested slate. Every Friday a free script looks for new movie-fact channels to watch; vidIQ adds breakouts on channels we don&#x27;t watch yet, paced by its credits, and similar channels monthly.</p><p class="aside">Reddit only starts an idea. The fact itself always needs two real sources.</p><p class="out">Result <code>lead pool</code></p></article><article class="step"><header><span class="snum">2</span><h3>Pick topics</h3><span class="when">06:00</span></header><ul class="who"><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></svg><b>Planner</b><span class="model">planner.py</span><span class="state built">built</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></svg><b>Job card per video</b><span class="model">pipeline.py</span><span class="state built">built</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path class="i-ai" d="M7,0 C7.9,5.1 8.9,6.1 14,7 C8.9,7.9 7.9,8.9 7,14 C6.1,8.9 5.1,7.9 0,7 C5.1,6.1 6.1,5.1 7,0 Z"/></svg><b>Maker</b><span class="model">Claude Opus 5.5, morning pick review</span></li></ul><p>The planner starts a job card for each of tomorrow&#x27;s 8 videos and 2 spares. The mix is 4 proven (the kind of fact that already went viral), 2 experiments and 2 trends. With three strong trends it runs 1 experiment and 3 trends; with no real trend, 4 experiments. A breakout found the same day can take the weakest experiment&#x27;s place. Every pick must show its proof: a competitor hit, a rising trend or a written test idea. The Maker then reviews the picks and swaps a weak one for a better lead, saying why. Series never decide what gets picked.</p><p class="out">Status <code>idea</code></p></article><article class="step"><header><span class="snum">3</span><h3>Write</h3><span class="when">06:30</span></header><ul class="who"><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path class="i-ai" d="M7,0 C7.9,5.1 8.9,6.1 14,7 C8.9,7.9 7.9,8.9 7,14 C6.1,8.9 5.1,7.9 0,7 C5.1,6.1 6.1,5.1 7,0 Z"/></svg><b>Maker</b><span class="model">Claude Opus 5.5</span></li></ul><p>Writes the fact card (170 to 210 characters, one bold phrase), a unique title, our own take for the comment strip, the series (one of 8, On Set when nothing else fits) and two sources. US English, in a friendly buddy voice, with no AI wording anywhere.</p><p class="out">Status <code>drafted</code></p></article><article class="step gate"><header><span class="snum">4</span><h3>Check facts</h3><span class="when">08:30</span></header><ul class="who"><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></svg><b>Fact report + quote proof</b><span class="model">fact_report.py</span><span class="state built">built</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path class="i-ai" d="M7,0 C7.9,5.1 8.9,6.1 14,7 C8.9,7.9 7.9,8.9 7,14 C6.1,8.9 5.1,7.9 0,7 C5.1,6.1 6.1,5.1 7,0 Z"/></svg><b>Checker</b><span class="model">Claude Opus 5.5, a fresh chat every time</span></li></ul><p>The fact report opens both sources and lists every claim. The Checker must quote the sentence that proves each one, and the script confirms that sentence is really in the source. It sees only the claims and the sources, never the Maker&#x27;s notes.</p><p class="rule"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><polygon class="i-gate" points="9.68,0.53 13.47,4.32 13.47,9.68 9.68,13.47 4.32,13.47 0.53,9.68 0.53,4.32 4.32,0.53"/><path class="i-gate-x" d="M4.7,4.7 L9.3,9.3 M9.3,4.7 L4.7,9.3"/></svg><span>Any doubt, or a quote the script can&#x27;t find, fails the check. The pick is kept: it goes back to the Maker with a fix hint (2 rounds, 3 for a hot pick). Only a false main fact drops it.</span></p><p class="out">Status <code>fact_checked</code></p></article><article class="step"><header><span class="snum">5</span><h3>Cut the clip</h3><span class="when">11:00</span></header><ul class="who"><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></svg><b>Clip finder</b><span class="model">clip_finder.py</span><span class="state built">built</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></svg><b>Clip transform + emoji pin</b><span class="state built">built</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path class="i-ai" d="M7,0 C7.9,5.1 8.9,6.1 14,7 C8.9,7.9 7.9,8.9 7,14 C6.1,8.9 5.1,7.9 0,7 C5.1,6.1 6.1,5.1 7,0 Z"/></svg><b>Maker</b><span class="model">Claude Opus 5.5</span></li></ul><p>Finds the official clip and the exact seconds, using subtitles and frame sheets. Crops and grades it to 960 x 640, 4 to 10 seconds long, then puts a small emoji right at the spot the fact is about. A small 1 to 3 word label pops in on its own in the calmest corner of the shot. Neither ever covers a face, nothing follows the picture, and both fade before the shot changes.</p><p class="out">Status <code>clip_ready</code></p></article><article class="step gate"><header><span class="snum">6</span><h3>Build video</h3><span class="when">12:00</span></header><ul class="who"><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></svg><b>Renderer</b><span class="model">renderer.py, make_batch.py</span><span class="state built">built</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></svg><b>Automatic checks</b><span class="model">preflight.py</span><span class="state built">built</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></svg><b>Safe zones + Subscribe celebration</b><span class="model">safe_zones.py</span><span class="state built">built</span></li></ul><p>Puts every part of the Short together (see Inside one Short, below). The film&#x27;s own sound is levelled; no music or voice is added.</p><p class="rule"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><polygon class="i-gate" points="9.68,0.53 13.47,4.32 13.47,9.68 9.68,13.47 4.32,13.47 0.53,9.68 0.53,4.32 4.32,0.53"/><path class="i-gate-x" d="M4.7,4.7 L9.3,9.3 M9.3,4.7 L4.7,9.3"/></svg><span>Blocks near-copies of our own or a competitor&#x27;s title, too much sameness (the same film, reaction or length too often), a reaction that clashes with the scene, and going over the daily limit.</span></p><p class="out">Status <code>rendered</code></p></article><article class="step gate"><header><span class="snum">7</span><h3>Final look</h3><span class="when">13:00</span></header><ul class="who"><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></svg><b>QC sheet</b><span class="model">qc_sheet.py</span><span class="state built">built</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path class="i-ai" d="M7,0 C7.9,5.1 8.9,6.1 14,7 C8.9,7.9 7.9,8.9 7,14 C6.1,8.9 5.1,7.9 0,7 C5.1,6.1 6.1,5.1 7,0 Z"/></svg><b>Checker</b><span class="model">Claude Opus 5.5</span></li></ul><p>The QC sheet lays out key frames with YouTube&#x27;s phone buttons drawn on top. The Checker looks at them the way a viewer would: text readable, the right moment, nothing hidden, a reaction that fits.</p><p class="rule"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><polygon class="i-gate" points="9.68,0.53 13.47,4.32 13.47,9.68 9.68,13.47 4.32,13.47 0.53,9.68 0.53,4.32 4.32,0.53"/><path class="i-gate-x" d="M4.7,4.7 L9.3,9.3 M9.3,4.7 L4.7,9.3"/></svg><span>“Would a movie fan send this to a friend?” If not, it goes back for a fix while a spare covers the slot.</span></p><p class="out">Status <code>qc_passed</code></p></article><article class="step"><header><span class="snum">8</span><h3>Schedule</h3><span class="when">14:30</span></header><ul class="who"><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></svg><b>Uploader</b><span class="model">youtube_upload.py</span><span class="state built">built</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></svg><b>Veto / Pause buttons, kill switch, takedown</b><span class="model">publisher.py</span><span class="state built">built</span></li></ul><p>Uploads each passed video as private with a US publish time, ticks YouTube&#x27;s altered-content box, adds it to its series playlist, and can only ever upload to Popcorn Buddies. At 15:00 the Commentator writes the day wrap in the control room: what&#x27;s scheduled, what was rejected and why, and how many days are banked.</p><p class="out">Status <code>scheduled</code></p></article><article class="step"><header><span class="snum">9</span><h3>Goes live</h3><span class="when">US day</span></header><ul class="who"><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><rect class="i-yt" x="0" y="2" width="14" height="10" rx="3"/><path class="i-yt-fg" d="M5.6,4.6 L9.6,7 L5.6,9.4 Z"/></svg><b>YouTube</b><span class="model">publishes at the set time</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle class="i-you" cx="7" cy="7" r="7"/><circle class="i-you-fg" cx="7" cy="5.3" r="2.4"/><path class="i-you-fg" d="M3.1,11.8 C3.5,9.4 5,8.4 7,8.4 C9,8.4 10.5,9.4 10.9,11.8 Z"/></svg><b>You</b><span class="model">optional</span></li></ul><p>YouTube makes each video public at its slot (times below). Until then the Veto button on a video in the control room pulls it before it goes live, and Pause stops all uploads.</p><p class="out">Status <code>published</code></p></article><article class="step"><header><span class="snum">10</span><h3>Learn</h3><span class="when">05:30 · Fri 16:00</span></header><ul class="who"><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></svg><b>Numbers puller + Friday report</b><span class="model">metrics_pull.py, friday.py</span><span class="state built">built</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><rect class="i-script" x="0.5" y="1.5" width="13" height="11" rx="2.5"/><path class="i-cut" d="M3.6,4.7 L6,7 L3.6,9.3 M7.6,9.3 H10.4"/></svg><b>Library miner</b><span class="model">library_miner.py</span><span class="state built">built</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path class="i-ai" d="M7,0 C7.9,5.1 8.9,6.1 14,7 C8.9,7.9 7.9,8.9 7,14 C6.1,8.9 5.1,7.9 0,7 C5.1,6.1 6.1,5.1 7,0 Z"/></svg><b>Maker</b><span class="model">Claude Opus 5.5, Friday review</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path class="i-ai" d="M7,0 C7.9,5.1 8.9,6.1 14,7 C8.9,7.9 7.9,8.9 7,14 C6.1,8.9 5.1,7.9 0,7 C5.1,6.1 6.1,5.1 7,0 Z"/></svg><b>Commentator</b><span class="model">Claude Opus 5.5, the Friday digest</span></li></ul><p>Every morning: each video&#x27;s views, how long people watched, subscribers per 1,000 views and the US share. Every Friday: an experiment that beats our median twice becomes proven, and one that misses three times is dropped. Films, kinds of facts and series that win with US viewers get more slots. The new plan goes into strategy.md, which the planner and the Maker read every morning. The same Friday the library miner brings in new videos from YouTube&#x27;s own people, vidIQ, strategy channels, podcasts and your playlist, and the Maker updates the knowledge library; old claims are re-checked so the playbook stays current. YouTube&#x27;s policy pages are compared every day: a change is a pop-up the same day.</p><p class="rule"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><polygon class="i-gate" points="9.68,0.53 13.47,4.32 13.47,9.68 9.68,13.47 4.32,13.47 0.53,9.68 0.53,4.32 4.32,0.53"/><path class="i-gate-x" d="M4.7,4.7 L9.3,9.3 M9.3,4.7 L4.7,9.3"/></svg><span>Kill switch: if views collapse or YouTube removes or blocks a video, uploads pause and a pop-up tells you; the Commentator explains.</span></p><p class="out">Status <code>measured</code></p></article></div>
+</section>
+
+<section class="anatomy">
+  <div class="sec-head"><span class="eyebrow">What comes out</span><h2>Inside one Short</h2><p>Step 6 builds every video from these parts. Each part changes from video to video, so no two Shorts look the same.</p></div>
+  <div class="anat">
+    <figure class="frame">
+<svg viewBox="0 0 1080 1920" role="img" aria-label="Schematic of one Short at 1080 by 1920: a yellow series tab, the white fact card, the film clip with an emoji pin and a small label, the comment strip, the subscribe button, the presenter on the right, the wall behind, and red dashed areas that YouTube&#x27;s own buttons cover.">
+<defs>
+  <linearGradient id="fr-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="fr-wall-top"/><stop offset="1" class="fr-wall-bot"/></linearGradient>
+  <clipPath id="fr-round"><rect x="0" y="0" width="1080" height="1920" rx="64"/></clipPath>
+</defs>
+<g clip-path="url(#fr-round)">
+  <rect x="0" y="0" width="1080" height="1920" fill="url(#fr-wall)"/>
+  <path class="fr-outfit" d="M560,1920 C575,1760 640,1665 760,1640 C800,1632 900,1632 940,1640 C1030,1660 1080,1720 1080,1760 L1080,1920 Z"/>
+  <path class="fr-skin2" d="M800,1555 L900,1555 L906,1648 C880,1668 822,1668 794,1648 Z"/>
+  <ellipse class="fr-skin" cx="850" cy="1445" rx="106" ry="132"/>
+  <path class="fr-hair" d="M742,1425 C732,1330 790,1284 860,1287 C936,1290 972,1346 958,1428 C948,1380 920,1352 858,1350 C800,1350 760,1376 742,1425 Z"/>
+  <path class="fr-hair" d="M762,1482 C772,1560 820,1586 850,1586 C880,1586 928,1560 938,1482 C922,1532 890,1552 850,1552 C810,1552 778,1532 762,1482 Z"/>
+  <circle class="fr-bold" cx="812" cy="1440" r="9"/><circle class="fr-bold" cx="888" cy="1440" r="9"/>
+  <ellipse class="fr-bold" cx="850" cy="1512" rx="19" ry="25"/>
+  <rect class="fr-yellow" x="60" y="40" width="372" height="72" rx="14"/>
+  <rect class="fr-yellow" x="60" y="100" width="960" height="8"/>
+  <text class="fr-t" x="84" y="90" font-size="38">HOW THEY DID IT</text>
+  <rect class="fr-card" x="60" y="108" width="960" height="492"/>
+  <rect class="fr-text" x="100" y="170" width="880" height="40" rx="8"/><rect class="fr-text" x="145" y="234" width="790" height="40" rx="8"/><rect class="fr-text" x="130" y="298" width="820" height="40" rx="8"/><rect class="fr-text" x="100" y="362" width="880" height="40" rx="8"/><rect class="fr-text" x="110" y="426" width="860" height="40" rx="8"/><rect class="fr-text" x="240" y="490" width="600" height="40" rx="8"/>
+  <rect class="fr-bold" x="640" y="360" width="330" height="44" rx="8"/>
+  <rect class="fr-clip" x="60" y="600" width="960" height="640"/>
+  <path class="fr-glass" d="M200,720 L960,720 L880,1240 L280,1240 Z"/>
+  <circle class="fr-yellow" cx="760" cy="992" r="36"/>
+  <circle class="fr-bold" cx="748" cy="984" r="5"/><circle class="fr-bold" cx="772" cy="984" r="5"/>
+  <ellipse class="fr-bold" cx="760" cy="1004" rx="7" ry="6"/>
+  <rect class="fr-chip" x="78" y="618" width="294" height="48" rx="24"/>
+  <circle class="fr-yellow" cx="101" cy="642" r="5"/>
+  <text class="fr-t fr-white" x="115" y="652" font-size="26">GUITAR STRING</text>
+  <rect class="fr-card" x="60" y="1240" width="640" height="250"/>
+  <circle class="fr-yellow" cx="125" cy="1296" r="38"/>
+  <text class="fr-t" x="186" y="1290" font-size="34">POPCORN BUDDIES</text>
+  <text class="fr-t fr-light fr-muted" x="186" y="1324" font-size="22">@popcornbuddiesofficial</text>
+  <rect class="fr-text" x="88" y="1345" width="530" height="24" rx="6"/>
+  <rect class="fr-text" x="88" y="1379" width="530" height="24" rx="6"/>
+  <rect class="fr-text" x="88" y="1413" width="510" height="24" rx="6"/>
+  <rect class="fr-text" x="88" y="1447" width="110" height="24" rx="6"/>
+  <rect class="fr-card" x="70" y="1508" width="502" height="54" rx="27"/>
+  <circle class="fr-yellow" cx="104" cy="1535" r="12"/>
+  <text class="fr-t" x="134" y="1545" font-size="28">One hidden movie detail a day</text>
+  <rect class="fr-red" x="70" y="1578" width="395" height="92" rx="46"/>
+  <text class="fr-t fr-white" x="268" y="1640" font-size="44" text-anchor="middle">SUBSCRIBE</text>
+  <circle class="fr-card" cx="523" cy="1624" r="45"/>
+  <circle class="fr-yellow" cx="523" cy="1622" r="17"/>
+  <rect class="fr-zone" x="952" y="1150" width="116" height="752" rx="24"/>
+  <rect class="fr-zone" x="16" y="1662" width="924" height="240" rx="24"/>
+  <text class="fr-t fr-zone-t" x="40" y="1886" font-size="34">YOUTUBE'S BUTTONS</text>
+  <circle class="fr-mark" cx="476" cy="70" r="44"/><text class="fr-mark-n" x="476" y="88">1</text><circle class="fr-mark" cx="984" cy="150" r="44"/><text class="fr-mark-n" x="984" y="168">2</text><circle class="fr-mark" cx="984" cy="652" r="44"/><text class="fr-mark-n" x="984" y="670">3</text><circle class="fr-mark" cx="664" cy="1282" r="44"/><text class="fr-mark-n" x="664" y="1300">4</text><circle class="fr-mark" cx="612" cy="1530" r="44"/><text class="fr-mark-n" x="612" y="1548">5</text><circle class="fr-mark" cx="1010" cy="1330" r="44"/><text class="fr-mark-n" x="1010" y="1348">6</text><circle class="fr-mark" cx="800" cy="52" r="44"/><text class="fr-mark-n" x="800" y="70">7</text><circle class="fr-mark" cx="760" cy="1790" r="44"/><text class="fr-mark-n" x="760" y="1808">8</text>
+</g>
+</svg>
+      <figcaption>Drawn to scale from a real render, 1080 &#215; 1920</figcaption>
+    </figure>
+    <div class="anat-text">
+      <ol class="parts">
+        <li><span><b>Series tab.</b> Every video has one of 8 shows: How They Did It, Unscripted, Hidden Detail, Almost Cast, Movie Logic, Real Reaction, They Kept It, On Set. Each has its own colour and playlist.</span></li>
+        <li><span><b>Fact card.</b> 170 to 210 characters, one bold phrase. The title repeats the bold phrase. Its emoji moved into the clip.</span></li>
+        <li><span><b>Film clip.</b> Official clip, 4 to 10 seconds, cropped and graded, with a small emoji right at the spot and a small label in a calm corner.</span></li>
+        <li><span><b>Comment strip.</b> Our own take, under the channel name and handle.</span></li>
+        <li><span><b>Subscribe button.</b> A new caption every video. A hand taps it and it turns grey.</span></li>
+        <li><span><b>Presenter.</b> 20 reactions, some with 2 or 3 takes, picked to match the scene. Never a laugh on a sad moment.</span></li>
+        <li><span><b>Wall.</b> 12 colours in 3 moods: bright, calm and moody. Never the same as the two videos before.</span></li>
+        <li><span><b>Outfit.</b> 8 colours, one per day, like filming a day's videos in one set of clothes.</span></li>
+      </ol>
+      <p class="note">Sound: only the film clip's own audio, levelled to the same loudness every time. No voice-over and no music.</p>
+      <p class="note"><span class="zone-key" aria-hidden="true"></span>Red dashes: YouTube's own buttons and title cover these areas in the app. The fix in step 6 moves the subscribe button clear of them.</p>
+    </div>
+  </div>
+</section>
+
+<section class="clock">
+  <div class="sec-head"><span class="eyebrow">Timing</span><h2>When videos go live</h2><p>Videos are made a day ahead and scheduled on YouTube, so your PC only needs to be on from about 05:30 to 16:00 India time. Keeping 3 to 7 finished days in hand means one bad day never breaks the posting schedule.</p></div>
+  <div class="table-wrap" tabindex="0" aria-label="US upload times">
+    <table class="slots">
+      <thead><tr><th>Slot</th><th>US East</th><th>US West</th><th>India now</th><th class="c">2 a day</th><th class="c">4 a day</th><th class="c">6 a day</th><th class="c">8 a day</th></tr></thead>
+      <tbody><tr><td class="t">1</td><td class="t">8:00 am</td><td class="t">5:00 am</td><td class="t">6:30 pm</td><td class="c"><span class="nouse" title="not used">&#183;</span></td><td class="c"><span class="nouse" title="not used">&#183;</span></td><td class="c"><span class="nouse" title="not used">&#183;</span></td><td class="c"><span class="use" title="used">&#10003;</span></td></tr><tr><td class="t">2</td><td class="t">10:00 am</td><td class="t">7:00 am</td><td class="t">8:30 pm</td><td class="c"><span class="nouse" title="not used">&#183;</span></td><td class="c"><span class="use" title="used">&#10003;</span></td><td class="c"><span class="use" title="used">&#10003;</span></td><td class="c"><span class="use" title="used">&#10003;</span></td></tr><tr><td class="t">3</td><td class="t">12:30 pm</td><td class="t">9:30 am</td><td class="t">11:00 pm</td><td class="c"><span class="nouse" title="not used">&#183;</span></td><td class="c"><span class="nouse" title="not used">&#183;</span></td><td class="c"><span class="use" title="used">&#10003;</span></td><td class="c"><span class="use" title="used">&#10003;</span></td></tr><tr><td class="t">4</td><td class="t">3:00 pm</td><td class="t">12:00 pm</td><td class="t">1:30 am</td><td class="c"><span class="use" title="used">&#10003;</span></td><td class="c"><span class="use" title="used">&#10003;</span></td><td class="c"><span class="use" title="used">&#10003;</span></td><td class="c"><span class="use" title="used">&#10003;</span></td></tr><tr><td class="t">5</td><td class="t">5:30 pm</td><td class="t">2:30 pm</td><td class="t">4:00 am</td><td class="c"><span class="nouse" title="not used">&#183;</span></td><td class="c"><span class="use" title="used">&#10003;</span></td><td class="c"><span class="use" title="used">&#10003;</span></td><td class="c"><span class="use" title="used">&#10003;</span></td></tr><tr><td class="t">6</td><td class="t">7:30 pm</td><td class="t">4:30 pm</td><td class="t">6:00 am</td><td class="c"><span class="use" title="used">&#10003;</span></td><td class="c"><span class="use" title="used">&#10003;</span></td><td class="c"><span class="use" title="used">&#10003;</span></td><td class="c"><span class="use" title="used">&#10003;</span></td></tr><tr><td class="t">7</td><td class="t">9:30 pm</td><td class="t">6:30 pm</td><td class="t">8:00 am</td><td class="c"><span class="nouse" title="not used">&#183;</span></td><td class="c"><span class="nouse" title="not used">&#183;</span></td><td class="c"><span class="use" title="used">&#10003;</span></td><td class="c"><span class="use" title="used">&#10003;</span></td></tr><tr><td class="t">8</td><td class="t">11:00 pm</td><td class="t">8:00 pm</td><td class="t">9:30 am</td><td class="c"><span class="nouse" title="not used">&#183;</span></td><td class="c"><span class="nouse" title="not used">&#183;</span></td><td class="c"><span class="nouse" title="not used">&#183;</span></td><td class="c"><span class="use" title="used">&#10003;</span></td></tr></tbody>
+    </table>
+  </div>
+  <p class="note">US times are set in US Eastern time, so they follow US daylight saving by themselves. From 14 March 2027 the India times move one hour earlier. Each upload also shifts by up to 25 minutes so it never lands on the exact same minute, and after 4 weeks the slots are re-checked against our own audience data.</p>
+  <ul class="cadence">
+    <li><b>Fridays 16:00</b><span>Weekly review by the Maker: what won, what lost, next week's mix. New channels to watch, and the knowledge library updates. The Commentator's Friday digest tells you what changed.</span></li>
+    <li><b>Sundays 10:00</b><span>T3 health check: tests, disk space, fixes for anything the team reported.</span></li>
+    <li><b>1st of the month</b><span>The Commentator tells you which reactions are overused and how many new Flow takes are needed. vidIQ's similar-channels pass looks for new competitors. On the first Friday, YouTube's policy pages are re-checked.</span></li>
+  </ul>
+</section>
+
+<section class="team">
+  <div class="sec-head"><span class="eyebrow">The team</span><h2>Three AI roles, one model</h2><p>All on Claude Opus 5.5. The Maker and the Checker are called directly by the daily script through Claude Code on your PC. The Commentator lives in OpenBot as the agent Popcorn Commentator: it posts the notes there and answers what you ask. The same notes appear in the control room. No Telegram.</p></div>
+  <div class="table-wrap" tabindex="0" aria-label="AI roles, their jobs and models">
+    <table class="team-t">
+      <thead><tr><th>Role</th><th>Job</th><th>Model</th></tr></thead>
+      <tbody><tr><td><b>Maker</b></td><td>Morning pick review; writes every video; picks the clip moment, the emoji and its label; the Friday weekly review</td><td class="mono">Claude Opus 5.5 · high</td></tr><tr><td><b>Checker</b></td><td>Proves every claim with a quote from the sources; the final look at every video, like a viewer</td><td class="mono">Claude Opus 5.5 · high</td></tr><tr><td><b>Commentator</b></td><td>Your window into the system: morning brief, midday note, day wrap, Friday digest, explains every alert, answers your questions in OpenBot and the control room</td><td class="mono">OpenBot agent · Opus 5.5 · medium</td></tr></tbody>
+    </table>
+  </div>
+  <p class="note">A conductor script, started by Windows Task Scheduler at 05:30, runs the day: it asks each AI role small, fixed questions in a fixed answer format and checks every answer before anything moves. It is the only clock, so nothing can upload twice. Every AI call starts fresh. The Checker sees only the claims and the sources, and must quote the proof for each claim; a trap test before launch shows whether one model can check itself. T3 (this app) is the workshop: it builds and fixes the scripts, runs the Sunday health review. A health monitor (code, not AI) decides when something is wrong; the Commentator only explains it. Rough cost at API prices at 8 a day: $150 to $300 a month, or your Claude plan's limits instead. Each role's model can be changed in the control room, like OpenBot's picker. vidIQ: Free plan now (about one breakout sweep a week); Boost at launch for a daily sweep; nothing in the daily run depends on it.</p>
+</section>
+
+<section class="build">
+  <div class="sec-head"><span class="eyebrow">Progress</span><h2>Built so far, and what's left</h2></div>
+  <div class="build-grid">
+    <div><h3>Works today</h3><ul class="checks"><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle class="i-done" cx="7" cy="7" r="7"/><path class="i-done-fg" d="M3.8,7.2 L6.1,9.4 L10.3,4.9"/></svg><span>Channel, handle and the How They Did It playlist</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle class="i-done" cx="7" cy="7" r="7"/><path class="i-done-fg" d="M3.8,7.2 L6.1,9.4 L10.3,4.9"/></svg><span>Uploader: locked to Popcorn Buddies, login in production, privacy page live</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle class="i-done" cx="7" cy="7" r="7"/><path class="i-done-fg" d="M3.8,7.2 L6.1,9.4 L10.3,4.9"/></svg><span>Video builder: card, clip, comment strip, presenter, walls, outfits, subscribe button, series tabs, callouts, sound levelling</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle class="i-done" cx="7" cy="7" r="7"/><path class="i-done-fg" d="M3.8,7.2 L6.1,9.4 L10.3,4.9"/></svg><span>20 presenter reactions, cut out, watermark removed</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle class="i-done" cx="7" cy="7" r="7"/><path class="i-done-fg" d="M3.8,7.2 L6.1,9.4 L10.3,4.9"/></svg><span>Idea miners and the lead pool (8 + 2 spares a day)</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle class="i-done" cx="7" cy="7" r="7"/><path class="i-done-fg" d="M3.8,7.2 L6.1,9.4 L10.3,4.9"/></svg><span>8 series, each with its own colour; every video carries one</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle class="i-done" cx="7" cy="7" r="7"/><path class="i-done-fg" d="M3.8,7.2 L6.1,9.4 L10.3,4.9"/></svg><span>Emoji pin on the clip: a small emoji at the spot, the label in a calm corner</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle class="i-done" cx="7" cy="7" r="7"/><path class="i-done-fg" d="M3.8,7.2 L6.1,9.4 L10.3,4.9"/></svg><span>Automatic checks (preflight)</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle class="i-done" cx="7" cy="7" r="7"/><path class="i-done-fg" d="M3.8,7.2 L6.1,9.4 L10.3,4.9"/></svg><span>Job cards: one file per video, one owner per step, the one merge into content.csv</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle class="i-done" cx="7" cy="7" r="7"/><path class="i-done-fg" d="M3.8,7.2 L6.1,9.4 L10.3,4.9"/></svg><span>Planner: the day's picks into job cards with their proof, spares, rising-now check, TV shows kept out</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle class="i-done" cx="7" cy="7" r="7"/><path class="i-done-fg" d="M3.8,7.2 L6.1,9.4 L10.3,4.9"/></svg><span>Fact report + quote proof: every claim proven by a quote found in its source </span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle class="i-done" cx="7" cy="7" r="7"/><path class="i-done-fg" d="M3.8,7.2 L6.1,9.4 L10.3,4.9"/></svg><span>Clip finder: official channels first, the moment from subtitles, frame sheets, clean cut</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle class="i-done" cx="7" cy="7" r="7"/><path class="i-done-fg" d="M3.8,7.2 L6.1,9.4 L10.3,4.9"/></svg><span>Final look: phone-view sheet, 8 yes/no questions, fail means fix</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle class="i-done" cx="7" cy="7" r="7"/><path class="i-done-fg" d="M3.8,7.2 L6.1,9.4 L10.3,4.9"/></svg><span>Safe zones, -16 LUFS on every video, a small emoji celebration on each Subscribe tap </span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle class="i-done" cx="7" cy="7" r="7"/><path class="i-done-fg" d="M3.8,7.2 L6.1,9.4 L10.3,4.9"/></svg><span>Upload extras: Veto / Pause / Resume in the control room, kill switch, takedown, live uploads double-locked</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle class="i-done" cx="7" cy="7" r="7"/><path class="i-done-fg" d="M3.8,7.2 L6.1,9.4 L10.3,4.9"/></svg><span>Numbers + Friday review: 2/7/28-day snapshots in Pacific time, reach-collapse switch, weekly weights</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle class="i-done" cx="7" cy="7" r="7"/><path class="i-done-fg" d="M3.8,7.2 L6.1,9.4 L10.3,4.9"/></svg><span>Channel scout + vidIQ: 2 new competitors added from 39 vidIQ candidates; breakout sweeps paced by credits</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle class="i-done" cx="7" cy="7" r="7"/><path class="i-done-fg" d="M3.8,7.2 L6.1,9.4 L10.3,4.9"/></svg><span>Knowledge library: 66 rules from your playlist (19 we follow, 32 to test, 15 watched), 6 channels and 8 YouTube policy pages watched</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle class="i-done" cx="7" cy="7" r="7"/><path class="i-done-fg" d="M3.8,7.2 L6.1,9.4 L10.3,4.9"/></svg><span>Conductor + health monitor: the day runs itself in order and resumes after a stop, spares cover slots, self-cleaning, pop-ups only when red, Windows tasks installed 16 Nov</span></li><li><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle class="i-done" cx="7" cy="7" r="7"/><path class="i-done-fg" d="M3.8,7.2 L6.1,9.4 L10.3,4.9"/></svg><span>AI roles: Maker, Checker and Commentator on Opus 5.5, every answer checked before it counts; the trap test passed (all 5 wrong facts and all 3 broken videos caught); 07 Raiders went through the whole chain and passed the final look; the Commentator lives in OpenBot (196 tests in all)</span></li></ul></div>
+    <div><h3>To build, in this order</h3><ol class="todo"><li><span>Create the Popcorn Commentator agent in OpenBot (2 minutes, ops/openbot/SETUP.md)</span></li><li><span>The private practice week on the real clock</span></li></ol></div>
+  </div>
+  <h3 class="golive-h">Then, before anything goes public</h3>
+  <ol class="golive">
+    <li><b>Each part alone</b><span>Every script and AI role tested on its own.</span></li>
+    <li><b>Trap test</b><span>Passed 16 Nov: all 5 planted wrong facts and all 3 broken videos caught.</span></li>
+    <li><b>Private week</b><span>The real daily clock, uploads stay private. Pass: 7 days, 0 wrong facts, 0 glitches.</span></li>
+    <li><b>Weeks 1 and 2</b><span>Live at 2 a day, with the veto window.</span></li>
+    <li><b>Weeks 3 and 4</b><span>4 a day.</span></li>
+    <li><b>Weeks 5 and 6</b><span>6 a day.</span></li>
+    <li><b>Week 7 on</b><span>8 a day, the target. Each step only if the numbers hold; if only 6 pass the gates, 6 go out.</span></li>
+  </ol>
+</section>
+
+<section class="you">
+  <div class="sec-head"><span class="eyebrow">Your part</span><h2>What you do</h2></div>
+  <dl class="you-list">
+    <dt>Now</dt><dd>Nothing. If you like, create the 7 missing series playlists, one a day (YouTube's limit until advanced features unlock). No need to send the links.</dd>
+    <dt>Setup step</dt><dd>Allow the Windows scheduled tasks: one approval.</dd>
+    <dt>Before launch</dt><dd>Pick the start date. That's the one decision.</dd>
+    <dt>Each day</dt><dd>Optional, 2 minutes: glance at the control room, press Veto on anything you dislike, answer a pop-up if one appears.</dd>
+    <dt>Each month</dt><dd>About an hour: new presenter takes in Flow for the reactions that are getting overused.</dd>
+  </dl>
+</section>
+
+</main>
+</body>
+</html>

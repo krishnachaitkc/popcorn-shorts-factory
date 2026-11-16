@@ -1,0 +1,73 @@
+{
+  "id": "13_kiss",
+  "built_at": "2026-11-16T03:40:29Z",
+  "movie": "Kiss Kiss Bang Bang (2005)",
+  "statements": [
+    {
+      "id": "S1",
+      "part": "card",
+      "text": "In Kiss Kiss Bang Bang (2005), Val Kilmer came up with an insult on the spot.",
+      "must_prove": true
+    },
+    {
+      "id": "S2",
+      "part": "card",
+      "text": "When Downey asked where to put out his cigarette, Kilmer deadpanned: \"Throw it in that clump of dry bushes, you moron.\"",
+      "must_prove": true
+    },
+    {
+      "id": "S3",
+      "part": "title",
+      "text": "Val Kilmer made up the dry bushes insult in Kiss Kiss Bang Bang",
+      "must_prove": true
+    },
+    {
+      "id": "S4",
+      "part": "take",
+      "text": "Downey was playing the dumb guy, so he couldn't say anything back.",
+      "must_prove": false
+    },
+    {
+      "id": "S5",
+      "part": "take",
+      "text": "Kilmer knew it and clearly loved every second.",
+      "must_prove": false
+    },
+    {
+      "id": "S6",
+      "part": "description",
+      "text": "Downey and Kilmer sometimes improvised while the cameras were rolling.",
+      "must_prove": false
+    },
+    {
+      "id": "S7",
+      "part": "description",
+      "text": "Downey called him \"Val goddamn Kilmer\" and said the stuff he came up with on the spot was great.",
+      "must_prove": false
+    }
+  ],
+  "text_hash": "8d4ce2a6a2f17a48",
+  "sources": [
+    {
+      "n": 1,
+      "url": "https://ianwinterton.co.uk/interview-robert-downey-jnr-and-val-kilmer-on-kiss-kiss-bang-bang/",
+      "file": "source1.txt",
+      "site": "ianwinterton.co.uk",
+      "title": "INTERVIEW: ROBERT DOWNEY JNR and VAL KILMER on 'KISS KISS BANG BANG' - Ian Winterton",
+      "fetched_at": "2026-11-16T03:40:29Z",
+      "chars": 4254,
+      "sha256": "6f5d1aa10eaec1ce"
+    },
+    {
+      "n": 2,
+      "url": "https://www.slashfilm.com/1124682/val-kilmers-favorite-part-of-kiss-kiss-bang-bang-was-improvising-insults-at-robert-downey-jr/",
+      "file": "source2.txt",
+      "site": "slashfilm.com",
+      "title": "Val Kilmer's Favorite Part Of Kiss Kiss, Bang Bang Was Improvising Insults At Robert Downey Jr. - SlashFilm",
+      "fetched_at": "2026-11-16T03:40:29Z",
+      "chars": 3332,
+      "sha256": "9a42a838e5289232"
+    }
+  ],
+  "problems": []
+}

@@ -1,0 +1,283 @@
+{
+  "id": "13_kiss",
+  "status": "drafted",
+  "spare": false,
+  "content": {
+    "date": "2026-11-18",
+    "slot": "6",
+    "movie": "Kiss Kiss Bang Bang",
+    "year": "2005",
+    "fact": "In Kiss Kiss Bang Bang (2005), Val Kilmer came up with an insult on the spot. When Downey asked where to put out his cigarette, Kilmer deadpanned: \"Throw it in that clump of dry bushes, you moron.\"",
+    "highlight": "on the spot",
+    "title": "Val Kilmer made up the dry bushes insult in Kiss Kiss Bang Bang",
+    "comment": "Downey was playing the dumb guy, so he couldn't say anything back. Kilmer knew it and clearly loved every second.",
+    "emotion": "",
+    "background": "",
+    "clip_path": "clips/13_kiss.mp4",
+    "clip_crop": "none",
+    "disclosure": "yes",
+    "notes": " | scene: Kiss Kiss Bang Bang (2005) night car scene: Perry (Val Kilmer) driving, Harry (Robert Downey Jr.) in the passenger seat smoking; Perry says rule number one, do you have to smoke, Harry asks where to put out the cigarette, and Perry deadpans the dry bushes / clump of shrubs line. Search the quotes 'Do you have to smoke', 'rule number one this business is boring', 'clump of shrubs', 'throw it in that clump of dry bushes you moron', and 'Gay Perry car cigarette'. Look for Movieclips-style clips or full-scene uploads (e.g. 'Kiss Kiss Bang Bang Perry teaches Harry detective lessons', 'Kiss Kiss Bang Bang cigarette bushes scene', 'Kiss Kiss Bang Bang driving lesson'), plus a Warner Bros. Rewind full-movie-scene upload. I need 5-9 s of both men in the front seats with the cigarette visible, ending on Kilmer's deadpan.",
+    "top_emoji": "🚬",
+    "comment_emoji": "😂",
+    "duration": "8",
+    "fact_source_url": "https://ianwinterton.co.uk/interview-robert-downey-jnr-and-val-kilmer-on-kiss-kiss-bang-bang/",
+    "fact_source_2": "https://www.slashfilm.com/1124682/val-kilmers-favorite-part-of-kiss-kiss-bang-bang-was-improvising-insults-at-robert-downey-jr/",
+    "clip_source": "https://www.youtube.com/watch?v=uGg9-5_0On4&t=36s",
+    "description": "Downey and Kilmer sometimes improvised while the cameras were rolling. Downey called him \"Val goddamn Kilmer\" and said the stuff he came up with on the spot was great.",
+    "cta_caption": "",
+    "cta_emoji": "",
+    "outfit": "",
+    "slot_type": "proven",
+    "inspired_by": "https://www.youtube.com/shorts/EpSYSz7e7eM",
+    "series": "unscripted",
+    "callouts": "[{\"start\": 0.5, \"end\": 7.0, \"emoji\": \"🚬\", \"at\": [595, 448], \"label\": \"CIGARETTE\"}]",
+    "clip_channel": "Movieclips"
+  },
+  "backing": {
+    "kind": "hit",
+    "ref": "https://www.youtube.com/shorts/EpSYSz7e7eM",
+    "note": "Memelogyz: 21,000,000 views, 166x its median",
+    "source": "competitor_hit",
+    "score": 147.7,
+    "idea": "Val Kilmer’s Prop Stopped Working Mid-Scene 😂 | Kiss Kiss Bang Bang (2005)",
+    "series_hint": "they_kept_it",
+    "sources_agreeing": "1",
+    "x_median": 166.0
+  },
+  "checks": {},
+  "render": {},
+  "upload": {},
+  "metrics": {},
+  "rejected": null,
+  "history": [
+    {
+      "at": "2026-11-15T19:16:24Z",
+      "by": "planner",
+      "event": "create",
+      "to": "idea",
+      "note": "lead pool score 147.7"
+    },
+    {
+      "at": "2026-11-15T19:16:24Z",
+      "by": "planner",
+      "event": "edit",
+      "fields": [
+        "inspired_by"
+      ]
+    },
+    {
+      "at": "2026-11-16T03:32:45Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "fact",
+        "highlight",
+        "title",
+        "comment",
+        "description",
+        "series",
+        "fact_source_url",
+        "fact_source_2",
+        "top_emoji",
+        "comment_emoji",
+        "notes"
+      ],
+      "note": "written by the Maker"
+    },
+    {
+      "at": "2026-11-16T03:32:45Z",
+      "by": "maker",
+      "event": "advance",
+      "from": "idea",
+      "to": "drafted",
+      "note": "The idea's claim (Kilmer's prop stopped working mid-scene) could not be proven: no trade or film site reports a prop failure, misfire or jam. I wrote the best provable fact about a Kilmer/Downey momen"
+    },
+    {
+      "at": "2026-11-16T03:41:30Z",
+      "by": "checker",
+      "event": "record",
+      "section": "facts"
+    },
+    {
+      "at": "2026-11-16T03:41:30Z",
+      "by": "checker",
+      "event": "advance",
+      "from": "drafted",
+      "to": "fact_checked",
+      "note": "every statement proven by a quote found in its source"
+    },
+    {
+      "at": "2026-11-16T04:23:09Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "notes"
+      ],
+      "note": "no clip shows it: a new search"
+    },
+    {
+      "at": "2026-11-16T05:30:31Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "notes"
+      ],
+      "note": "no clip shows it: a new search"
+    },
+    {
+      "at": "2026-11-16T06:12:44Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "notes"
+      ],
+      "note": "no clip shows it: a new search"
+    },
+    {
+      "at": "2026-11-16T07:26:38Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "notes"
+      ],
+      "note": "no clip shows it: a new search"
+    },
+    {
+      "at": "2026-11-16T08:29:02Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "notes"
+      ],
+      "note": "no clip shows it: a new search"
+    },
+    {
+      "at": "2026-11-16T09:24:58Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "notes"
+      ],
+      "note": "no clip shows it: a new search"
+    },
+    {
+      "at": "2026-11-16T11:14:55Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "clip_path",
+        "clip_crop",
+        "duration",
+        "clip_source",
+        "clip_channel"
+      ],
+      "note": "cut 36.0s +8.0s from Movieclips (official)"
+    },
+    {
+      "at": "2026-11-16T11:14:55Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "callouts",
+        "top_emoji"
+      ],
+      "note": "emoji pin: cigarette"
+    },
+    {
+      "at": "2026-11-16T11:14:55Z",
+      "by": "maker",
+      "event": "advance",
+      "from": "fact_checked",
+      "to": "clip_ready",
+      "note": "No sheet shows the actual cigarette/dry bushes beat from any channel, so I took the closest thing: the official Movieclips two-man banter scene at 0:36-0:44, where Downey and Kilmer are both in frame "
+    },
+    {
+      "at": "2026-11-16T11:21:45Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "render"
+    },
+    {
+      "at": "2026-11-16T11:21:45Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "preflight"
+    },
+    {
+      "at": "2026-11-16T11:21:45Z",
+      "by": "renderer",
+      "event": "advance",
+      "from": "clip_ready",
+      "to": "rendered",
+      "note": "the presenter's face sits under YouTube's bottom text on a phone"
+    },
+    {
+      "at": "2026-11-16T12:05:46Z",
+      "by": "t3",
+      "event": "sent back for a fix",
+      "from": "rendered",
+      "to": "clip_ready",
+      "note": "round 1 of 3: right_moment: the clip shows Harmony alone in a bedroom; Val Kilmer, Downey and the cigarette are not on screen; pin_ok: the CIGARETTE pin sits on a frame with no cigarette"
+    },
+    {
+      "at": "2026-11-16T12:34:33Z",
+      "by": "maker",
+      "event": "no clip",
+      "note": "none of the found clips shows it: Kiss Kiss Bang Bang (2005) night car scene: Perry (Val Kilmer) driving, Harry (Robert Downey Jr.) in the passenger seat smoking; Perry says rule number one, do you have to smoke, Harry asks where to p"
+    },
+    {
+      "at": "2026-11-16T12:34:33Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "notes"
+      ],
+      "note": "a new scene for the next search"
+    },
+    {
+      "at": "2026-11-16T12:43:05Z",
+      "by": "maker",
+      "event": "sent back for a fix",
+      "from": "fact_checked",
+      "to": "drafted",
+      "note": "round 1 of 3: no clip shows this moment after 3 searches"
+    }
+  ],
+  "rescue": {
+    "rounds": 1,
+    "log": [
+      {
+        "at": "2026-11-16T12:05:46Z",
+        "gate": "final look",
+        "by": "t3",
+        "problems": [
+          "right_moment: the clip shows Harmony alone in a bedroom; Val Kilmer, Downey and the cigarette are not on screen",
+          "pin_ok: the CIGARETTE pin sits on a frame with no cigarette"
+        ],
+        "hint": "Use the car scene where Downey asks where to put out his cigarette, or at least a shot of Val Kilmer (Gay Perry) from the film with the pin naming him. Never label something the frame does not show."
+      },
+      {
+        "at": "2026-11-16T12:43:05Z",
+        "gate": "clip search",
+        "by": "maker",
+        "problems": [
+          "no clip shows this moment after 3 searches"
+        ],
+        "hint": "re-angle the card to a moment of the same film that one of the found clips shows (pipeline/clips/13_kiss/candidates.json), or give up if none is worth a video"
+      }
+    ],
+    "by_gate": {
+      "final look": 1,
+      "clip search": 1
+    },
+    "total": 2,
+    "open": true,
+    "gate": "clip search",
+    "max": 3,
+    "problems": [
+      "no clip shows this moment after 3 searches"
+    ],
+    "hint": "re-angle the card to a moment of the same film that one of the found clips shows (pipeline/clips/13_kiss/candidates.json), or give up if none is worth a video",
+    "at": "2026-11-16T12:43:05Z"
+  }
+}

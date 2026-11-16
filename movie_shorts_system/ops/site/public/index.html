@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Popcorn Uploader</title>
+<style>
+  :root { --bg: #fffdf5; --fg: #1d1d1f; --muted: #5f5f66; --accent: #c8102e; --card: #ffffff; --line: #ece6d6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141416; --fg: #f2f2f4; --muted: #a8a8b0; --accent: #ff5a6e; --card: #1d1d21; --line: #2c2c32; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 48px 16px 64px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px 24px; }
+  h1 { margin: 0 0 4px; font-size: 1.8rem; }
+  .tag { color: var(--muted); margin: 0 0 20px; }
+  a { color: var(--accent); }
+  footer { margin-top: 24px; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1>🍿 Popcorn Uploader</h1>
+    <p class="tag">A private tool for the Popcorn Buddies YouTube channel.</p>
+    <p>Popcorn Uploader is used only by the owner of the
+      <a href="https://www.youtube.com/@popcornbuddiesofficial">Popcorn Buddies</a> YouTube channel.
+      It uploads and schedules the channel's own Shorts and reads the channel's own statistics
+      through the YouTube API Services.</p>
+    <p>It is not offered to anyone else, and it does not access anyone else's account.</p>
+    <p><a href="privacy.html">Privacy policy</a></p>
+  </div>
+  <footer>Uses YouTube API Services · <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a> · <a href="https://policies.google.com/privacy">Google Privacy Policy</a></footer>
+</main>
+</body>
+</html>

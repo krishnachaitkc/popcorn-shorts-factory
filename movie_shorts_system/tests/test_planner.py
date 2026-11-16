@@ -1,0 +1,167 @@
+# -*- coding: utf-8 -*-
+"""The planner (planner.py), the backing rule and the rising-now leads, in a throwaway folder."""
+import csv
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import lead_pool as lp  # noqa: E402
+import pipeline as pl  # noqa: E402
+import planner  # noqa: E402
+
+POOL_FIELDS = ["score", "slot", "series", "film", "year", "sources_agreeing", "source", "evidence", "idea", "link",
+               "covered_recently", "demand", "x_median"]
+
+
+def lead(n, slot, film, source="competitor_hit", x="10", series="", score=None):
+    return {"score": score or 200 - n, "slot": slot, "series": series, "film": film, "year": "2000",
+            "sources_agreeing": "1", "source": source, "evidence": f"evidence {n}", "idea": f"idea {n}",
+            "link": f"https://www.youtube.com/shorts/v{n}", "covered_recently": "", "demand": "50",
+            "x_median": x if source.startswith("competitor") else ""}
+
+
+POOL = (
+    [lead(i, "proven", f"Proven Film {i}") for i in range(1, 7)]
+    + [lead(10 + i, "trend", f"Trend Film {i}", source="wikipedia_us", score=60 - i) for i in range(1, 4)]
+    + [lead(20 + i, "experiment", f"Fresh Film {i}", source="reddit:MovieDetails") for i in range(1, 5)]
+    + [lead(30, "proven", "", source="competitor_hit"),                          # no film named
+       lead(31, "proven", "Weak Hit Film", x="2.4", score=500)]                    # under 3x: not proven
+)
+
+
+@pytest.fixture
+def ws(tmp_path, monkeypatch):
+    for name, path in (("ROOT", tmp_path), ("PIPE", tmp_path / "pipeline"), ("CARDS", tmp_path / "pipeline" / "videos"),
+                       ("STATE", tmp_path / "pipeline" / "merge_state.json"),
+                       ("BACKUPS", tmp_path / "pipeline" / "backups"), ("CONTENT", tmp_path / "content.csv"),
+                       ("QUEUE", tmp_path / "out" / "upload_queue.csv"), ("UPLOAD_LOG", tmp_path / "uploads_log.csv")):
+        monkeypatch.setattr(pl, name, path)
+    monkeypatch.setattr(planner, "POOL", tmp_path / "lead_pool.csv")
+    monkeypatch.setattr(planner, "is_film", lambda film, year="": not film.startswith("Show "))
+    write_pool(tmp_path, POOL)
+    return tmp_path
+
+
+def write_pool(ws, rows):
+    with (ws / "lead_pool.csv").open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=POOL_FIELDS)
+        w.writeheader()
+        w.writerows(rows)
+
+
+def test_plan_starts_a_full_day_with_spares(ws):
+    made, notes = planner.plan("2026-12-01", per_day=8, spares=2)
+    cards = [c for c, _, _ in made]
+    assert len(cards) == 10 and all(c["status"] == "idea" for c in cards)
+    picks = [c for c in cards if not c["spare"]]
+    assert sorted(int(c["content"]["slot"]) for c in picks) == list(range(1, 9))
+    assert all(c["content"]["slot"] == "" for c in cards if c["spare"])
+    mix = {k: sum(1 for c in picks if c["content"]["slot_type"] == k) for k in ("proven", "trend", "experiment")}
+    assert mix == {"proven": 4, "trend": 2, "experiment": 2}
+    films = [lp.norm(c["content"]["movie"]) for c in cards]
+    assert len(films) == len(set(films))                                     # one film per day
+    assert any("no film named" in n for n in notes)
+    for c in cards:                                                          # every pick shows its proof
+        assert pl.backing_problems(c) == ([], [])
+    best = max(picks, key=lambda c: c["backing"]["score"])
+    assert best["content"]["slot"] == "5"                                    # the best pick, the best slot
+    hit = next(c for c in picks if c["backing"]["kind"] == "hit" and c["content"]["slot_type"] == "proven")
+    assert hit["content"]["inspired_by"] == hit["backing"]["ref"]
+
+
+def test_three_strong_trends_take_an_experiment_slot(ws):
+    write_pool(ws, POOL + [lead(40 + i, "trend", f"Hot Film {i}", source="wikipedia_us", score=95) for i in range(3)])
+    made, _ = planner.plan("2026-12-01", per_day=8, spares=0)
+    mix = {k: sum(1 for c, _, _ in made if c["content"]["slot_type"] == k) for k in ("proven", "trend", "experiment")}
+    assert mix == {"proven": 4, "trend": 3, "experiment": 1}
+
+
+def test_tv_shows_never_get_a_slot_and_film_names_are_clean(ws):
+    write_pool(ws, [lead(1, "proven", "Show Boys", score=999), lead(2, "trend", "Superman (2025 film)",
+                                                                       source="wikipedia_us")] + POOL)
+    made, notes = planner.plan("2026-12-01", per_day=8, spares=2)
+    movies = [c["content"]["movie"] for c, _, _ in made]
+    assert "Show Boys" not in movies and "Superman" in movies
+    assert any("TV shows: Show Boys" in n for n in notes)
+
+
+def test_clean_film():
+    assert planner.clean_film("Superman (2025 film)") == "Superman"
+    assert planner.clean_film("Heat (film)") == "Heat"
+    assert planner.clean_film("Jurassic Park") == "Jurassic Park"
+
+
+def test_a_weak_hit_is_never_proven(ws):
+    made, _ = planner.plan("2026-12-01", per_day=8, spares=2)
+    weak = [c for c, _, _ in made if c["content"]["movie"] == "Weak Hit Film"]
+    assert weak and weak[0]["content"]["slot_type"] == "experiment" and weak[0]["backing"]["hypothesis"]
+
+
+def test_plan_is_safe_to_run_again_and_avoids_repeats(ws):
+    planner.plan("2026-12-01", per_day=2, spares=1)
+    again, notes = planner.plan("2026-12-01", per_day=2, spares=1)
+    assert again == [] and "already planned" in notes[0]
+    next_day, _ = planner.plan("2026-12-02", per_day=2, spares=1)
+    first = {c["content"]["movie"] for c in pl.all_cards() if c["content"]["date"] == "2026-12-01"}
+    assert not first & {c["content"]["movie"] for c, _, _ in next_day}    # no film twice within 14 days
+    assert len({c["backing"]["ref"] for c in pl.all_cards()}) == len(pl.all_cards())
+
+
+def test_dry_run_writes_nothing(ws):
+    rows, _ = planner.plan("2026-12-01", per_day=4, spares=2, dry_run=True)
+    assert len(rows) == 6 and pl.all_cards() == []
+
+
+def test_a_rejected_video_frees_its_slot_for_the_best_spare(ws):
+    made, _ = planner.plan("2026-12-01", per_day=2, spares=2)
+    pick = next(c for c, _, spare in made if not spare)
+    pl.reject(pick, "checker", "a claim could not be proven")
+    pl.save(pick)
+    moved, still_free = planner.promote("2026-12-01", per_day=2)
+    assert len(moved) == 1 and not still_free and moved[0][1] == int(pick["content"]["slot"])
+    promoted = pl.load(moved[0][0])
+    assert promoted["spare"] is False and promoted["content"]["slot"] == pick["content"]["slot"]
+
+
+def test_refilling_after_a_rejection_does_not_reuse_the_dropped_short(ws):
+    made, _ = planner.plan("2026-12-01", per_day=2, spares=0)
+    pick = made[0][0]
+    pl.reject(pick, "maker", "weak pick")
+    pl.save(pick)
+    refill, _ = planner.plan("2026-12-01", per_day=2, spares=0)
+    assert len(refill) == 1 and refill[0][0]["backing"]["ref"] != pick["backing"]["ref"]
+
+
+# ---------------------------------------------------------------- the backing rule
+
+def card_with(slot_type, **backing):
+    return {"content": {"slot_type": slot_type}, "backing": backing}
+
+
+def test_backing_rules():
+    assert pl.backing_problems(card_with("proven", kind="hit", ref="u", x_median=12))[0] == []
+    assert "3x or more" in pl.backing_problems(card_with("proven", kind="hit", ref="u", x_median=2.5))[0][0]
+    assert "not on a trend" in pl.backing_problems(card_with("proven", kind="trend", ref="u"))[0][0]
+    assert "hypothesis" in pl.backing_problems(card_with("experiment", kind="lead", ref="u"))[0][0]
+    assert pl.backing_problems(card_with("experiment", kind="lead", ref="u", hypothesis="h"))[0] == []
+    assert pl.backing_problems(card_with("trend", kind="hit", ref="u", rising=True))[0] == []
+    assert "no backing" in pl.backing_problems(card_with("trend"))[0][0]
+    errs, warns = pl.backing_problems(card_with("proven", kind="manual", note="by hand"))
+    assert errs == [] and "by hand" in warns[0]
+
+
+# ---------------------------------------------------------------- rising-now leads in the pool
+
+def test_rising_leads_are_trends_with_a_youth_bonus():
+    rows = [{"channel": "Memelogyz", "url": "https://www.youtube.com/shorts/a", "title": "Spy (2015) was improvised",
+             "film": "Spy (2015)", "views": "900000", "x_median": "6", "age_days": "1.5", "gain_per_day": "250000",
+             "kinds": "unscripted / improvised"},
+            {"channel": "Memelogyz", "url": "https://www.youtube.com/shorts/b", "title": "Old one", "film": "Up (2009)",
+             "views": "900000", "x_median": "6", "age_days": "6", "gain_per_day": "", "kinds": "other"}]
+    young, old = lp.leads_from_rising(rows)
+    assert young["slot"] == "trend" and young["film"] == "Spy" and young["year"] == "2015"
+    assert young["series"] == "unscripted" and young["demand"] - old["demand"] == pytest.approx(10)
+    assert "still +250,000/day" in young["evidence"]

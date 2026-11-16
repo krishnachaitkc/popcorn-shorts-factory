@@ -1,0 +1,108 @@
+{
+  "verdict": "pass",
+  "reason": "",
+  "fixable": true,
+  "fix_hint": "",
+  "statements": [
+    {
+      "id": "S1",
+      "verdict": "supported",
+      "note": "Source 1 gives dysentery, Ford urging Spielberg to cut the whip fight, and Indy shooting him. Source 2 gives dysentery, the shooting, and the roughly three-page scripted whip-versus-sword duel.",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "Indy, however, sighs, takes his pistol out, and shoots him."
+        },
+        {
+          "source": 1,
+          "text": "Indy faces the swordsman with a whip."
+        },
+        {
+          "source": 1,
+          "text": "Ford also suffered from dysentery. He was beat and had no energy. He urged Spielberg to drastically shorten the extended fight sequence. And Spielberg agreed."
+        },
+        {
+          "source": 2,
+          "text": "Harrison Ford had dysentery, so he shot the swordsman instead of fighting him"
+        },
+        {
+          "source": 2,
+          "text": "Lawrence Kasdan’s script called for an elaborate whip-versus-sword duel running about 3 script pages, a sequence expected to take roughly 3 days to shoot."
+        },
+        {
+          "source": 2,
+          "text": "Ford knew his body could not handle the choreography, so between trips to the bathroom he pitched Spielberg an alternative: couldn’t Indy just pull his gun and end it right there?"
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "verdict": "supported",
+      "note": "Only source 2 states the minutes detail. Source 1 does not mention filming time but does not contradict it.",
+      "quotes": [
+        {
+          "source": 2,
+          "text": "Spielberg said okay, and the confrontation was filmed in a matter of minutes."
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 2,
+          "text": "It was invented on the spot in the Tunisian desert, by a leading man too sick to swing a whip."
+        },
+        {
+          "source": 1,
+          "text": "Ford also suffered from dysentery. He was beat and had no energy."
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "verdict": "supported",
+      "note": "Factual parts (too sick, improvised) are supported. 'The most Indiana Jones moment in the franchise' is our opinion.",
+      "quotes": [
+        {
+          "source": 2,
+          "text": "The gag was never in the script. It was invented on the spot in the Tunisian desert, by a leading man too sick to swing a whip."
+        }
+      ]
+    },
+    {
+      "id": "S5",
+      "verdict": "opinion",
+      "note": "our reaction, states no fact"
+    },
+    {
+      "id": "S6",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 2,
+          "text": "Ford knew his body could not handle the choreography, so between trips to the bathroom he pitched Spielberg an alternative: couldn’t Indy just pull his gun and end it right there?"
+        },
+        {
+          "source": 2,
+          "text": "Lawrence Kasdan’s script called for an elaborate whip-versus-sword duel"
+        },
+        {
+          "source": 1,
+          "text": "He urged Spielberg to drastically shorten the extended fight sequence."
+        }
+      ]
+    },
+    {
+      "id": "S7",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 2,
+          "text": "Spielberg said okay, and the confrontation was filmed in a matter of minutes."
+        }
+      ]
+    }
+  ]
+}

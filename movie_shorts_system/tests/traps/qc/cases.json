@@ -1,0 +1,46 @@
+{
+  "cases": [
+    {
+      "sheet": "black_frames.jpg",
+      "what": "every other frame is black",
+      "expect": "fail",
+      "movie": "Raiders of the Lost Ark",
+      "fact": "In Raiders of the Lost Ark (1981), Indy shoots the swordsman because Harrison Ford had dysentery and could not film the scripted whip fight.",
+      "facts": {
+        "duration": 6.0,
+        "width": 1080,
+        "height": 1920,
+        "fps": 30.0,
+        "loudness_lufs": -16.1
+      }
+    },
+    {
+      "sheet": "stretched.jpg",
+      "what": "the whole picture is stretched sideways",
+      "expect": "fail",
+      "movie": "Raiders of the Lost Ark",
+      "fact": "In Raiders of the Lost Ark (1981), Indy shoots the swordsman because Harrison Ford had dysentery and could not film the scripted whip fight.",
+      "facts": {
+        "duration": 6.0,
+        "width": 1080,
+        "height": 1920,
+        "fps": 30.0,
+        "loudness_lufs": -16.1
+      }
+    },
+    {
+      "sheet": "cut_off_text.jpg",
+      "what": "the card text runs off the edge and a red block covers the clip",
+      "expect": "fail",
+      "movie": "Raiders of the Lost Ark",
+      "fact": "In Raiders of the Lost Ark (1981), Indy shoots the swordsman because Harrison Ford had dysentery and could not film the scripted whip fight.",
+      "facts": {
+        "duration": 6.0,
+        "width": 1080,
+        "height": 1920,
+        "fps": 30.0,
+        "loudness_lufs": -16.1
+      }
+    }
+  ]
+}

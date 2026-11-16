@@ -1,0 +1,80 @@
+{
+  "verdict": "pass",
+  "reason": "",
+  "fixable": true,
+  "fix_hint": "",
+  "statements": [
+    {
+      "id": "S1",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "When Chunk runs for help and realizes he has flagged down Jake Fratelli, he expresses his fear by reciting a Hebrew prayer, a touch that was ad-libbed by Cohen."
+        },
+        {
+          "source": 2,
+          "text": "When Chuck runs into Jake and Frances Fratelli (Joe Pantoliano), Jeff Cohen improvised praying in Hebrew."
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "he expresses his fear by reciting a Hebrew prayer, a touch that was ad-libbed by Cohen."
+        },
+        {
+          "source": 2,
+          "text": "Jeff Cohen improvised praying in Hebrew."
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "verdict": "supported",
+      "note": "Joke framing; the fact underneath (he met a Fratelli and showed his fear by praying) is in the source.",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "When Chunk runs for help and realizes he has flagged down Jake Fratelli, he expresses his fear by reciting a Hebrew prayer, a touch that was ad-libbed by Cohen."
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "verdict": "opinion",
+      "note": "our reaction, states no fact"
+    },
+    {
+      "id": "S5",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "Like a seasoned actor, he rounded out the character with some novel techniques and well-placed ad-libs."
+        },
+        {
+          "source": 1,
+          "text": "To make it look believable, he imagined his mother dying."
+        }
+      ]
+    },
+    {
+      "id": "S6",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "According to IMDb, in the scene where he breaks down and spills the group’s plan to the evil Fratelli family, the script called for him to cry. To make it look believable, he imagined his mother dying."
+        },
+        {
+          "source": 2,
+          "text": "To create genuine crying for Chunk’s tearful confessions to the Fratellis, Jeff Cohen imagined losing his mother."
+        }
+      ]
+    }
+  ]
+}

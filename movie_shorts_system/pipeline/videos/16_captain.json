@@ -1,0 +1,535 @@
+{
+  "id": "16_captain",
+  "status": "clip_ready",
+  "spare": true,
+  "content": {
+    "date": "2026-11-18",
+    "slot": "",
+    "movie": "Captain America The Winter Soldier",
+    "year": "2014",
+    "fact": "In Captain America: The Winter Soldier (2014), Frank Grillo refused a drop from a crane about 300 feet above the water. Then Scarlett Johansson said she was doing it anyway, so he had to do it too.",
+    "highlight": "she was doing it anyway",
+    "title": "Winter Soldier's ship drop: Johansson went, so Grillo had to",
+    "comment": "Nothing gets you off a crane faster than Black Widow going first. Big respect to Frank for admitting he was terrified.",
+    "emotion": "",
+    "background": "",
+    "clip_path": "clips/16_captain.mp4",
+    "clip_crop": "none",
+    "disclosure": "yes",
+    "notes": "scene: Black Widow and Rumlow parachute onto the ship deck at night",
+    "top_emoji": "🪂",
+    "comment_emoji": "🙌",
+    "duration": "9",
+    "fact_source_url": "https://screenrant.com/captain-america-2-scarlett-johansson-frank-grillo-stunt/",
+    "fact_source_2": "https://www.cbr.com/captain-america-winter-soldier-frank-grillo-soiled-pants/",
+    "clip_source": "https://www.youtube.com/watch?v=ywSQNlbK73U&t=67s",
+    "description": "Grillo told Collider the boat deck sat about 150 feet above the water with a crane another 150 feet up, and it was pitch black at night. He first asked to let his stunt double do it.",
+    "cta_caption": "",
+    "cta_emoji": "",
+    "outfit": "",
+    "slot_type": "proven",
+    "inspired_by": "https://www.youtube.com/shorts/xr4p9x3IXrk",
+    "series": "how_they_did_it",
+    "callouts": "[{\"start\": 0.8, \"end\": 7.6, \"emoji\": \"😬\", \"at\": [605, 384], \"label\": \"OPEN RAMP\"}]",
+    "clip_channel": "TopMovieClips"
+  },
+  "backing": {
+    "kind": "hit",
+    "ref": "https://www.youtube.com/shorts/xr4p9x3IXrk",
+    "note": "JustSpoody: 7,800,000 views, 98.7x its median",
+    "source": "competitor_hit",
+    "score": 132.8,
+    "idea": "Scarlett Johansson didn't expect this in Captain America The Winter Soldier (2014)",
+    "series_hint": "real_reaction",
+    "sources_agreeing": "1",
+    "x_median": 98.7
+  },
+  "checks": {
+    "facts": {
+      "verdict": "pass",
+      "method": "quote proof",
+      "problems": [],
+      "warnings": [],
+      "statements": [
+        {
+          "id": "S1",
+          "part": "card",
+          "text": "In Captain America: The Winter Soldier (2014), Frank Grillo refused a drop from a crane about 300 feet above the water.",
+          "must_prove": true,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "There was a crane on the deck which was another 150 feet up, so you’re probably 300 feet up from the water.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "And I wasn’t gonna do it.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "There was a crane on the deck which was another 150 feet up, so you’re probably 300 feet up from the water.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "And I wasn’t gonna do it.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "Grillo's Brock Rumlow first appeared in 2014's Captain America: The Winter Soldier",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S2",
+          "part": "card",
+          "text": "Then Scarlett Johansson said she was doing it anyway, so he had to do it too.",
+          "must_prove": true,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "But when Johansson said that she was doing the stunt, Grillo could no longer sit it out.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "And Scarlett Johansson said, 'Well I’m doing it!' So she went and did it, and then I had to do it.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "And Scarlett Johansson said, 'Well I’m doing it!' So she went and did it, and then I had to do it.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S3",
+          "part": "title",
+          "text": "Winter Soldier's ship drop: Johansson went, so Grillo had to",
+          "must_prove": true,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "And Scarlett Johansson said, 'Well I’m doing it!' So she went and did it, and then I had to do it.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "they dropped us so that it looked like we were flying onto the boat",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "And Scarlett Johansson said, 'Well I’m doing it!' So she went and did it, and then I had to do it.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "they dropped us so that it looked like we were flying onto the boat",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S4",
+          "part": "take",
+          "text": "Nothing gets you off a crane faster than Black Widow going first.",
+          "must_prove": false,
+          "verdict": "opinion",
+          "quotes": [],
+          "note": "our joke, states no fact"
+        },
+        {
+          "id": "S5",
+          "part": "take",
+          "text": "Big respect to Frank for admitting he was terrified.",
+          "must_prove": false,
+          "verdict": "opinion",
+          "quotes": [],
+          "note": "our reaction, states no fact"
+        },
+        {
+          "id": "S6",
+          "part": "description",
+          "text": "Grillo told Collider the boat deck sat about 150 feet above the water with a crane another 150 feet up, and it was pitch black at night.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "In a recent interview with Collider, Grillo revealed some of the stunts in his career that he almost didn’t do.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "He explains that the aircraft carrier was around 150 feet above the water, and they were attached to a crane that was another 150 feet up from the carrier",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "And it was pitch black! It was nighttime.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "Grillo told Collider.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S7",
+          "part": "description",
+          "text": "He first asked to let his stunt double do it.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "Grillo initially said that he wouldn’t do it, suggesting that his stuntman handle it instead.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "Let my guy do it, I’m not doing it.",
+              "found": true
+            }
+          ],
+          "note": ""
+        }
+      ],
+      "fixable": true,
+      "fix_hint": "",
+      "sources": [
+        {
+          "n": 1,
+          "url": "https://screenrant.com/captain-america-2-scarlett-johansson-frank-grillo-stunt/",
+          "site": "screenrant.com",
+          "sha256": "4a02a0edb5732af6",
+          "fetched_at": "2026-11-16T03:40:35Z"
+        },
+        {
+          "n": 2,
+          "url": "https://www.cbr.com/captain-america-winter-soldier-frank-grillo-soiled-pants/",
+          "site": "cbr.com",
+          "sha256": "c8c44c1ddc3d1d41",
+          "fetched_at": "2026-11-16T03:40:36Z"
+        }
+      ],
+      "at": "2026-11-16T12:35:43Z",
+      "by": "checker"
+    }
+  },
+  "render": {},
+  "upload": {},
+  "metrics": {},
+  "rejected": null,
+  "history": [
+    {
+      "at": "2026-11-15T19:16:24Z",
+      "by": "planner",
+      "event": "create",
+      "to": "idea",
+      "note": "lead pool score 132.8"
+    },
+    {
+      "at": "2026-11-15T19:16:24Z",
+      "by": "planner",
+      "event": "edit",
+      "fields": [
+        "inspired_by"
+      ]
+    },
+    {
+      "at": "2026-11-16T03:40:06Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "fact",
+        "highlight",
+        "title",
+        "comment",
+        "description",
+        "series",
+        "fact_source_url",
+        "fact_source_2",
+        "top_emoji",
+        "comment_emoji",
+        "notes"
+      ],
+      "note": "written by the Maker"
+    },
+    {
+      "at": "2026-11-16T03:40:06Z",
+      "by": "maker",
+      "event": "advance",
+      "from": "idea",
+      "to": "drafted",
+      "note": "I couldn't prove the competitor's idea (that Johansson \"didn't expect\" something). The short page shows only its title, and no interview or trade article describes a surprised reaction from her on thi"
+    },
+    {
+      "at": "2026-11-16T03:43:22Z",
+      "by": "checker",
+      "event": "record",
+      "section": "facts"
+    },
+    {
+      "at": "2026-11-16T03:43:22Z",
+      "by": "checker",
+      "event": "sent back for a fix",
+      "from": "drafted",
+      "to": "drafted",
+      "note": "round 1 of 3: S1: quote not found in source 1: \"It was nighttime.\"; S1: quote not found in source 2: \"It was nighttime.\""
+    },
+    {
+      "at": "2026-11-16T04:00:43Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "fact"
+      ],
+      "note": "fix: Removed the word \"night\" from the card's first sentence so it rests only on the quoted 300 feet up from the water, crane drop and \"I'm not doing that\" lines that both sources carry."
+    },
+    {
+      "at": "2026-11-16T04:01:40Z",
+      "by": "checker",
+      "event": "record",
+      "section": "facts"
+    },
+    {
+      "at": "2026-11-16T04:01:40Z",
+      "by": "checker",
+      "event": "fixed",
+      "note": "passed fact_checked after 1 fix round(s)"
+    },
+    {
+      "at": "2026-11-16T04:01:40Z",
+      "by": "checker",
+      "event": "advance",
+      "from": "drafted",
+      "to": "fact_checked",
+      "note": "every statement proven by a quote found in its source"
+    },
+    {
+      "at": "2026-11-16T04:25:17Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "clip_path",
+        "clip_crop",
+        "duration",
+        "clip_source",
+        "clip_channel"
+      ],
+      "note": "cut 30.0s +10.0s from TopMovieClips"
+    },
+    {
+      "at": "2026-11-16T04:25:17Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "callouts"
+      ],
+      "note": "emoji pin: 300 ft drop"
+    },
+    {
+      "at": "2026-11-16T04:25:17Z",
+      "by": "maker",
+      "event": "advance",
+      "from": "fact_checked",
+      "to": "clip_ready",
+      "note": "The opening ship clip is the only candidate that shows the ship-drop moment from the fact. At 0:29-0:31 Grillo's Rumlow sits by the open ramp. From 0:33 to 0:40 the shot falls through the dark toward "
+    },
+    {
+      "at": "2026-11-16T05:20:26Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "render"
+    },
+    {
+      "at": "2026-11-16T05:20:26Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "preflight"
+    },
+    {
+      "at": "2026-11-16T05:20:26Z",
+      "by": "renderer",
+      "event": "advance",
+      "from": "clip_ready",
+      "to": "rendered",
+      "note": "clip comes from 'TopMovieClips', not an official studio or licensed channel; re-used uploads are the highest reuse risk; the presenter's face sits under YouTube's bottom text on a phone"
+    },
+    {
+      "at": "2026-11-16T07:43:34Z",
+      "by": "checker",
+      "event": "record",
+      "section": "qc"
+    },
+    {
+      "at": "2026-11-16T07:43:34Z",
+      "by": "checker",
+      "event": "sent back for a fix",
+      "from": "rendered",
+      "to": "clip_ready",
+      "note": "round 1 of 3: first_frame_hooks: Would the first frame make a movie fan stop scrolling?; no_glitches: No glitches: no black frames, stretched picture, leftover logo, cut-off text or broken cutout?; worth_sharing: Would a movie fan send this to a friend?"
+    },
+    {
+      "at": "2026-11-16T12:35:25Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "duration",
+        "clip_source"
+      ],
+      "note": "cut 148.4s +7.5s from TopMovieClips"
+    },
+    {
+      "at": "2026-11-16T12:35:25Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "fact",
+        "highlight",
+        "callouts"
+      ],
+      "note": "fix: Swapped the near-black cut for the bright ship-deck close-up of Captain America (2:28-2:36) of the same scene, moved the pin to the visible deck, and reworded the card so the quote spacing glitch is gone."
+    },
+    {
+      "at": "2026-11-16T12:35:25Z",
+      "by": "maker",
+      "event": "sent back",
+      "from": "clip_ready",
+      "to": "drafted",
+      "note": "fact, highlight changed after the fact check"
+    },
+    {
+      "at": "2026-11-16T12:35:43Z",
+      "by": "checker",
+      "event": "record",
+      "section": "facts"
+    },
+    {
+      "at": "2026-11-16T12:35:43Z",
+      "by": "checker",
+      "event": "fixed",
+      "note": "passed fact_checked after 1 fix round(s)"
+    },
+    {
+      "at": "2026-11-16T12:35:43Z",
+      "by": "checker",
+      "event": "advance",
+      "from": "drafted",
+      "to": "fact_checked",
+      "note": "every statement proven by a quote found in its source"
+    },
+    {
+      "at": "2026-11-16T12:52:20Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "duration",
+        "clip_source"
+      ],
+      "note": "cut 67.0s +9.0s from TopMovieClips"
+    },
+    {
+      "at": "2026-11-16T12:52:20Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "callouts",
+        "comment_emoji"
+      ],
+      "note": "emoji pin: OPEN RAMP"
+    },
+    {
+      "at": "2026-11-16T12:52:20Z",
+      "by": "maker",
+      "event": "advance",
+      "from": "fact_checked",
+      "to": "clip_ready",
+      "note": "The card is about the Winter Soldier ship drop, and this is the only candidate in that scene: the TopMovieClips opening assault on the Lumerian Star (the official-channel options are Civil War clips, "
+    },
+    {
+      "at": "2026-11-16T12:56:33Z",
+      "by": "checker",
+      "event": "sent back for a fix",
+      "from": "clip_ready",
+      "to": "clip_ready",
+      "note": "round 1 of 3: The clip is too dark and undefined to identify Black Widow or Rumlow: the figures are plain black silhouettes with no red hair, no costume detail and no faces, so nothing on screen confirms it is the two of them.; No parachute landing is shown. No canopy, no descent through the air, no landing impact - the figures simply appear already on/near the deck, so the parachute-onto-the-deck moment is not in this clip.; Roughly 6.0s to 7.6s is a static, empty deck shot with nothing happening, and the pin is still up over that dead air; the clip also runs on to 8.50s with nothing added, so it is padded and ends on an almost-black frame."
+    }
+  ],
+  "rescue": {
+    "rounds": 1,
+    "log": [
+      {
+        "at": "2026-11-16T03:43:22Z",
+        "gate": "fact check",
+        "by": "checker",
+        "problems": [
+          "S1: quote not found in source 1: \"It was nighttime.\"",
+          "S1: quote not found in source 2: \"It was nighttime.\""
+        ],
+        "hint": ""
+      },
+      {
+        "at": "2026-11-16T07:43:34Z",
+        "gate": "final look",
+        "by": "checker",
+        "problems": [
+          "first_frame_hooks: Would the first frame make a movie fan stop scrolling?",
+          "no_glitches: No glitches: no black frames, stretched picture, leftover logo, cut-off text or broken cutout?",
+          "worth_sharing: Would a movie fan send this to a friend?",
+          "The footage is almost entirely black through the middle: at 4.10 s, 4.50 s and 5.00 s the video area is a black rectangle with only one faint glint and a tiny figure, so on a phone it reads as a dead/black frame rather than a 300 ft drop.",
+          "The opening frame is a dim, blurry shot of a face barely visible in shadow under a dense four-line paragraph of small body text, with no bright, close or instantly recognizable image to stop a scroll."
+        ],
+        "hint": "Replace the near-black middle section with a brighter, closer shot of the crane drop (or lift the shadow detail/exposure so the hanging figure and the water are visible), and open on that visible drop with a short large hook line instead of the dark opening shot. Also fix the quote spacing so the card reads \"Well I'm doing it!\" with no stray spaces."
+      },
+      {
+        "at": "2026-11-16T12:56:33Z",
+        "gate": "clip check",
+        "by": "checker",
+        "problems": [
+          "The clip is too dark and undefined to identify Black Widow or Rumlow: the figures are plain black silhouettes with no red hair, no costume detail and no faces, so nothing on screen confirms it is the two of them.",
+          "No parachute landing is shown. No canopy, no descent through the air, no landing impact - the figures simply appear already on/near the deck, so the parachute-onto-the-deck moment is not in this clip.",
+          "Roughly 6.0s to 7.6s is a static, empty deck shot with nothing happening, and the pin is still up over that dead air; the clip also runs on to 8.50s with nothing added, so it is padded and ends on an almost-black frame.",
+          "The pin label 'OPEN RAMP' is not true of the shot: no ramp is opening or being opened - the background is a fixed superstructure and railing, and the pale blur in the lower foreground is a static beam-like object close to camera, not an opening ramp.",
+          "The pin has no coordinates (x None, y None) and runs 0.8-7.6s, spanning essentially the whole clip, so it cannot be shown to sit off every face or on any specific object - it would land on top of the figures."
+        ],
+        "hint": "Find the shot where the chute is actually visible: the descent and touchdown of the two figures on the ship's deck in the film's opening boarding sequence, picked from a section bright enough to see Widow's red hair / Rumlow's gear and ideally the canopy. Cut tight around the landing beat only - drop the empty 6.0-7.5s tail and the trailing black frame. Replace the pin with a label that describes something genuinely on screen at that instant (e.g. marking the deck or the chute) and place it with real x/y clear of both figures' faces, for a window of about 1-2s only. Separately, re-verify the '300 feet' figure against the interviews and correct the card if the sources say a lower height."
+      }
+    ],
+    "open": true,
+    "gate": "clip check",
+    "max": 3,
+    "problems": [
+      "The clip is too dark and undefined to identify Black Widow or Rumlow: the figures are plain black silhouettes with no red hair, no costume detail and no faces, so nothing on screen confirms it is the two of them.",
+      "No parachute landing is shown. No canopy, no descent through the air, no landing impact - the figures simply appear already on/near the deck, so the parachute-onto-the-deck moment is not in this clip.",
+      "Roughly 6.0s to 7.6s is a static, empty deck shot with nothing happening, and the pin is still up over that dead air; the clip also runs on to 8.50s with nothing added, so it is padded and ends on an almost-black frame.",
+      "The pin label 'OPEN RAMP' is not true of the shot: no ramp is opening or being opened - the background is a fixed superstructure and railing, and the pale blur in the lower foreground is a static beam-like object close to camera, not an opening ramp.",
+      "The pin has no coordinates (x None, y None) and runs 0.8-7.6s, spanning essentially the whole clip, so it cannot be shown to sit off every face or on any specific object - it would land on top of the figures.",
+      "The pin text also has nothing to do with the card's claim (a crane drop and who agreed to do it), so it labels the wrong thing for the story being told.",
+      "The card's 'about 300 feet above the water' for a crane drop needs re-checking against the sources - a drop of that height into water would be a serious stunt-rig event, and the usual account of this scene is a far lower jump, so the number looks inflated or mistyped."
+    ],
+    "hint": "Find the shot where the chute is actually visible: the descent and touchdown of the two figures on the ship's deck in the film's opening boarding sequence, picked from a section bright enough to see Widow's red hair / Rumlow's gear and ideally the canopy. Cut tight around the landing beat only - drop the empty 6.0-7.5s tail and the trailing black frame. Replace the pin with a label that describes something genuinely on screen at that instant (e.g. marking the deck or the chute) and place it with real x/y clear of both figures' faces, for a window of about 1-2s only. Separately, re-verify the '300 feet' figure against the interviews and correct the card if the sources say a lower height.",
+    "at": "2026-11-16T12:56:33Z",
+    "by_gate": {
+      "final look": 1,
+      "clip check": 1
+    },
+    "total": 2
+  }
+}

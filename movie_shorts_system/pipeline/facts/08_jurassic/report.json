@@ -1,0 +1,79 @@
+{
+  "id": "08_jurassic",
+  "built_at": "2026-11-15T19:08:30Z",
+  "movie": "Jurassic Park (1993)",
+  "statements": [
+    {
+      "id": "S1",
+      "part": "card",
+      "text": "In Jurassic Park (1993), the rippling cup of water was not a computer effect.",
+      "must_prove": true
+    },
+    {
+      "id": "S2",
+      "part": "card",
+      "text": "Special-effects supervisor Michael Lantieri rigged a guitar string in the car and plucked it to make the cup ripple.",
+      "must_prove": true
+    },
+    {
+      "id": "S3",
+      "part": "title",
+      "text": "Jurassic Park's Rippling Water Was Made With a Guitar String",
+      "must_prove": true
+    },
+    {
+      "id": "S4",
+      "part": "take",
+      "text": "A guitar string, a cup of water, and one very patient effects supervisor.",
+      "must_prove": false
+    },
+    {
+      "id": "S5",
+      "part": "take",
+      "text": "No CGI needed for the moment that made the T. rex feel close.",
+      "must_prove": false
+    },
+    {
+      "id": "S6",
+      "part": "description",
+      "text": "The famous rippling cup was practical.",
+      "must_prove": false
+    },
+    {
+      "id": "S7",
+      "part": "description",
+      "text": "A plucked guitar string rigged in the car did the work, not CGI.",
+      "must_prove": false
+    },
+    {
+      "id": "S8",
+      "part": "description",
+      "text": "Michael Lantieri found the trick by putting a glass on a guitar.",
+      "must_prove": false
+    }
+  ],
+  "text_hash": "77fd8d3f85282e4f",
+  "sources": [
+    {
+      "n": 1,
+      "url": "https://www.koimoi.com/hollywood-news/did-you-know-the-iconic-water-ripple-scene-in-jurassic-park-was-created-with-a-guitar-string-heres-how-they-did-it/",
+      "file": "source1.txt",
+      "site": "koimoi.com",
+      "title": "Did You Know the Iconic Water Ripple Scene in Jurassic Park Was Created with a Guitar String? Here’s How They Did It!",
+      "fetched_at": "2026-11-15T10:52:15Z",
+      "chars": 3373,
+      "sha256": "38862b2321f3de6a"
+    },
+    {
+      "n": 2,
+      "url": "https://screenrant.com/jurassic-park-rippling-water-effect-t-rex-difficult-filmed/",
+      "file": "source2.txt",
+      "site": "screenrant.com",
+      "title": "Jurassic Park's Simplest Visual Effect Was Secretly Harder Than Creating The Dinosaurs",
+      "fetched_at": "2026-11-15T10:52:17Z",
+      "chars": 3366,
+      "sha256": "e099e46f68854a8f"
+    }
+  ],
+  "problems": []
+}

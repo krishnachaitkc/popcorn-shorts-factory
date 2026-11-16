@@ -1,0 +1,115 @@
+{
+  "verdict": "pass",
+  "reason": "All statements check out. Source 1 (MovieWeb interview) has Brosnan saying the bed sequence with Woody was their first day of work, and Hayek saying she wasn't working that day but came to spy on them. Source 2 (Plugged In) confirms the scene: Max (Brosnan) and Lloyd (Harrelson) share a bed after Lola kicks Max out, and Lloyd's arm is draped over Max the next morning. The card has quotes from both sources.",
+  "fixable": true,
+  "fix_hint": "",
+  "statements": [
+    {
+      "id": "S1",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "You spend almost as much time in bed with Woody Harrelson as you do with Salma."
+        },
+        {
+          "source": 1,
+          "text": "That was our first day of work, the sequence with Woody and I."
+        },
+        {
+          "source": 2,
+          "text": "Pierce Brosnan as Max Burdett; ... Woody Harrelson as Stanley Lloyd"
+        },
+        {
+          "source": 2,
+          "text": "When Max stays at Lloyd’s hotel after Lola kicks him out one night, he and Lloyd sleep in the same bed, shirtless."
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "It was the first day and I wasn't working. I came to spy on them."
+        },
+        {
+          "source": 1,
+          "text": "I walked in and saw them."
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "You spend almost as much time in bed with Woody Harrelson as you do with Salma."
+        },
+        {
+          "source": 1,
+          "text": "That was our first day of work, the sequence with Woody and I."
+        },
+        {
+          "source": 2,
+          "text": "When Max stays at Lloyd’s hotel after Lola kicks him out one night, he and Lloyd sleep in the same bed, shirtless."
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "verdict": "supported",
+      "note": "The 'breaks the ice' part is our opinion. The facts inside it (waking up cuddled, shot on day one) are backed by the quotes.",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "That was our first day of work, the sequence with Woody and I."
+        },
+        {
+          "source": 2,
+          "text": "FBI agents show up the next morning and find them together."
+        },
+        {
+          "source": 2,
+          "text": "Lloyd’s arm is draped over Max when they arrive"
+        }
+      ]
+    },
+    {
+      "id": "S5",
+      "verdict": "supported",
+      "note": "'Most relatable move' is our opinion. The fact that she came on her day off to watch is backed.",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "It was the first day and I wasn't working. I came to spy on them."
+        }
+      ]
+    },
+    {
+      "id": "S6",
+      "verdict": "supported",
+      "note": "The sources call the character Stanley Lloyd; 'Stan' is a normal short form of Stanley.",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "I thought it was pretty silly, but it's endearing and engaging."
+        },
+        {
+          "source": 1,
+          "text": "I walked in and saw them. It was so funny."
+        },
+        {
+          "source": 2,
+          "text": "Woody Harrelson as Stanley Lloyd"
+        },
+        {
+          "source": 2,
+          "text": "When Max stays at Lloyd’s hotel after Lola kicks him out one night, he and Lloyd sleep in the same bed, shirtless."
+        }
+      ]
+    }
+  ]
+}

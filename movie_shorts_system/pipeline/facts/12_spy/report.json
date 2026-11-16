@@ -1,0 +1,73 @@
+{
+  "id": "12_spy",
+  "built_at": "2026-11-16T03:40:27Z",
+  "movie": "Spy (2015)",
+  "statements": [
+    {
+      "id": "S1",
+      "part": "card",
+      "text": "In Spy (2015), Paul Feig wrote the rival spy part especially for Jason Statham.",
+      "must_prove": true
+    },
+    {
+      "id": "S2",
+      "part": "card",
+      "text": "His direction: don't try to be funny, just play it dead straight.",
+      "must_prove": true
+    },
+    {
+      "id": "S3",
+      "part": "title",
+      "text": "Statham was told not to be funny in Spy",
+      "must_prove": true
+    },
+    {
+      "id": "S4",
+      "part": "take",
+      "text": "Telling Jason Statham not to be funny is how you end up with the funniest guy in the movie.",
+      "must_prove": false
+    },
+    {
+      "id": "S5",
+      "part": "take",
+      "text": "That straight face is doing all the heavy lifting.",
+      "must_prove": false
+    },
+    {
+      "id": "S6",
+      "part": "description",
+      "text": "Feig says it was the first Crank movie that convinced him Statham was funny.",
+      "must_prove": false
+    },
+    {
+      "id": "S7",
+      "part": "description",
+      "text": "Statham was a little nervous before shooting, so Feig promised he wouldn't make him look silly.",
+      "must_prove": false
+    }
+  ],
+  "text_hash": "11ae8b582d892c41",
+  "sources": [
+    {
+      "n": 1,
+      "url": "https://gulfnews.com/amp/story/entertainment%2Fjason-statham-a-comedian-all-along-1.1532390",
+      "file": "source1.txt",
+      "site": "gulfnews.com",
+      "title": "Jason Statham: A comedian all along",
+      "fetched_at": "2026-11-15T19:16:40Z",
+      "chars": 11466,
+      "sha256": "a1aa30ea6f3b1bd6"
+    },
+    {
+      "n": 2,
+      "url": "https://www.denofgeek.com/movies/paul-feig-interview-spy-statham-spider-man-the-future/",
+      "file": "source2.txt",
+      "site": "denofgeek.com",
+      "title": "Paul Feig interview: Spy, Statham, Spider-Man, the future | Den of Geek",
+      "fetched_at": "2026-11-15T19:16:41Z",
+      "chars": 15501,
+      "sha256": "e92204487b82ffd1"
+    }
+  ],
+  "problems": []
+}

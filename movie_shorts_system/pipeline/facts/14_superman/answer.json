@@ -1,0 +1,100 @@
+{
+  "verdict": "pass",
+  "reason": "",
+  "fixable": true,
+  "fix_hint": "",
+  "statements": [
+    {
+      "id": "S1",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "Nicholas Hoult ... was eyed for Luthor but chose to pursue the role of Superman instead"
+        },
+        {
+          "source": 1,
+          "text": "but Gunn later contacted Hoult about playing Luthor, which he accepted after realizing he was better suited for the role."
+        },
+        {
+          "source": 2,
+          "text": "Hoult initially auditioned to play Superman, but that didn't pan out. However, Gunn then realized that the actor would be a very good fit for this new version of legendary DC Comics villain Lex Luthor."
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "but Gunn later contacted Hoult about playing Luthor, which he accepted after realizing he was better suited for the role."
+        },
+        {
+          "source": 2,
+          "text": "Then I got a phone call from James one day and he was like, 'How would you feel about playing Lex Luthor?'"
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "Nicholas Hoult ... was eyed for Luthor but chose to pursue the role of Superman instead"
+        },
+        {
+          "source": 1,
+          "text": "Nicholas Hoult as Lex Luthor:The CEO of LuthorCorp and the arch-nemesis of Superman"
+        },
+        {
+          "source": 2,
+          "text": "Hoult initially auditioned to play Superman, but that didn't pan out."
+        },
+        {
+          "source": 2,
+          "text": "Hoult plays Lex Luthor alongside David Corenswet's Superman"
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "verdict": "opinion",
+      "note": "our reaction; the underlying facts (missed Superman, got Luthor) are proven in S1"
+    },
+    {
+      "id": "S5",
+      "verdict": "opinion",
+      "note": "our judgement of his performance, states no checkable fact"
+    },
+    {
+      "id": "S6",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "The actors tested in makeup and costume as Kent and Lane in the following pairs: Hoult and Brosnahan, Brittney and Dynevor, and Corenswet and Mackey."
+        },
+        {
+          "source": 1,
+          "text": "the casting of Corenswet as Superman and Brosnahan as Lane was announced on June 27."
+        }
+      ]
+    },
+    {
+      "id": "S7",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "the casting of Corenswet as Superman and Brosnahan as Lane was announced on June 27."
+        },
+        {
+          "source": 2,
+          "text": "Hoult plays Lex Luthor alongside David Corenswet's Superman"
+        }
+      ]
+    }
+  ]
+}

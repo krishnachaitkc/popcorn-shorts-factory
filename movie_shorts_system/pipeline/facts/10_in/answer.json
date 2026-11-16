@@ -1,0 +1,96 @@
+{
+  "verdict": "pass",
+  "reason": "Both sources support the card. Source 1 says Wayne was seriously ill with lung cancer when the film was made and was diagnosed shortly after filming ended. Source 2 gives the diagnosis date as September 13, after In Harm's Way was completed. The description facts (Preminger epic, Navy cooperation, filming at Pearl Harbor and aboard warships, surgery soon after) are in the sources. Note: the sources disagree on when surgery happened (source 1: a month after diagnosis; source 2: four days after). 'Soon after' fits both, but do not state an exact gap.",
+  "fixable": true,
+  "fix_hint": "",
+  "statements": [
+    {
+      "id": "S1",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "John Wayne's low-key performance was thought to be because he was seriously ill with lung cancer when the film was made. Shortly after filming ended in September 1964, he was diagnosed with the disease"
+        },
+        {
+          "source": 2,
+          "text": "Start of shooting scheduled for October 20, 1964, was shuttered when the disease was diagnosed on September 13 following the completion of Otto Preminger WW2 epic In Harm’s Way (1965)."
+        },
+        {
+          "source": 2,
+          "text": "The high elevations – 8,500 ft in places – were not conducive to someone recovering from a lung cancer operation and Wayne found it difficult to breathe."
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "Shortly after filming ended in September 1964, he was diagnosed with the disease"
+        },
+        {
+          "source": 2,
+          "text": "Start of shooting scheduled for October 20, 1964, was shuttered when the disease was diagnosed on September 13 following the completion of Otto Preminger WW2 epic In Harm’s Way (1965)."
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "John Wayne's low-key performance was thought to be because he was seriously ill with lung cancer when the film was made. Shortly after filming ended in September 1964, he was diagnosed with the disease"
+        },
+        {
+          "source": 2,
+          "text": "Start of shooting scheduled for October 20, 1964, was shuttered when the disease was diagnosed on September 13 following the completion of Otto Preminger WW2 epic In Harm’s Way (1965)."
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "verdict": "opinion",
+      "note": "A metaphor for the illness still being undiagnosed during the shoot (proven in S1). It adds no new fact."
+    },
+    {
+      "id": "S5",
+      "verdict": "opinion",
+      "note": "Our reaction. It states no fact."
+    },
+    {
+      "id": "S6",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "In Harm's Way is a 1965 American epic historical romantic war film produced and directed by Otto Preminger"
+        },
+        {
+          "source": 1,
+          "text": "The film begins with the Navy's point of view during the Japanese attack on Pearl Harbor"
+        },
+        {
+          "source": 1,
+          "text": "The film received extensive cooperation from the U.S. Department of Defense, especially the U.S. Navy and the U.S. Marine Corps, with substantial filming occurring both aboard warships at sea and ashore at Naval Station Pearl Harbor (to include Ford Island) and Marine Corps Air Station Kaneohe Bay."
+        }
+      ]
+    },
+    {
+      "id": "S7",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "Shortly after filming ended in September 1964, he was diagnosed with the disease[6] and a month later underwent surgery to remove his entire left lung and two ribs."
+        },
+        {
+          "source": 2,
+          "text": "At least the surgeon moved fast, operating four days after diagnosis, and again five days later."
+        }
+      ]
+    }
+  ]
+}

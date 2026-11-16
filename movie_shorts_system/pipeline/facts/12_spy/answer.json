@@ -1,0 +1,85 @@
+{
+  "verdict": "pass",
+  "reason": "",
+  "fixable": true,
+  "fix_hint": "",
+  "statements": [
+    {
+      "id": "S1",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "In his new movie, Spy, written and directed by Bridesmaids’ Paul Feig, he’s scene-stealingly hilarious."
+        },
+        {
+          "source": 1,
+          "text": "Feig wrote the part especially for Statham."
+        },
+        {
+          "source": 2,
+          "text": "When I was writing this, I thought I need this kind of testosterone-laden rival spy for her. This is it. Finally, I can write something for Statham. I put it together for him, but then thought he’ll never do this."
+        }
+      ],
+      "note": "Source 1 proves Feig wrote the part especially for Statham; source 2 proves it was the rival spy part written for him."
+    },
+    {
+      "id": "S2",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "“Paul was saying, ‘Look, just don’t try and be funny. That’s not what I want,’” says Statham."
+        },
+        {
+          "source": 2,
+          "text": "Have fun with it, but you’ve got to play it dead straight."
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "“Paul was saying, ‘Look, just don’t try and be funny. That’s not what I want,’” says Statham."
+        },
+        {
+          "source": 2,
+          "text": "Have fun with it, but you’ve got to play it dead straight."
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "verdict": "opinion",
+      "note": "our take; source 1 backs the spirit (he's 'scene-stealingly hilarious'), states no new fact"
+    },
+    {
+      "id": "S5",
+      "verdict": "opinion",
+      "note": "our reaction, states no fact"
+    },
+    {
+      "id": "S6",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 2,
+          "text": "But it was when I saw the first Crank movie that I was like, he’s funny."
+        }
+      ]
+    },
+    {
+      "id": "S7",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 2,
+          "text": "He was a little nervous right before we started, but I said I’m not going to make you look silly."
+        }
+      ]
+    }
+  ]
+}

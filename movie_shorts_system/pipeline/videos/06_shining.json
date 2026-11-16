@@ -1,0 +1,544 @@
+{
+  "id": "06_shining",
+  "status": "qc_passed",
+  "spare": false,
+  "content": {
+    "date": "2026-11-20",
+    "slot": "5",
+    "movie": "The Shining",
+    "year": "1980",
+    "fact": "In The Shining (1980), Jack Nicholson ad-libbed the line Here's Johnny! while breaking down the bathroom door. It was not in the script, and Kubrick kept it in the final cut.",
+    "highlight": "Here's Johnny!",
+    "title": "Jack Nicholson Ad-Libbed 'Here's Johnny!' in The Shining",
+    "comment": "Kubrick had lived in England for years and never caught the Johnny Carson reference. One of horror's most iconic lines made the cut because the director missed the joke, and we're so glad he did.",
+    "emotion": "auto",
+    "background": "deep",
+    "clip_path": "clips/06_shining.mp4",
+    "clip_crop": "none",
+    "disclosure": "yes",
+    "notes": "First publish batch; fact verified 2 sources; Movieclips source with watermark cropped",
+    "top_emoji": "😱",
+    "comment_emoji": "😂",
+    "duration": "8",
+    "fact_source_url": "https://nofilmschool.com/jack-nicholson-iconic-shining-line",
+    "fact_source_2": "https://screenrant.com/the-shining-kubrick-cut-heres-johnny-improvised-nicholson/",
+    "clip_source": "https://www.youtube.com/watch?v=WDpipB4yehk&t=121s",
+    "description": "Ed McMahon had opened The Tonight Show with \"Heeere's Johnny!\" since 1962. Having lived in England for years, Kubrick hadn't watched the show and didn't know it was a catchphrase.",
+    "cta_caption": "",
+    "cta_emoji": "",
+    "outfit": "",
+    "slot_type": "proven",
+    "inspired_by": "",
+    "series": "unscripted",
+    "callouts": "[{\"start\": 0.4, \"end\": 1.8, \"emoji\": \"💬\", \"at\": [403, 371], \"label\": \"AD-LIBBED LINE\"}]",
+    "clip_channel": "Movieclips"
+  },
+  "backing": {
+    "kind": "manual",
+    "note": "picked by hand before the planner existed"
+  },
+  "checks": {
+    "facts": {
+      "verdict": "pass",
+      "method": "quote proof",
+      "problems": [],
+      "warnings": [],
+      "statements": [
+        {
+          "id": "S1",
+          "part": "card",
+          "text": "In The Shining (1980), Jack Nicholson ad-libbed the line Here's Johnny! while breaking down the bathroom door.",
+          "must_prove": true,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "According to Nicholson, they had been shooting the infamous bathroom door scene for what felt like forever.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "At some point, Nicholson slipped into improvisation, throwing in “Here’s Johnny!” as he peered through the shattered door.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "Within months of the film’s 1980 release, The Tonight Show ran spoof skits poking fun at Nicholson’s line.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "The line isn’t from either Kubrick’s script or King’s original source material, but an ad-lib that Jack Nicholson came up with on the spot.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "Jack breaking through the bathroom door with an ax to get to Wendy was one such scene that required numerous takes, taking three days to get right.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "Because of this, Nicholson occasionally varied his approach to the scene, resulting in the improvisation of the “Here’s Johnny!” line, which is a reference to how Johnny Carson was introduced on The Tonight Show.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S2",
+          "part": "card",
+          "text": "It was not in the script, and Kubrick kept it in the final cut.",
+          "must_prove": true,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "The line wasn’t in the script.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "It wasn’t in the script. It wasn’t planned. And it wasn’t even understood by the director who left it in.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "The line isn’t from either Kubrick’s script or King’s original source material, but an ad-lib that Jack Nicholson came up with on the spot.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "Though Nicholson’s Johnny Carson ad-lib could have been, Kubrick luckily decided to use the take with the “Here’s Johnny!” line for The Shining, creating one of the horror genre’s most iconic scenes in the process.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S3",
+          "part": "title",
+          "text": "Jack Nicholson Ad-Libbed 'Here's Johnny!' in The Shining",
+          "must_prove": true,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "In a single, unscripted moment, a familiar catchphrase turned into a chilling punchline with an axe behind it.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "At some point, Nicholson slipped into improvisation, throwing in “Here’s Johnny!” as he peered through the shattered door.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "The line isn’t from either Kubrick’s script or King’s original source material, but an ad-lib that Jack Nicholson came up with on the spot.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S4",
+          "part": "take",
+          "text": "Kubrick had lived in England for years and never caught the Johnny Carson reference.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "What’s wild is that Kubrick didn’t even get the reference.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "Having lived in England for years, he hadn’t watched The Tonight Show and didn’t know it was a catchphrase.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "In fact, according to some sources (via Slash Film), the only reason Kubrick kept the line at all was because he had been living in England, and therefore missed the Johnny Carson reference altogether (just as many modern viewers likely would too, given the now-dated reference).",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S5",
+          "part": "take",
+          "text": "One of horror's most iconic lines made the cut because the director missed the joke, and we're so glad he did.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "But thanks to Nicholson’s warped spontaneity—and Kubrick’s strange indifference to American pop culture—“Here’s Johnny!” became one of the most iconic lines in cinematic horror.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "In fact, according to some sources (via Slash Film), the only reason Kubrick kept the line at all was because he had been living in England, and therefore missed the Johnny Carson reference altogether (just as many modern viewers likely would too, given the now-dated reference).",
+              "found": true
+            }
+          ],
+          "note": "Factual core (iconic line, kept because Kubrick missed the reference) is backed by both sources; 'we're so glad he did' is our reaction. Source 2 hedges with 'according to some sources', so the take should stay a casual reaction, not a stated proven cause."
+        },
+        {
+          "id": "S6",
+          "part": "description",
+          "text": "Ed McMahon had opened The Tonight Show with \"Heeere's Johnny!\" since 1962.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "To understand why the line landed with such force, you have to go back to 1962. That’s when Ed McMahon first belted out “Heeere’s Johnny!” to welcome Johnny Carson onto The Tonight Show.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "For three decades, Carson was late-night royalty, and McMahon’s introduction was his trumpet fanfare.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S7",
+          "part": "description",
+          "text": "Having lived in England for years, Kubrick hadn't watched the show and didn't know it was a catchphrase.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "Having lived in England for years, he hadn’t watched The Tonight Show and didn’t know it was a catchphrase.",
+              "found": true
+            }
+          ],
+          "note": ""
+        }
+      ],
+      "fixable": true,
+      "fix_hint": "",
+      "sources": [
+        {
+          "n": 1,
+          "url": "https://nofilmschool.com/jack-nicholson-iconic-shining-line",
+          "site": "nofilmschool.com",
+          "sha256": "0628252a38c10b9c",
+          "fetched_at": "2026-11-15T10:52:10Z"
+        },
+        {
+          "n": 2,
+          "url": "https://screenrant.com/the-shining-kubrick-cut-heres-johnny-improvised-nicholson/",
+          "site": "screenrant.com",
+          "sha256": "db3e0b7e477820b1",
+          "fetched_at": "2026-11-15T10:52:12Z"
+        }
+      ],
+      "at": "2026-11-15T19:05:57Z",
+      "by": "checker"
+    },
+    "preflight": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "the presenter's face sits under YouTube's bottom text on a phone",
+        "picked by hand: the card has no backing evidence"
+      ],
+      "at": "2026-11-16T05:34:33Z",
+      "by": "renderer"
+    },
+    "qc": {
+      "verdict": "pass",
+      "answers": {
+        "first_frame_hooks": true,
+        "text_readable": true,
+        "right_moment": true,
+        "nothing_hidden": true,
+        "pin_ok": true,
+        "reaction_fits": true,
+        "no_glitches": true,
+        "worth_sharing": true
+      },
+      "problems": [],
+      "fix": "look",
+      "fix_hint": "",
+      "facts": {
+        "duration": 8.0,
+        "width": 1080,
+        "height": 1920,
+        "fps": 30.0,
+        "audio": true,
+        "loudness_lufs": -16.2
+      },
+      "warnings": [],
+      "at": "2026-11-16T05:43:39Z",
+      "by": "checker"
+    }
+  },
+  "render": {
+    "file": "out/06_shining.mp4",
+    "size_mb": 6.37,
+    "at": "2026-11-16T05:34:33Z",
+    "by": "renderer"
+  },
+  "upload": {},
+  "metrics": {},
+  "rejected": null,
+  "history": [
+    {
+      "at": "2026-11-15T09:44:57Z",
+      "by": "t3",
+      "event": "create",
+      "to": "idea",
+      "note": "imported from content.csv"
+    },
+    {
+      "at": "2026-11-15T09:44:57Z",
+      "by": "t3",
+      "event": "advance",
+      "from": "idea",
+      "to": "drafted",
+      "note": "imported"
+    },
+    {
+      "at": "2026-11-15T09:44:57Z",
+      "by": "t3",
+      "event": "advance",
+      "from": "drafted",
+      "to": "fact_checked",
+      "note": "imported"
+    },
+    {
+      "at": "2026-11-15T09:44:57Z",
+      "by": "t3",
+      "event": "advance",
+      "from": "fact_checked",
+      "to": "clip_ready",
+      "note": "imported"
+    },
+    {
+      "at": "2026-11-15T10:54:01Z",
+      "by": "t3",
+      "event": "reopen",
+      "from": "clip_ready",
+      "to": "drafted",
+      "note": "quote proof 2026-11-15: S5/S7 'kept it because it sounded unhinged' is not in the sources"
+    },
+    {
+      "at": "2026-11-15T12:53:29Z",
+      "by": "t3",
+      "event": "record",
+      "section": "facts"
+    },
+    {
+      "at": "2026-11-15T12:53:29Z",
+      "by": "t3",
+      "event": "sent back for a fix",
+      "from": "drafted",
+      "to": "drafted",
+      "note": "round 1 of 2: S5 is unsupported: 'because it sounded unhinged': source 1 says only 'possibly because it felt eerie even out of context'; S7 is unsupported: same overclaim as S5; the Checker's verdict is 'fail': S5 and S7 say Kubrick kept the take because it sounded unhinged; source 1 only says 'possibly because it felt eerie', source 2 says he kept it because he missed the reference."
+    },
+    {
+      "at": "2026-11-15T19:03:52Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "comment",
+        "description"
+      ],
+      "note": "fix: I rewrote the comment and description so they only say what the sources say: Kubrick lived in England and missed the Johnny Carson reference. The unsupported \"because it sounded unhinged\" reason is gone."
+    },
+    {
+      "at": "2026-11-15T19:05:57Z",
+      "by": "checker",
+      "event": "record",
+      "section": "facts"
+    },
+    {
+      "at": "2026-11-15T19:05:57Z",
+      "by": "checker",
+      "event": "fixed",
+      "note": "passed fact_checked after 1 fix round(s)"
+    },
+    {
+      "at": "2026-11-15T19:05:57Z",
+      "by": "checker",
+      "event": "advance",
+      "from": "drafted",
+      "to": "fact_checked",
+      "note": "every statement proven by a quote found in its source"
+    },
+    {
+      "at": "2026-11-16T04:19:43Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "clip_path",
+        "duration",
+        "clip_source",
+        "clip_channel"
+      ],
+      "note": "cut 119.0s +8.0s from Movieclips (official)"
+    },
+    {
+      "at": "2026-11-16T04:19:43Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "callouts",
+        "top_emoji",
+        "comment_emoji"
+      ],
+      "note": "emoji pin: Ad-libbed line"
+    },
+    {
+      "at": "2026-11-16T04:19:43Z",
+      "by": "maker",
+      "event": "advance",
+      "from": "fact_checked",
+      "to": "clip_ready",
+      "note": "The official Movieclips clip has the exact moment. The cut runs from 1:59 to 2:07. Jack's last axe chop is at 1:59, his face comes through the hole at 2:01 for the \"Here's Johnny!\" line (the transcrip"
+    },
+    {
+      "at": "2026-11-16T04:27:20Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "render"
+    },
+    {
+      "at": "2026-11-16T04:27:20Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "preflight"
+    },
+    {
+      "at": "2026-11-16T04:27:20Z",
+      "by": "renderer",
+      "event": "advance",
+      "from": "clip_ready",
+      "to": "rendered",
+      "note": "the presenter's face sits under YouTube's bottom text on a phone; picked by hand: the card has no backing evidence"
+    },
+    {
+      "at": "2026-11-16T04:33:21Z",
+      "by": "checker",
+      "event": "record",
+      "section": "qc"
+    },
+    {
+      "at": "2026-11-16T04:33:21Z",
+      "by": "checker",
+      "event": "sent back for a fix",
+      "from": "rendered",
+      "to": "clip_ready",
+      "note": "round 2 of 2: first_frame_hooks: Would the first frame make a movie fan stop scrolling?; nothing_hidden: Is nothing important under YouTube's buttons, title or progress bar (the drawn zones)?; pin_ok: Is the emoji at the spot, small, off every face, and the label in a calm corner?"
+    },
+    {
+      "at": "2026-11-16T05:08:04Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "clip_source"
+      ],
+      "note": "cut 121.2s +8.0s from Movieclips (official)"
+    },
+    {
+      "at": "2026-11-16T05:08:04Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "callouts"
+      ],
+      "note": "fix: Re-cut the official Movieclips clip to open on Jack's grinning close-up at 2:01.2 with the film's aspect preserved, and moved the speech-bubble pin to the door-gap edge beside his mouth as the line lands."
+    },
+    {
+      "at": "2026-11-16T05:34:33Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "render"
+    },
+    {
+      "at": "2026-11-16T05:34:33Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "preflight"
+    },
+    {
+      "at": "2026-11-16T05:34:33Z",
+      "by": "renderer",
+      "event": "fixed",
+      "note": "passed rendered after 2 fix round(s)"
+    },
+    {
+      "at": "2026-11-16T05:34:33Z",
+      "by": "renderer",
+      "event": "advance",
+      "from": "clip_ready",
+      "to": "rendered",
+      "note": "the presenter's face sits under YouTube's bottom text on a phone; picked by hand: the card has no backing evidence"
+    },
+    {
+      "at": "2026-11-16T05:43:39Z",
+      "by": "checker",
+      "event": "record",
+      "section": "qc"
+    },
+    {
+      "at": "2026-11-16T05:43:39Z",
+      "by": "checker",
+      "event": "advance",
+      "from": "rendered",
+      "to": "qc_passed",
+      "note": "final look passed"
+    }
+  ],
+  "rescue": {
+    "rounds": 2,
+    "log": [
+      {
+        "at": "2026-11-15T12:53:29Z",
+        "gate": "fact check",
+        "by": "t3",
+        "problems": [
+          "S5 is unsupported: 'because it sounded unhinged': source 1 says only 'possibly because it felt eerie even out of context'",
+          "S7 is unsupported: same overclaim as S5",
+          "the Checker's verdict is 'fail': S5 and S7 say Kubrick kept the take because it sounded unhinged; source 1 only says 'possibly because it felt eerie', source 2 says he kept it because he missed the reference."
+        ],
+        "hint": "The sources say Kubrick kept the line because, living in England, he missed the Johnny Carson reference (source 2); source 1 only says 'possibly because it felt eerie'. Suggested take: 'Kubrick kept it anyway. Living in England, he missed the Johnny Carson joke completely.'"
+      },
+      {
+        "at": "2026-11-16T04:33:21Z",
+        "gate": "final look",
+        "by": "checker",
+        "problems": [
+          "first_frame_hooks: Would the first frame make a movie fan stop scrolling?",
+          "nothing_hidden: Is nothing important under YouTube's buttons, title or progress bar (the drawn zones)?",
+          "pin_ok: Is the emoji at the spot, small, off every face, and the label in a calm corner?",
+          "no_glitches: No glitches: no black frames, stretched picture, leftover logo, cut-off text or broken cutout?",
+          "worth_sharing: Would a movie fan send this to a friend?"
+        ],
+        "hint": "Re-cut so the video opens on the 2.70s close-up of Jack's grinning face in the door gap instead of the distant doorway shot, and re-fit the crop without horizontal distortion (keep the film's aspect ratio, letterbox or scale-crop vertically rather than stretching to fill the 1080 width). Then move the emoji onto the door gap/face at the moment the line lands, smaller and fully inside the frame, and lift the channel handle row and presenter cutout clear of YouTube's Subscribe pill and bottom title/audio row."
+      }
+    ],
+    "open": false,
+    "gate": "final look",
+    "max": 2,
+    "problems": [
+      "first_frame_hooks: Would the first frame make a movie fan stop scrolling?",
+      "nothing_hidden: Is nothing important under YouTube's buttons, title or progress bar (the drawn zones)?",
+      "pin_ok: Is the emoji at the spot, small, off every face, and the label in a calm corner?",
+      "no_glitches: No glitches: no black frames, stretched picture, leftover logo, cut-off text or broken cutout?",
+      "worth_sharing: Would a movie fan send this to a friend?",
+      "0.15s first frame is a wide, dim shot of a small figure standing in a doorway: no face, no door-break, no tension. There is nothing in it to stop a thumb.",
+      "Picture looks horizontally stretched: Jack's face and grin are unnaturally wide at 2.70s, 3.10s, 4.00s, 6.00s and 7.70s, and the door panels/gap read wider than they are in the film.",
+      "Pin: the speech-bubble emoji sits at the far-left edge of the video in empty wall/door space at 2.70s and 3.10s. It never marks the door gap or the face where the line is delivered.",
+      "Layout: the channel handle '@popcornbuddiesofficial' is under the drawn Subscribe pill, and the title/audio row cuts across the presenter's cutout along the bottom (3.10s, 4.00s, 6.00s, 7.70s)."
+    ],
+    "hint": "Re-cut so the video opens on the 2.70s close-up of Jack's grinning face in the door gap instead of the distant doorway shot, and re-fit the crop without horizontal distortion (keep the film's aspect ratio, letterbox or scale-crop vertically rather than stretching to fill the 1080 width). Then move the emoji onto the door gap/face at the moment the line lands, smaller and fully inside the frame, and lift the channel handle row and presenter cutout clear of YouTube's Subscribe pill and bottom title/audio row.",
+    "at": "2026-11-16T04:33:21Z"
+  }
+}

@@ -1,0 +1,67 @@
+id,area,applies,rule,tier,status,sources,first_seen,last_confirmed,note
+R001,policy,both,"Reused content: footage that is already online needs significant original commentary, modification or educational value; a bare clip is not monetizable.",youtube,binding,YouTube page monetization_policies; notes A1.3 A1.6 C2.2,2026-11-12,2026-11-15,"The fact, our take and the presenter are the added value; the clip never is."
+R002,policy,both,"Inauthentic content (renamed from repetitious, July 2025): mass-produced or repetitive videos with little variation from video to video are not monetizable.",youtube,binding,YouTube page monetization_policies; notes A1.3,2026-11-12,2026-11-15,"Why the layout, wall, emote, celebration and wording rotate."
+R003,policy,shorts,"The Shorts recommender favours original Shorts; captions, minor edits, voice-over describing the screen and template bulk changes do not count as transformation.",youtube,binding,notes B1.2 (quoting YouTube),2026-11-12,2026-11-12,
+R004,policy,both,Realistic altered or synthetic content must be disclosed with YouTube's checkbox.,youtube,binding,YouTube page synthetic_disclosure,2026-11-12,2026-11-15,Our presenter is generated: tick the box; no other AI wording anywhere.
+R005,policy,both,Never present fabricated quotes or behind-the-scenes events about real people as fact.,youtube,binding,notes A1.3,2026-11-12,2026-11-12,Enforced by the fact proof: quotes word for word in the saved source text.
+R006,policy,both,The title and card must deliver what they promise; misleading metadata is spam.,youtube,binding,YouTube page spam_policy; notes A1.3 A1.6 D14,2026-11-12,2026-11-15,QC question: does the clip show what the card claims?
+R007,policy,both,"AI personas are allowed, but not for health, legal, financial or political advice.",youtube,binding,notes A1.3 A1.6,2026-11-12,2026-11-12,
+R008,monetization,shorts,"YPP Shorts path today: 1,000 subscribers and 10M qualified Shorts views in the last 90 days; private, unlisted and deleted Shorts do not count.",youtube,binding,YouTube page ypp_eligibility,2026-11-12,2026-11-15,
+R009,monetization,shorts,"From 2027-02-01 new YPP applicants need 20M Shorts views in 90 days (or 8,000 watch hours); the updated terms must be accepted in Studio by 2027-01-31.",youtube,binding,YouTube page ypp_eligibility (dates); Shorts monetization policy and press (numbers); notes A1.2,2026-11-12,2026-11-15,Reaching the old bar before 2027-02-01 avoids the doubled one.
+R010,monetization,shorts,From 2027-02-01 the Shorts pool pays a month only if the channel had 10M qualified Shorts views in the previous 90 days.,youtube,binding,"Shorts monetization policy and press, 2026-11-13",2026-11-12,2026-11-12,
+R011,monetization,shorts,Shorts ad revenue is pooled per viewer country and split by engaged views; creators get 45%; US viewers pay the most.,youtube,binding,Shorts monetization policy; notes B1.10 B1.12,2026-11-12,2026-11-12,The creator's own country does not change the rate.
+R012,monetization,both,"Reviewers sample the channel's main theme, most-viewed, newest and most-watched videos, plus the About text, titles and descriptions.",creators,advice,notes A1.1 A1.6,2026-11-12,2026-11-12,Keep those videos the cleanest; write a real About text.
+R013,monetization,both,A rejected YPP application means a 90-day wait before reapplying; clean out weak or risky uploads before applying.,creators,advice,notes A1.5 A1.6 C2.10,2026-11-12,2026-11-12,
+R014,monetization,both,"Appeal once, within 21 days, with a short unlisted video that names the policy and shows the workflow.",creators,advice,notes A1.4 A1.6,2026-11-12,2026-11-12,"Our job cards, fact reports and QC sheets are that evidence."
+R015,monetization,both,Do not delete demonetized videos if you intend to appeal.,creator,watch,notes A1.6,2026-11-12,2026-11-12,
+R016,algorithm,both,"There is no verdict in the first hour or the first 1,000 viewers; videos can pick up weeks later.",youtube,binding,notes B1.1 B6.3,2026-11-12,2026-11-12,"Why kill switches wait for d7 and d28, not hour one."
+R017,algorithm,both,Ranking is per viewer at the moment they open the app; audience segments are learned separately.,youtube,binding,notes B1.1,2026-11-12,2026-11-12,
+R018,algorithm,both,The target is viewer satisfaction; padded or unpaid-off watch time is discounted even with good retention.,youtube,binding,notes B1.1 D36,2026-11-12,2026-11-12,
+R019,algorithm,both,A new channel is matched by topic and by YouTube's own analysis of the video; keep topic and format consistent.,youtube,binding,notes B1.1,2026-11-12,2026-11-12,Movie and TV facts only; one lane.
+R020,algorithm,shorts,In the Shorts feed the first frame is the whole pitch; there is no title or thumbnail click.,youtube,binding,notes B1.1,2026-11-12,2026-11-12,
+R021,algorithm,both,Tags matter little (YouTube's head of discovery: not meaningful).,youtube,binding,notes B6.2,2026-11-12,2026-11-12,"vidIQ says they may help small channels; cheap, low value."
+R022,algorithm,shorts,A Shorts view counts from the first frame; engaged views are the real measure of consumption.,youtube,binding,notes B1.8 C4,2026-11-12,2026-11-12,
+R023,algorithm,both,Upload consistency matters to the audience more than to the recommender; missing a slot breaks nothing.,creators,advice,notes B1.4,2026-11-12,2026-11-12,
+R024,algorithm,shorts,Aim for 'stayed to watch' above 75-80% (the Shorts version of click-through).,creator,watch,notes B1.3,2026-11-12,2026-11-12,
+R025,algorithm,shorts,Average view duration above 100% of the length (loops) is a strong sign.,creator,watch,notes B1.3,2026-11-12,2026-11-12,
+R026,algorithm,shorts,Leaving remixing on gives extra discovery through other people's Shorts.,creators,advice,notes B1.3 B1.5,2026-11-12,2026-11-12,
+R027,packaging,shorts,Name the movie and actor on the card; assume a stranger is watching.,creators,advice,notes C2.13 C2.14 D19,2026-11-12,2026-11-12,
+R028,packaging,shorts,Show the hook text and a recognizable face or scene in the first second; no logo or intro.,creators,advice,notes C2.15 B1.1,2026-11-12,2026-11-12,
+R029,packaging,shorts,Do not spoil the payoff on the card: it sets the fact up and the clip delivers it.,creators,advice,notes C2.12 D14 D15,2026-11-12,2026-11-12,
+R030,packaging,shorts,Bold statements beat questions on the card.,creator,watch,notes D16,2026-11-12,2026-11-12,
+R031,packaging,shorts,A number needs a comparison ('127 takes; the usual is under 10').,creator,watch,notes D17,2026-11-12,2026-11-12,
+R032,packaging,shorts,"Title, card and comment each carry different information; never repeat the same text.",creators,advice,notes C2.23 A1.1,2026-11-12,2026-11-12,
+R033,packaging,both,Sentence-case titles with at most one capitalized word.,creator,watch,notes C2.21 (old data),2026-11-12,2026-11-12,Competitors use caps on one word plus an emoji.
+R034,packaging,shorts,Rotate 3-5 proven openers; promote a pattern after 3 wins and retire it after 3 misses.,creators,advice,notes C2.17 C4 D10 D11,2026-11-12,2026-11-12,"friday.py: 2 beats promote, 3 misses drop."
+R035,packaging,shorts,Lead with well-known films and widely loved scenes while the channel is new.,creators,advice,notes C2.20 D20,2026-11-12,2026-11-12,
+R036,format,shorts,"Vary clip length, total length, card wording, title format, description and upload time from video to video.",creators,advice,notes A1.1 A1.5 C2.1,2026-11-12,2026-11-12,Guards against the inauthentic-content rule.
+R037,format,shorts,The presenter's reaction must change with the clip; one repeated reaction is the weakest part of the format.,creators,advice,notes A1.8 F3,2026-11-12,2026-11-12,
+R038,format,shorts,Cut each Short to the shortest length that lands the fact.,creator,watch,notes C2.16,2026-11-12,2026-11-12,
+R039,format,shorts,"The top movie-fact channels' usual Short is 8-9 seconds long (Memelogyz, JustSpoody, Movie Mirror).",data,advice,"our hit_miner, 1,299 Shorts, 2026-11-15",2026-11-12,2026-11-15,Two newer competitors run 32-36 s.
+R040,format,shorts,Shorts over 30 seconds triple the RPM.,creator,watch,notes B1.12,2026-11-12,2026-11-12,"Shown only with a music deal (2025); conflicts with the 8-9 s finding. Test, don't adopt."
+R041,format,shorts,"No layer stays static for the whole video: slow push-in, card entrance, emote change.",creators,advice,notes E3 F3,2026-11-12,2026-11-12,
+R042,format,both,Master every video to one loudness target and measure it (we use -16 LUFS).,creators,advice,notes F3,2026-11-12,2026-11-12,make_batch level_audio second pass.
+R043,format,shorts,"One modern sans font plus one accent font, one accent colour, fixed margins, nothing in the platform's button zones.",creators,advice,notes E3 D22,2026-11-12,2026-11-12,
+R044,audience,shorts,English everywhere and US subject matter are the biggest levers for a US audience.,creators,advice,notes B1.10 B1.11 B1.12,2026-11-12,2026-11-12,
+R045,audience,both,"Keep the real channel country; no VPN, US SIM or fake US address.",youtube,binding,AdSense address PIN and tax rules; notes B4,2026-11-12,2026-11-12,The creator who recommends it sells VPNs.
+R046,audience,shorts,Skew adult (25+) in film choice and tone; teen-heavy audiences pay less.,creators,advice,notes B1.10 B1.12,2026-11-12,2026-11-12,
+R047,audience,shorts,Expect a 30-40% RPM drop in January and a Q4 peak.,creator,watch,notes B1.10,2026-11-12,2026-11-12,
+R048,audience,shorts,Wordless clips travel globally and lower RPM; on-screen English text helps.,creator,watch,notes B1.10,2026-11-12,2026-11-12,
+R049,growth,shorts,"About 3 subscribers per 1,000 Shorts views is normal.",data,advice,notes B1.8 (vidIQ's own channel),2026-11-12,2026-11-12,Our benchmark for the Subscribe button.
+R050,growth,shorts,Named recurring series with their own playlists give viewers a reason to subscribe.,creators,advice,notes B5 C2.18 C2.26,2026-11-12,2026-11-12,8 series; every video has one.
+R051,growth,shorts,Stay in one lane; off-topic uploads hurt with viewers who binged the main kind.,creators,advice,notes C2.24 B1.1,2026-11-12,2026-11-12,
+R052,growth,shorts,"When a Short pops, make 3-5 close variants quickly (repeat, stronger version, twist).",creators,advice,notes C2.30 D11,2026-11-12,2026-11-12,
+R053,growth,both,Act like a person: reply to comments and pin a comment with a question.,creators,advice,notes A1.1 B1.5 B1.7,2026-11-12,2026-11-12,
+R054,growth,both,"An honest subscribe ask works below the 1,000-subscriber mark.",creator,watch,notes B1.8,2026-11-12,2026-11-12,
+R055,growth,both,Never post more than one video a day; 3-5 a week is safe.,creator,watch,notes A1.1,2026-11-12,2026-11-12,Long-form advice; vidIQ and others say more uploads mean more learning. We ramp 2 to 8 a day and watch reach.
+R056,growth,both,"Vary upload times in the first month, then align them to when viewers are active.",creator,watch,notes A1.1,2026-11-12,2026-11-12,
+R057,analytics,shorts,"Rank videos by engaged views and viewed-vs-swiped, not raw views or subscribers.",creators,advice,notes C4 D36 D37,2026-11-12,2026-11-12,
+R058,analytics,shorts,"Track subscribers per 1,000 views per video; the most-viewed video is often not the best converter.",data,advice,notes B5 (vidIQ),2026-11-12,2026-11-12,
+R059,analytics,shorts,Check audience geography per video and double down on topics that index US.,creators,advice,notes B1.10 C4,2026-11-12,2026-11-12,
+R060,analytics,both,Keep flops in the dataset with their attributes; one word can change a result.,creator,watch,notes D38,2026-11-12,2026-11-12,
+R061,rights,shorts,No clip length is safe from Content ID; rely on transformation and expect some claims.,creators,advice,notes C2.6 C2.8,2026-11-12,2026-11-12,
+R062,rights,shorts,Log each clip's source and channel so videos can be pulled by rights holder fast.,creators,advice,notes C2.5,2026-11-12,2026-11-12,Cards carry clip_source and clip_channel.
+R063,rights,shorts,Disputing a claim exposes personal details; default to not disputing.,creator,watch,notes C2.7,2026-11-12,2026-11-12,
+R064,workflow,both,The fact check is a hard gate: a cheap draft can carry a wrong claim.,creators,advice,notes D18 F3,2026-11-12,2026-11-12,Two sources on different sites; quotes word for word.
+R065,workflow,both,Check a storyboard or contact sheet before trusting a render; never trust the agent's own 'looks good'.,creators,advice,notes F3,2026-11-12,2026-11-12,qc_sheet.py and the clip finder's frame sheets.
+R066,workflow,both,"Secure the account with 2FA; a hijack pause can freeze uploads for about 24 hours, so keep a buffer of banked days.",creators,advice,notes C2.33,2026-11-12,2026-11-12,

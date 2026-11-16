@@ -1,0 +1,670 @@
+{
+  "id": "09_role",
+  "status": "clip_ready",
+  "spare": false,
+  "content": {
+    "date": "2026-11-17",
+    "slot": "6",
+    "movie": "Role Models",
+    "year": "2008",
+    "fact": "In Role Models (2008), the Wings hit Martin keeps singing was never by Wings. A.D. Miles, who plays Martin, co-wrote it, and the credits list Not Wings as the band.",
+    "highlight": "Not Wings",
+    "title": "The Role Models \"Wings hit\" was written by the guy singing it",
+    "comment": "\"Not Wings\" is the most honest band name ever printed in a credit roll. Martin would still swear it charted in the '70s.",
+    "emotion": "amused",
+    "background": "",
+    "clip_path": "clips/09_role.mp4",
+    "clip_crop": "none",
+    "disclosure": "yes",
+    "notes": " | scene: Role Models (2008): Martin (A.D. Miles), the eager Sturdy Wings staffer with red hair and a plaid shirt, sings the song he insists is a Wings hit, ideally with Paul Rudd's Danny reacting. Search for \"Role Models Martin sings Wings song\" or \"Role Models A.D. Miles singing\" in Movieclips, deleted scenes, gag reels or extras. A trailer shot of Martin singing would also work.",
+    "top_emoji": "🎸",
+    "comment_emoji": "😄",
+    "duration": "7.5",
+    "fact_source_url": "https://en.wikipedia.org/wiki/Role_Models",
+    "fact_source_2": "https://screenrant.com/role-models-9-behind-the-scenes-facts-about-the-paul-rudd-movie/",
+    "clip_source": "https://www.youtube.com/watch?v=iwfU4ei5gWE&t=147s",
+    "description": "The song is \"Love Take Me Down (to the Streets),\" written by A.D. Miles with Charles Gansa. The end-credits version is sung by Joey Curatolo, a performer in a Beatles tribute band.",
+    "cta_caption": "",
+    "cta_emoji": "",
+    "outfit": "",
+    "slot_type": "proven",
+    "inspired_by": "https://www.youtube.com/shorts/OJAxv7EjWME",
+    "series": "hidden_detail",
+    "callouts": "[{\"start\": 2.6, \"end\": 5.0, \"emoji\": \"🎸\", \"at\": [480, 397], \"label\": \"MARTIN SINGS\"}]",
+    "clip_channel": "Movieclips"
+  },
+  "backing": {
+    "kind": "hit",
+    "ref": "https://www.youtube.com/shorts/OJAxv7EjWME",
+    "note": "JustSpoody: 15,000,000 views, 189.9x its median",
+    "source": "competitor_hit",
+    "score": 151.5,
+    "idea": "That time A.D. Miles improvised the rewind handshake when filming Role Models (2008)",
+    "series_hint": "unscripted",
+    "sources_agreeing": "1",
+    "x_median": 189.9
+  },
+  "checks": {
+    "facts": {
+      "verdict": "pass",
+      "method": "quote proof",
+      "problems": [],
+      "warnings": [],
+      "statements": [
+        {
+          "id": "S1",
+          "part": "card",
+          "text": "In Role Models (2008), the Wings hit Martin keeps singing was never by Wings.",
+          "must_prove": true,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "A running gag in the film is a song entitled \"Love Take Me Down (to the Streets)\", which is claimed by Martin to be by the band Wings. In the initial scene at the Sturdy Wings building, Martin begins singing the song, which he claims is \"one of their hits from the '70s\", a fact which Danny denies. During the credits, the song plays and is listed on the film soundtrack as being performed by \"Not Wings\".",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "The song was written by Charles Gansa, the film's composer known for his work in the band Guv'ner, and A. D. Miles, who plays Martin in the film.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "Fans might notice a strange running joke in the movie about Paul McCartney's band Wings. A.D. Miles' Martin sings a song that he claims to be a Wings hit, which his peers deny.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "The song is credited by \"Not Wings,\" and A. D. Miles and Charles Gansa wrote the piece.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S2",
+          "part": "card",
+          "text": "A.D.",
+          "must_prove": true,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "A.D. Miles as Martin Gary",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "The song was written by Charles Gansa, the film's composer known for his work in the band Guv'ner, and A. D. Miles, who plays Martin in the film.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "A.D. Miles' Martin sings a song that he claims to be a Wings hit, which his peers deny.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S3",
+          "part": "card",
+          "text": "Miles, who plays Martin, co-wrote it, and the credits list Not Wings as the band.",
+          "must_prove": true,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "The song was written by Charles Gansa, the film's composer known for his work in the band Guv'ner, and A. D. Miles, who plays Martin in the film.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "During the credits, the song plays and is listed on the film soundtrack as being performed by \"Not Wings\".",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "The song is credited by \"Not Wings,\" and A. D. Miles and Charles Gansa wrote the piece.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S4",
+          "part": "title",
+          "text": "The Role Models \"Wings hit\" was written by the guy singing it",
+          "must_prove": true,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "In the initial scene at the Sturdy Wings building, Martin begins singing the song, which he claims is \"one of their hits from the '70s\", a fact which Danny denies.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "The song was written by Charles Gansa, the film's composer known for his work in the band Guv'ner, and A. D. Miles, who plays Martin in the film.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "A.D. Miles' Martin sings a song that he claims to be a Wings hit, which his peers deny.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "A. D. Miles and Charles Gansa wrote the piece.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S5",
+          "part": "take",
+          "text": "\"Not Wings\" is the most honest band name ever printed in a credit roll.",
+          "must_prove": false,
+          "verdict": "opinion",
+          "quotes": [],
+          "note": "our joke about the credit; a subjective superlative, states no fact"
+        },
+        {
+          "id": "S6",
+          "part": "take",
+          "text": "Martin would still swear it charted in the '70s.",
+          "must_prove": false,
+          "verdict": "opinion",
+          "quotes": [],
+          "note": "a hypothetical about a fictional character, states no fact about the real world"
+        },
+        {
+          "id": "S7",
+          "part": "description",
+          "text": "The song is \"Love Take Me Down (to the Streets),\" written by A.D.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "A running gag in the film is a song entitled \"Love Take Me Down (to the Streets)\", which is claimed by Martin to be by the band Wings.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "The song was written by Charles Gansa, the film's composer known for his work in the band Guv'ner, and A. D. Miles, who plays Martin in the film.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "The song is credited by \"Not Wings,\" and A. D. Miles and Charles Gansa wrote the piece.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S8",
+          "part": "description",
+          "text": "Miles with Charles Gansa.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "The song was written by Charles Gansa, the film's composer known for his work in the band Guv'ner, and A. D. Miles, who plays Martin in the film.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "The song is credited by \"Not Wings,\" and A. D. Miles and Charles Gansa wrote the piece.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S9",
+          "part": "description",
+          "text": "The end-credits version is sung by Joey Curatolo, a performer in a Beatles tribute band.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "It was written to imitate the style of the music of Wings and performed by Joey Curatolo, a Paul McCartney soundalike who performs in the Beatles tribute band Rain.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "During the credits, the song plays and is listed on the film soundtrack as being performed by \"Not Wings\".",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "At the end of the film, the song is played by Joey Curatolo, a performer in a Beatles cover band.",
+              "found": true
+            }
+          ],
+          "note": ""
+        }
+      ],
+      "fixable": true,
+      "fix_hint": "",
+      "sources": [
+        {
+          "n": 1,
+          "url": "https://en.wikipedia.org/wiki/Role_Models",
+          "site": "wikipedia.org",
+          "sha256": "83b085fee9ffb65e",
+          "fetched_at": "2026-11-15T19:16:27Z"
+        },
+        {
+          "n": 2,
+          "url": "https://screenrant.com/role-models-9-behind-the-scenes-facts-about-the-paul-rudd-movie/",
+          "site": "screenrant.com",
+          "sha256": "36efd17d9610df5a",
+          "fetched_at": "2026-11-15T19:16:29Z"
+        }
+      ],
+      "at": "2026-11-16T11:01:33Z",
+      "by": "checker"
+    }
+  },
+  "render": {},
+  "upload": {},
+  "metrics": {},
+  "rejected": null,
+  "history": [
+    {
+      "at": "2026-11-15T19:06:42Z",
+      "by": "planner",
+      "event": "create",
+      "to": "idea",
+      "note": "lead pool score 151.5"
+    },
+    {
+      "at": "2026-11-15T19:06:42Z",
+      "by": "planner",
+      "event": "edit",
+      "fields": [
+        "inspired_by"
+      ]
+    },
+    {
+      "at": "2026-11-15T19:08:53Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "fact",
+        "highlight",
+        "title",
+        "comment",
+        "description",
+        "series",
+        "fact_source_url",
+        "fact_source_2",
+        "top_emoji",
+        "comment_emoji",
+        "notes"
+      ],
+      "note": "written by the Maker"
+    },
+    {
+      "at": "2026-11-15T19:08:53Z",
+      "by": "maker",
+      "event": "advance",
+      "from": "idea",
+      "to": "drafted",
+      "note": "I couldn't prove the idea's claim that A.D. Miles improvised the rewind handshake. The only places that say so are YouTube and TikTok shorts. No article or interview mentions it, so I didn't use it. I"
+    },
+    {
+      "at": "2026-11-15T19:17:21Z",
+      "by": "checker",
+      "event": "record",
+      "section": "facts"
+    },
+    {
+      "at": "2026-11-15T19:17:21Z",
+      "by": "checker",
+      "event": "advance",
+      "from": "drafted",
+      "to": "fact_checked",
+      "note": "every statement proven by a quote found in its source"
+    },
+    {
+      "at": "2026-11-16T04:21:16Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "notes"
+      ],
+      "note": "no clip shows it: a new search"
+    },
+    {
+      "at": "2026-11-16T05:25:20Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "clip_path",
+        "clip_crop",
+        "duration",
+        "clip_source",
+        "clip_channel"
+      ],
+      "note": "cut 147.25s +7.6s from Movieclips (official)"
+    },
+    {
+      "at": "2026-11-16T05:25:20Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "callouts",
+        "top_emoji"
+      ],
+      "note": "emoji pin: Not Wings"
+    },
+    {
+      "at": "2026-11-16T05:25:20Z",
+      "by": "maker",
+      "event": "advance",
+      "from": "fact_checked",
+      "to": "clip_ready",
+      "note": "This clip already contains the exact scene the card is about, not just the Sturdy Wings logo montage the said-near-fact tag found: the captions give Martin's line 'It's my fifth year with Wings', his "
+    },
+    {
+      "at": "2026-11-16T05:35:08Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "render"
+    },
+    {
+      "at": "2026-11-16T05:35:08Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "preflight"
+    },
+    {
+      "at": "2026-11-16T05:35:08Z",
+      "by": "renderer",
+      "event": "advance",
+      "from": "clip_ready",
+      "to": "rendered",
+      "note": "the presenter's face sits under YouTube's bottom text on a phone"
+    },
+    {
+      "at": "2026-11-16T06:34:18Z",
+      "by": "checker",
+      "event": "record",
+      "section": "qc"
+    },
+    {
+      "at": "2026-11-16T06:34:18Z",
+      "by": "checker",
+      "event": "sent back for a fix",
+      "from": "rendered",
+      "to": "clip_ready",
+      "note": "round 1 of 3: nothing_hidden: Is nothing important under YouTube's buttons, title or progress bar (the drawn zones)?; pin_ok: Is the emoji at the spot, small, off every face, and the label in a calm corner?; no_glitches: No glitches: no black frames, stretched picture, leftover logo, cut-off text or broken cutout?"
+    },
+    {
+      "at": "2026-11-16T09:40:27Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "fact",
+        "callouts"
+      ],
+      "note": "fix: Rewrote the card's payoff as 'the credits list Not Wings as the band' so the bold name sits between plain words with no quote or full stop to pad, and moved the 🎵 pin off the faces into the empty wall left of Martin's head (0.13, 0.30; 2.35-5.90 s); the SUBSCRIBED burst is our own CTA in the fi"
+    },
+    {
+      "at": "2026-11-16T09:40:27Z",
+      "by": "maker",
+      "event": "sent back",
+      "from": "clip_ready",
+      "to": "drafted",
+      "note": "fact changed after the fact check"
+    },
+    {
+      "at": "2026-11-16T11:01:33Z",
+      "by": "checker",
+      "event": "record",
+      "section": "facts"
+    },
+    {
+      "at": "2026-11-16T11:01:33Z",
+      "by": "checker",
+      "event": "fixed",
+      "note": "passed fact_checked after 1 fix round(s)"
+    },
+    {
+      "at": "2026-11-16T11:01:33Z",
+      "by": "checker",
+      "event": "advance",
+      "from": "drafted",
+      "to": "fact_checked",
+      "note": "every statement proven by a quote found in its source"
+    },
+    {
+      "at": "2026-11-16T11:09:57Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "duration",
+        "clip_source"
+      ],
+      "note": "cut 65.65s +8.0s from Movieclips (official)"
+    },
+    {
+      "at": "2026-11-16T11:09:58Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "callouts",
+        "top_emoji",
+        "comment_emoji"
+      ],
+      "note": "emoji pin: Not Wings"
+    },
+    {
+      "at": "2026-11-16T11:09:58Z",
+      "by": "maker",
+      "event": "advance",
+      "from": "fact_checked",
+      "to": "clip_ready",
+      "note": "No candidate shows Martin actually singing the Wings song, so I took the closest footage of the same scene: the Sturdy Wings playground chant at 1:05-1:14 in the official Movieclips 'Sturdy Wings Trai"
+    },
+    {
+      "at": "2026-11-16T11:18:46Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "render"
+    },
+    {
+      "at": "2026-11-16T11:18:46Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "preflight"
+    },
+    {
+      "at": "2026-11-16T11:18:46Z",
+      "by": "renderer",
+      "event": "advance",
+      "from": "clip_ready",
+      "to": "rendered",
+      "note": "the presenter's face sits under YouTube's bottom text on a phone"
+    },
+    {
+      "at": "2026-11-16T12:05:45Z",
+      "by": "checker",
+      "event": "record",
+      "section": "qc"
+    },
+    {
+      "at": "2026-11-16T12:05:45Z",
+      "by": "checker",
+      "event": "sent back for a fix",
+      "from": "rendered",
+      "to": "clip_ready",
+      "note": "round 2 of 3: text_readable: Can every word on the card and the label be read on a phone, at a glance?; right_moment: Does the clip show the moment the fact is about, or clearly the same scene and people?; nothing_hidden: Is nothing important under YouTube's buttons, title or progress bar (the drawn zones)?"
+    },
+    {
+      "at": "2026-11-16T12:26:48Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "duration",
+        "clip_source"
+      ],
+      "note": "cut 147.2s +5.8s from Movieclips (official)"
+    },
+    {
+      "at": "2026-11-16T12:26:48Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "callouts"
+      ],
+      "note": "fix: Swapped the playground/counter/TV cuts for one unbroken shot (147.2-153.0 s of the Movieclips \"Sturdy Wings Training\" clip) of Martin singing \"Love, take me down to the streets\", and moved the 🎸 pin to his shirt at lower left so the NOT WINGS label can sit in the calm wall area without touching"
+    },
+    {
+      "at": "2026-11-16T12:28:09Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "render"
+    },
+    {
+      "at": "2026-11-16T12:28:09Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "preflight"
+    },
+    {
+      "at": "2026-11-16T12:28:09Z",
+      "by": "renderer",
+      "event": "fixed",
+      "note": "passed rendered after 2 fix round(s)"
+    },
+    {
+      "at": "2026-11-16T12:28:09Z",
+      "by": "renderer",
+      "event": "advance",
+      "from": "clip_ready",
+      "to": "rendered",
+      "note": "the presenter's face sits under YouTube's bottom text on a phone"
+    },
+    {
+      "at": "2026-11-16T12:30:56Z",
+      "by": "checker",
+      "event": "record",
+      "section": "qc"
+    },
+    {
+      "at": "2026-11-16T12:30:56Z",
+      "by": "checker",
+      "event": "sent back for a fix",
+      "from": "rendered",
+      "to": "clip_ready",
+      "note": "round 3 of 3: first_frame_hooks: Would the first frame make a movie fan stop scrolling?; right_moment: Does the clip show the moment the fact is about, or the scene it happens in?; pin_ok: Is the emoji at the spot, small, off every face, the label true of what is on screen (nothing the clip does not show), and in a calm corner?"
+    },
+    {
+      "at": "2026-11-16T12:33:15Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "duration"
+      ],
+      "note": "cut 147.0s +7.5s from Movieclips (official)"
+    },
+    {
+      "at": "2026-11-16T12:33:16Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "emotion",
+        "callouts"
+      ],
+      "note": "fix: Moved the clip to 147.0-154.5 s of the Sturdy Wings Training scene, where Martin sings \"Love, take me down to the streets\" (about 2.6-4.1 s in) and Danny says \"That's not a Wings' song\". I put the guitar pin on that singing with the label \"Martin sings\", placed between the men and off the faces"
+    },
+    {
+      "at": "2026-11-16T12:52:57Z",
+      "by": "checker",
+      "event": "sent back for a fix",
+      "from": "clip_ready",
+      "to": "clip_ready",
+      "note": "round 1 of 3: The frames never show Martin singing. Across 0.0-7.0 s he is seated beside Danny as if in mid-conversation: mouth closed at 0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.5, 5.0, 5.5, 6.0, 6.5, and only slightly open at 3.5 and 4.0. Nothing in the cut identifies a song being performed, and no reaction shot of Danny reacting to a performance is included - he simply keeps looking at Martin.; The pin label 'MARTIN SINGS' is claimed for 2.6-5.0 s, but that window is spent on closed-mouth frames (3.0), a small mouth movement (3.5, 4.0) and Martin looking away/looking down with mouth shut (4.5, 5.0). The label is not true of what is on screen for most of the pin.; The pin has no position - x and y are both None - so it cannot be verified as sitting off every face. In these frames Martin's head fills the left-centre and Danny's and the bearded man's heads fill the right half from roughly 3.0 s onward, so a centred pin would land on a face."
+    }
+  ],
+  "rescue": {
+    "rounds": 1,
+    "log": [
+      {
+        "at": "2026-11-16T06:34:18Z",
+        "gate": "final look",
+        "by": "checker",
+        "problems": [
+          "nothing_hidden: Is nothing important under YouTube's buttons, title or progress bar (the drawn zones)?",
+          "pin_ok: Is the emoji at the spot, small, off every face, and the label in a calm corner?",
+          "no_glitches: No glitches: no black frames, stretched picture, leftover logo, cut-off text or broken cutout?",
+          "2.95-3.80 s: the video burns its own 'SUBSCRIBED' burst (check mark, bell, music notes) straight over the channel handle and the red Subscribe button, so two subscribe UIs collide; that burned-in element sits in the bottom UI zone where YouTube's real button/title covers it, so on a phone it can never be read and just doubles the button.",
+          "The small music-note emoji lands on faces: it touches the middle performer's cheek at 2.95 s and 5.70 s (and the front performer's jaw at 3.80 s) instead of sitting in the empty space beside the heads."
+        ],
+        "hint": "Remove the burned-in SUBSCRIBED burst, or lift it well above the bottom-left channel/Subscribe zone so it never sits under YouTube's real button; nudge the note emoji into the empty background beside the character's head so it touches no face; and re-render the card so the quoted name reads exactly \"Not Wings.\" with no padding spaces around it."
+      },
+      {
+        "at": "2026-11-16T12:05:45Z",
+        "gate": "final look",
+        "by": "checker",
+        "problems": [
+          "text_readable: Can every word on the card and the label be read on a phone, at a glance?",
+          "right_moment: Does the clip show the moment the fact is about, or clearly the same scene and people?",
+          "nothing_hidden: Is nothing important under YouTube's buttons, title or progress bar (the drawn zones)?",
+          "pin_ok: Is the emoji at the spot, small, off every face, and the label in a calm corner?",
+          "no_glitches: No glitches: no black frames, stretched picture, leftover logo, cut-off text or broken cutout?"
+        ],
+        "hint": "Use the shot that actually shows Martin singing the 'Not Wings' song for the whole clip (or hold on the playground battle only for as long as the song is playing there) and drop the woman-and-boy counter shot at the start and the TV-in-a-room shot at the end. Then: move the NOT WINGS label into a plain, quiet corner of the clip (e.g. top-left inside the picture, on a dark backing) so it never moves or touches the frame edge, and lift the red SUBSCRIBE/SUBSCRIBED button out of the channel-avatar and Subscribe-pill row, and pull the presenter's shoulder clear of the Like/Dislike/Share buttons."
+      },
+      {
+        "at": "2026-11-16T12:30:56Z",
+        "gate": "final look",
+        "by": "checker",
+        "problems": [
+          "first_frame_hooks: Would the first frame make a movie fan stop scrolling?",
+          "right_moment: Does the clip show the moment the fact is about, or the scene it happens in?",
+          "pin_ok: Is the emoji at the spot, small, off every face, the label true of what is on screen (nothing the clip does not show), and in a calm corner?",
+          "reaction_fits: Does the presenter's reaction fit what happens in the clip?",
+          "worth_sharing: Would a movie fan send this to a friend?"
+        ],
+        "hint": "Use a clip of Martin (A.D. Miles) singing or humming the Wings song, or a shot where the singing is clearly the subject, and keep him in frame. Put the guitar emoji on the singing or the instrument, and keep it clear of faces. Label it with Martin's name or 'Not Wings' only if the clip shows the singing. Pick a presenter reaction like amused or surprised instead of the yawn."
+      },
+      {
+        "at": "2026-11-16T12:52:57Z",
+        "gate": "clip check",
+        "by": "checker",
+        "problems": [
+          "The frames never show Martin singing. Across 0.0-7.0 s he is seated beside Danny as if in mid-conversation: mouth closed at 0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.5, 5.0, 5.5, 6.0, 6.5, and only slightly open at 3.5 and 4.0. Nothing in the cut identifies a song being performed, and no reaction shot of Danny reacting to a performance is included - he simply keeps looking at Martin.",
+          "The pin label 'MARTIN SINGS' is claimed for 2.6-5.0 s, but that window is spent on closed-mouth frames (3.0), a small mouth movement (3.5, 4.0) and Martin looking away/looking down with mouth shut (4.5, 5.0). The label is not true of what is on screen for most of the pin.",
+          "The pin has no position - x and y are both None - so it cannot be verified as sitting off every face. In these frames Martin's head fills the left-centre and Danny's and the bearded man's heads fill the right half from roughly 3.0 s onward, so a centred pin would land on a face.",
+          "The clip gains a different frame at 7.0 s: it cuts from the tight three-shot to a wide shot of the Sturdy Wings office with extra characters (a boy and an older man) appearing behind Martin and Danny. The cut ends on a framing the viewer has not seen, right after the pin window, which reads as a stray tail frame rather than part of the moment."
+        ],
+        "hint": "Find a shot where Martin is unmistakably performing the song - mouth open across several consecutive beats, ideally with Danny wincing or reacting beside him - and cut on that performance only, dropping the wide office tail at 7.0 s. Then place the guitar pin in the empty tan wall above and left of Martin's head (roughly x 0.05-0.25, y 0.08-0.20) and run it only over the beats where he is actually singing, not over the closed-mouth looks at 4.5-5.0 s. If no singing footage exists in Movieclips/deleted scenes/gag reel, the card's moment cannot be cut and should wait rather than go out with a talking shot labelled 'MARTIN SINGS'."
+      }
+    ],
+    "by_gate": {
+      "final look": 3,
+      "clip check": 1
+    },
+    "total": 4,
+    "open": true,
+    "gate": "clip check",
+    "max": 3,
+    "problems": [
+      "The frames never show Martin singing. Across 0.0-7.0 s he is seated beside Danny as if in mid-conversation: mouth closed at 0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.5, 5.0, 5.5, 6.0, 6.5, and only slightly open at 3.5 and 4.0. Nothing in the cut identifies a song being performed, and no reaction shot of Danny reacting to a performance is included - he simply keeps looking at Martin.",
+      "The pin label 'MARTIN SINGS' is claimed for 2.6-5.0 s, but that window is spent on closed-mouth frames (3.0), a small mouth movement (3.5, 4.0) and Martin looking away/looking down with mouth shut (4.5, 5.0). The label is not true of what is on screen for most of the pin.",
+      "The pin has no position - x and y are both None - so it cannot be verified as sitting off every face. In these frames Martin's head fills the left-centre and Danny's and the bearded man's heads fill the right half from roughly 3.0 s onward, so a centred pin would land on a face.",
+      "The clip gains a different frame at 7.0 s: it cuts from the tight three-shot to a wide shot of the Sturdy Wings office with extra characters (a boy and an older man) appearing behind Martin and Danny. The cut ends on a framing the viewer has not seen, right after the pin window, which reads as a stray tail frame rather than part of the moment."
+    ],
+    "hint": "Find a shot where Martin is unmistakably performing the song - mouth open across several consecutive beats, ideally with Danny wincing or reacting beside him - and cut on that performance only, dropping the wide office tail at 7.0 s. Then place the guitar pin in the empty tan wall above and left of Martin's head (roughly x 0.05-0.25, y 0.08-0.20) and run it only over the beats where he is actually singing, not over the closed-mouth looks at 4.5-5.0 s. If no singing footage exists in Movieclips/deleted scenes/gag reel, the card's moment cannot be cut and should wait rather than go out with a talking shot labelled 'MARTIN SINGS'.",
+    "at": "2026-11-16T12:52:57Z"
+  }
+}

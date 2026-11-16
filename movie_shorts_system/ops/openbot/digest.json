@@ -1,0 +1,618 @@
+{
+  "made": "2026-11-16T12:56:47Z",
+  "now_ist": "2026-11-16",
+  "health": "amber",
+  "health_checks": [
+    {
+      "name": "Scheduler",
+      "level": "green",
+      "detail": "Daily, Weekly and Health installed; next daily run 11/16/2026 6:30:00 PM"
+    },
+    {
+      "name": "Today's run",
+      "level": "green",
+      "detail": "20 stage(s) done"
+    },
+    {
+      "name": "Uploads",
+      "level": "off",
+      "detail": "not live yet: nothing can reach YouTube (the launch decision)"
+    },
+    {
+      "name": "YouTube",
+      "level": "green",
+      "detail": "no video removed, blocked or changed"
+    },
+    {
+      "name": "Job cards",
+      "level": "amber",
+      "detail": "2 rule(s) broken: 13_kiss: its history ends at clip_ready, but the card says fact_checked; content.csv is behind the cards; run: py pipeline.py merge"
+    },
+    {
+      "name": "Google login",
+      "level": "green",
+      "detail": "saved, with a refresh token"
+    },
+    {
+      "name": "Claude Code",
+      "level": "green",
+      "detail": "installed; the AI roles and vidIQ can reach it"
+    },
+    {
+      "name": "Disk",
+      "level": "green",
+      "detail": "92 GB free"
+    },
+    {
+      "name": "Knowledge library",
+      "level": "green",
+      "detail": "weekly pass 2026-11-15, policy pages 2026-11-15"
+    },
+    {
+      "name": "Alerts",
+      "level": "green",
+      "detail": "no red alert in the last 24 hours"
+    }
+  ],
+  "days_banked": 0,
+  "by_status": {
+    "qc_passed": 5,
+    "clip_ready": 5,
+    "drafted": 1
+  },
+  "spares": [
+    "11_after",
+    "12_spy",
+    "15_goonies",
+    "16_captain"
+  ],
+  "videos": [
+    {
+      "id": "06_shining",
+      "film": "The Shining",
+      "date": "2026-11-20",
+      "slot": "5",
+      "spare": false,
+      "status": "qc_passed",
+      "kind": "proven",
+      "series": "unscripted",
+      "title": "Jack Nicholson Ad-Libbed 'Here's Johnny!' in The Shining",
+      "picked_because": "picked by hand before the planner existed",
+      "waiting_for_fix": [],
+      "fixed_waiting_for_recheck": false,
+      "fix_rounds_used": {},
+      "clip_searches": 0,
+      "last_steps": [
+        "05:34 UTC renderer advance: the presenter's face sits under YouTube's bottom text on a phone; picked by hand: the card has no backing evidence",
+        "05:43 UTC checker record: ",
+        "05:43 UTC checker advance: final look passed"
+      ],
+      "rejected": ""
+    },
+    {
+      "id": "07_raiders",
+      "film": "Raiders of the Lost Ark",
+      "date": "2026-11-21",
+      "slot": "5",
+      "spare": false,
+      "status": "qc_passed",
+      "kind": "proven",
+      "series": "unscripted",
+      "title": "The Raiders sword fight Harrison Ford was too sick to film",
+      "picked_because": "picked by hand before the planner existed",
+      "waiting_for_fix": [],
+      "fixed_waiting_for_recheck": false,
+      "fix_rounds_used": {},
+      "clip_searches": 0,
+      "last_steps": [
+        "19:22 UTC renderer advance: the presenter's face sits under YouTube's bottom text on a phone; picked by hand: the card has no backing evidence",
+        "02:31 UTC checker record: ",
+        "02:31 UTC checker advance: final look passed"
+      ],
+      "rejected": ""
+    },
+    {
+      "id": "08_jurassic",
+      "film": "Jurassic Park",
+      "date": "2026-11-22",
+      "slot": "5",
+      "spare": false,
+      "status": "qc_passed",
+      "kind": "experiment",
+      "series": "how_they_did_it",
+      "title": "Jurassic Park's Rippling Water Was Made With a Guitar String",
+      "picked_because": "picked by hand before the planner existed",
+      "waiting_for_fix": [],
+      "fixed_waiting_for_recheck": false,
+      "fix_rounds_used": {
+        "fact check": 2,
+        "final look": 1
+      },
+      "clip_searches": 0,
+      "last_steps": [
+        "11:18 UTC renderer advance: the presenter's face sits under YouTube's bottom text on a phone; picked by hand: the card has no backing evidence",
+        "11:27 UTC checker record: ",
+        "11:27 UTC checker advance: final look passed"
+      ],
+      "rejected": ""
+    },
+    {
+      "id": "09_role",
+      "film": "Role Models",
+      "date": "2026-11-17",
+      "slot": "6",
+      "spare": false,
+      "status": "clip_ready",
+      "kind": "proven",
+      "series": "hidden_detail",
+      "title": "The Role Models \"Wings hit\" was written by the guy singing it",
+      "picked_because": "JustSpoody: 15,000,000 views, 189.9x its median",
+      "waiting_for_fix": [
+        "The frames never show Martin singing. Across 0.0-7.0 s he is seated beside Danny as if in mid-conversation: mouth closed at 0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.5, 5.0, 5.5, 6.0, 6.5, and only slightly open at 3.5 and 4.0. Nothing in the cut identifies a song being performed, and no reaction shot of Danny reacting to a performance is included - he simply keeps looking at Martin.",
+        "The pin label 'MARTIN SINGS' is claimed for 2.6-5.0 s, but that window is spent on closed-mouth frames (3.0), a small mouth movement (3.5, 4.0) and Martin looking away/looking down with mouth shut (4.5, 5.0). The label is not true of what is on screen for most of the pin."
+      ],
+      "fixed_waiting_for_recheck": false,
+      "fix_rounds_used": {
+        "final look": 3,
+        "clip check": 1
+      },
+      "clip_searches": 0,
+      "last_steps": [
+        "12:33 UTC maker edit: cut 147.0s +7.5s from Movieclips (official)",
+        "12:33 UTC maker edit: fix: Moved the clip to 147.0-154.5 s of the Sturdy Wings Training scene, where Martin sings \"Love, take me down to the streets\" (about 2.6-4",
+        "12:52 UTC checker sent back for a fix: round 1 of 3: The frames never show Martin singing. Across 0.0-7.0 s he is seated beside Danny as if in mid-conversation: mouth closed at 0."
+      ],
+      "rejected": ""
+    },
+    {
+      "id": "10_in",
+      "film": "In Harm's Way",
+      "date": "2026-11-17",
+      "slot": "4",
+      "spare": false,
+      "status": "clip_ready",
+      "kind": "trend",
+      "series": "on_set",
+      "title": "John Wayne shot In Harm's Way with undiagnosed lung cancer",
+      "picked_because": "Wikipedia US: 18,900 views, 37x usual (classic)",
+      "waiting_for_fix": [
+        "The clip never shows a bridge: every frame from 0:00.00 to 0:06.50 is a press-crowd scene — John Wayne in a Captain's cap and open-collar summer tunic stands arms-folded among photographers and khaki-clad onlookers, with a dark hatchway behind and a wall of faces filling the frame edge to edge. There is no bridge window, bridge rail, binnacle, wheel, chart table, or open sea anywhere in the sheet, so the card's stated moment (Torrey on the bridge of a Navy warship) is not what is on screen.",
+        "The shot is not even demonstrably In Harm's Way at this moment: no ship name, hull, insignia or bridge detail is legible, so these frames read as a generic dockside/reporter scrum. A different scene of the same film (or a different war film entirely) does not satisfy the card."
+      ],
+      "fixed_waiting_for_recheck": false,
+      "fix_rounds_used": {
+        "final look": 2,
+        "preflight": 1,
+        "clip check": 1
+      },
+      "clip_searches": 0,
+      "last_steps": [
+        "12:31 UTC checker sent back for a fix: round 2 of 3: reaction_fits: Does the presenter's reaction fit what happens in the clip?; At the end (6.70s) the presenter has a broad tooth",
+        "12:33 UTC maker edit: fix: Swapped the ending reaction from the wide grin to the sad/concerned set (sadness first, neutral as backup) and changed the top emoji fr",
+        "12:53 UTC checker sent back for a fix: round 1 of 3: The clip never shows a bridge: every frame from 0:00.00 to 0:06.50 is a press-crowd scene — John Wayne in a Captain's cap and "
+      ],
+      "rejected": ""
+    },
+    {
+      "id": "11_after",
+      "film": "After the Sunset",
+      "date": "2026-11-17",
+      "slot": "",
+      "spare": true,
+      "status": "clip_ready",
+      "kind": "proven",
+      "series": "on_set",
+      "title": "After the Sunset's bed scene was Brosnan and Harrelson's first day",
+      "picked_because": "JustSpoody: 15,000,000 views, 189.9x its median",
+      "waiting_for_fix": [
+        "No bed and no bedroom anywhere in the clip. The card's moment is the Bahamas villa bedroom wide two-shot of Max and Stan under the same covers plus the double take; the sheet contains zero frames of a bed, covers, pillows or any interior bedroom.",
+        "The clip is two unrelated blocks spliced together with a jump: 0.00-1.00 s is an outdoor close-up of one bearded man against greenery (drinking at a table), 1.50-5.50 s is a completely different interior — a tiki bar with a lit table lamp, a bartender at the back, one man in a Hawaiian shirt, the other dark-haired with a shell necklace in an open light shirt — and 6.00-8.50 s cuts back to the identical outdoor close-up. There is no continuous take and the opening shot is visibly reused at the tail."
+      ],
+      "fixed_waiting_for_recheck": false,
+      "fix_rounds_used": {
+        "final look": 1,
+        "clip check": 1
+      },
+      "clip_searches": 6,
+      "last_steps": [
+        "12:05 UTC t3 sent back for a fix: round 1 of 3: pin_ok: the SAME BED pin sits on a bar scene; there is no bed on screen",
+        "12:33 UTC maker edit: fix: None of the candidate clips shows the bed, so I kept the bar two-shot of Brosnan and Harrelson and swapped the SAME BED pin for a \"BROS",
+        "12:55 UTC checker sent back for a fix: round 1 of 3: No bed and no bedroom anywhere in the clip. The card's moment is the Bahamas villa bedroom wide two-shot of Max and Stan under"
+      ],
+      "rejected": ""
+    },
+    {
+      "id": "12_spy",
+      "film": "Spy",
+      "date": "2026-11-17",
+      "slot": "",
+      "spare": true,
+      "status": "clip_ready",
+      "kind": "proven",
+      "series": "on_set",
+      "title": "Statham was told not to be funny in Spy",
+      "picked_because": "Memelogyz: 22,000,000 views, 173.9x its median",
+      "waiting_for_fix": [
+        "The emoji pin has no position at all (x None, y None), so nothing in the clip guarantees it avoids the face. Ford's head sits in the middle of every frame from 0:00.00 to 0:06.00, so the pin will land on his face for the whole 0.2-5.5 s window.",
+        "The label itself fits the screen: across the pin window he talks with a flat, unsmiling mouth, deadpan, so the wording 'STRAIGHT FACE' is not the problem - the placement is."
+      ],
+      "fixed_waiting_for_recheck": false,
+      "fix_rounds_used": {
+        "final look": 1,
+        "clip check": 1
+      },
+      "clip_searches": 0,
+      "last_steps": [
+        "12:31 UTC checker sent back for a fix: round 1 of 3: text_readable: Can every word on the card and the label be read on a phone, at a glance?; The \"DEAD STRAIGHT\" label is very sm",
+        "12:34 UTC maker edit: fix: I moved the pin to start at 0.2s so its label is fully visible by 1.0s, and I shortened the label to \"Straight face\" so it can render l",
+        "12:55 UTC checker sent back for a fix: round 1 of 3: The emoji pin has no position at all (x None, y None), so nothing in the clip guarantees it avoids the face. Ford's head sits "
+      ],
+      "rejected": ""
+    },
+    {
+      "id": "13_kiss",
+      "film": "Kiss Kiss Bang Bang",
+      "date": "2026-11-18",
+      "slot": "6",
+      "spare": false,
+      "status": "drafted",
+      "kind": "proven",
+      "series": "unscripted",
+      "title": "Val Kilmer made up the dry bushes insult in Kiss Kiss Bang Bang",
+      "picked_because": "Memelogyz: 21,000,000 views, 166x its median",
+      "waiting_for_fix": [
+        "no clip shows this moment after 3 searches"
+      ],
+      "fixed_waiting_for_recheck": false,
+      "fix_rounds_used": {
+        "final look": 1,
+        "clip search": 1
+      },
+      "clip_searches": 7,
+      "last_steps": [
+        "12:34 UTC maker no clip: none of the found clips shows it: Kiss Kiss Bang Bang (2005) night car scene: Perry (Val Kilmer) driving, Harry (Robert Downey Jr.) in the p",
+        "12:34 UTC maker edit: a new scene for the next search",
+        "12:43 UTC maker sent back for a fix: round 1 of 3: no clip shows this moment after 3 searches"
+      ],
+      "rejected": ""
+    },
+    {
+      "id": "14_superman",
+      "film": "Superman",
+      "date": "2026-11-18",
+      "slot": "4",
+      "spare": false,
+      "status": "qc_passed",
+      "kind": "trend",
+      "series": "almost_cast",
+      "title": "Superman's Lex Luthor first auditioned to play Superman",
+      "picked_because": "Wikipedia US: 13,600 views, 3.3x usual (new release)",
+      "waiting_for_fix": [],
+      "fixed_waiting_for_recheck": false,
+      "fix_rounds_used": {},
+      "clip_searches": 0,
+      "last_steps": [
+        "04:31 UTC renderer advance: the presenter's face sits under YouTube's bottom text on a phone",
+        "04:41 UTC checker record: ",
+        "04:41 UTC checker advance: final look passed"
+      ],
+      "rejected": ""
+    },
+    {
+      "id": "15_goonies",
+      "film": "The Goonies",
+      "date": "2026-11-18",
+      "slot": "",
+      "spare": true,
+      "status": "qc_passed",
+      "kind": "proven",
+      "series": "unscripted",
+      "title": "Chunk's Hebrew prayer in The Goonies was Jeff Cohen's ad-lib",
+      "picked_because": "Memelogyz: 14,000,000 views, 110.7x its median",
+      "waiting_for_fix": [],
+      "fixed_waiting_for_recheck": false,
+      "fix_rounds_used": {},
+      "clip_searches": 3,
+      "last_steps": [
+        "11:23 UTC renderer advance: clip comes from 'dominooo385', not an official studio or licensed channel; re-used uploads are the highest reuse risk; the presenter's face ",
+        "12:31 UTC checker record: ",
+        "12:31 UTC checker advance: final look passed"
+      ],
+      "rejected": ""
+    },
+    {
+      "id": "16_captain",
+      "film": "Captain America The Winter Soldier",
+      "date": "2026-11-18",
+      "slot": "",
+      "spare": true,
+      "status": "clip_ready",
+      "kind": "proven",
+      "series": "how_they_did_it",
+      "title": "Winter Soldier's ship drop: Johansson went, so Grillo had to",
+      "picked_because": "JustSpoody: 7,800,000 views, 98.7x its median",
+      "waiting_for_fix": [
+        "The clip is too dark and undefined to identify Black Widow or Rumlow: the figures are plain black silhouettes with no red hair, no costume detail and no faces, so nothing on screen confirms it is the two of them.",
+        "No parachute landing is shown. No canopy, no descent through the air, no landing impact - the figures simply appear already on/near the deck, so the parachute-onto-the-deck moment is not in this clip."
+      ],
+      "fixed_waiting_for_recheck": false,
+      "fix_rounds_used": {
+        "final look": 1,
+        "clip check": 1
+      },
+      "clip_searches": 0,
+      "last_steps": [
+        "12:52 UTC maker edit: emoji pin: OPEN RAMP",
+        "12:52 UTC maker advance: The card is about the Winter Soldier ship drop, and this is the only candidate in that scene: the TopMovieClips opening assault on the Lumer",
+        "12:56 UTC checker sent back for a fix: round 1 of 3: The clip is too dark and undefined to identify Black Widow or Rumlow: the figures are plain black silhouettes with no red hair"
+      ],
+      "rejected": ""
+    }
+  ],
+  "rejected_last_14_days": [],
+  "today_run": {
+    "numbers": [
+      "skipped",
+      "nothing uploaded yet"
+    ],
+    "vidiq": [
+      "ok",
+      "sweep: yes | similar: no | 20 credits for 1 sweep(s) over 16 day(s): one every 16 day(s); first sweep\n  20 breakout lead"
+    ],
+    "trends": [
+      "ok",
+      "Wikipedia US: 40 films\n  anniversaries: 7 films\n47 trend leads in 207s -> research/trend_leads.md"
+    ],
+    "reddit": [
+      "ok",
+      "00 posts\n  movies/all: 100 posts\n\n1221 leads -> D:\\Projects\\youtubeTextShortsSystem\\movie_shorts_system\\research\\reddit_"
+    ],
+    "rising": [
+      "ok",
+      "he FUNNIEST Way Possible 😂 | Supernatura\n  2.9x in 2.1 days, +51,779/day now | Memelogyz: Mike Epps IMPROVISED Oprah Jok"
+    ],
+    "hits": [
+      "ok",
+      "zaynshortsfilms: 0.1 uploads/day, median 32s, median views 196,000\n  farryishere: 0.9 uploads/day, median 36s, median vi"
+    ],
+    "pool": [
+      "ok",
+      "Rubik's Cube Sce, proven=Notice why Wolverine Feels Pai, proven=Actors Who Improvised and Save, proven=3 Times When Acto"
+    ],
+    "plan": [
+      "ok",
+      "note: 2026-11-17 is already planned: 4 cards\nStarted 0 card(s) for 2026-11-17:"
+    ],
+    "pick_review": [
+      "ok",
+      "[\n  {\n    \"result\": \"no picks to review\",\n    \"day\": \"2026-11-17\"\n  }\n]"
+    ],
+    "write": [
+      "ok",
+      "[]"
+    ],
+    "brief": [
+      "ok",
+      "[\n  {\n    \"result\": \"the brief is already written today\"\n  }\n]"
+    ],
+    "fact_report": [
+      "ok",
+      "0 video(s) done this run"
+    ],
+    "fact_check": [
+      "ok",
+      "[]"
+    ],
+    "fixes": [
+      "ok",
+      "ult\": \"error\",\n    \"why\": \"deepseek/deepseek-v4.1-flash is not qualified for the maker; the default model is used until "
+    ],
+    "clips": [
+      "ok",
+      "0 video(s) done this run"
+    ],
+    "clip_pick": [
+      "ok",
+      "[]"
+    ],
+    "render": [
+      "ok",
+      "0 video(s) done this run"
+    ],
+    "qc_sheet": [
+      "ok",
+      "0 video(s) done this run"
+    ],
+    "qc_check": [
+      "ok",
+      "[]"
+    ],
+    "rising_2": [
+      "ok",
+      "s How Smart She Is 😂 | Black Widow (2021\n  2.3x in 5.1 days, +0/day now | moviemirrorbyavi: Ultron’s Return Hits Differe"
+    ],
+    "midday": [
+      "ok",
+      "[\n  {\n    \"result\": \"the midday is already written today\"\n  }\n]"
+    ],
+    "reslot": [
+      "ok",
+      "every slot has its video"
+    ],
+    "upload": [
+      "skipped",
+      "uploads are not live yet (the launch decision)"
+    ],
+    "wrap": [
+      "running",
+      "working since 18:26"
+    ],
+    "pages": [
+      "in line",
+      "runs after the stages above, in this run"
+    ],
+    "cleanup": [
+      "in line",
+      "runs after the stages above, in this run"
+    ],
+    "clip_check": [
+      "ok",
+      "[]"
+    ]
+  },
+  "alerts_24h": [
+    {
+      "at": "2026-11-16T08:02:01Z",
+      "level": "yellow",
+      "title": "maker.fix gave up on 08_jurassic for now",
+      "detail": "2 answers in a row could not be used: the model's answer had no JSON object"
+    }
+  ],
+  "knowledge": {
+    "counts": {
+      "binding": 19,
+      "advice": 32,
+      "watch": 15,
+      "stale": 0,
+      "retired": 0
+    },
+    "waiting": 1,
+    "latest": "## 2026-11-15\n\n- New videos read into the inbox: Your research playlist 1.\n- Started watching: Paddy Galloway (their older videos are skipped).\n- 1 new video(s) had no English captions.\n- Policy pages: 8 checked, no change.\n- Library: 19 rules, 32 advice, 15 watch, 0 stale, 0 retired. 1 video(s) waiting for the weekly review."
+  },
+  "uploads_live": false,
+  "ai_spend_24h_usd": 25.21,
+  "ai_steps_24h": {
+    "maker.fix": {
+      "calls": 25,
+      "failed": 2,
+      "typical_seconds": 29.0
+    },
+    "qualify.facts": {
+      "calls": 6,
+      "failed": 0,
+      "typical_seconds": 40.6
+    },
+    "qualify.qc": {
+      "calls": 18,
+      "failed": 0,
+      "typical_seconds": 44.3
+    },
+    "checker.facts": {
+      "calls": 17,
+      "failed": 0,
+      "typical_seconds": 37.1
+    },
+    "qualify.write": {
+      "calls": 8,
+      "failed": 0,
+      "typical_seconds": 99.3
+    },
+    "commentator.brief": {
+      "calls": 1,
+      "failed": 0,
+      "typical_seconds": 19.8
+    },
+    "maker.write": {
+      "calls": 8,
+      "failed": 0,
+      "typical_seconds": 162.5
+    },
+    "maker.clip": {
+      "calls": 30,
+      "failed": 0,
+      "typical_seconds": 88.5
+    },
+    "checker.qc": {
+      "calls": 22,
+      "failed": 3,
+      "typical_seconds": 132.5
+    },
+    "maker.pick_review": {
+      "calls": 1,
+      "failed": 0,
+      "typical_seconds": 22.3
+    },
+    "commentator.ask": {
+      "calls": 2,
+      "failed": 0,
+      "typical_seconds": 20.3
+    },
+    "commentator.midday": {
+      "calls": 1,
+      "failed": 0,
+      "typical_seconds": 44.5
+    },
+    "checker.clip": {
+      "calls": 5,
+      "failed": 0,
+      "typical_seconds": 37.9
+    }
+  },
+  "working_now": {
+    "role": "commentator",
+    "task": "commentator.wrap",
+    "engine": "openbot",
+    "model": "deepseek/deepseek-v4-pro",
+    "effort": "high",
+    "since": "18:26"
+  },
+  "models": {
+    "maker": {
+      "engine": "commandcode",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "effort": "high"
+    },
+    "checker": {
+      "engine": "commandcode",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "effort": "high"
+    },
+    "commentator": {
+      "engine": "openbot",
+      "model": "deepseek/deepseek-v4-pro",
+      "effort": "high"
+    }
+  },
+  "still_in_production": [
+    "09_role",
+    "10_in",
+    "11_after",
+    "12_spy",
+    "13_kiss",
+    "16_captain"
+  ],
+  "run_now": {
+    "running": true,
+    "started_utc": "2026-11-16T12:32:20Z",
+    "stage_now": "wrap",
+    "finishes_every_video": true,
+    "note": "this run repeats the production steps until every video is done"
+  },
+  "step_log_today": [
+    "17:57 fixes failed (exit 1)",
+    "17:58 render ok",
+    "18:00 qc_sheet ok",
+    "18:00 qc_sheet ok",
+    "18:00 render ok",
+    "18:01 qc_check ok",
+    "18:01 write ok",
+    "18:02 brief ok",
+    "18:02 pick_review ok",
+    "18:02 write ok",
+    "18:05 fact_check ok",
+    "18:05 fact_report ok",
+    "18:05 fixes ok",
+    "18:10 clips ok",
+    "18:12 clips ok",
+    "18:22 clip_pick ok",
+    "18:26 clip_check ok",
+    "18:26 clip_check ok",
+    "18:26 clip_pick ok",
+    "18:26 fact_check ok",
+    "18:26 fixes ok",
+    "18:26 midday ok",
+    "18:26 qc_check ok",
+    "18:26 qc_check ok",
+    "18:26 write ok"
+  ]
+}

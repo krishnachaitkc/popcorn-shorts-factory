@@ -1,0 +1,14 @@
+# Taste
+- Never wants to paste passwords, API keys, or authorization tokens into chat; credentials should only be entered through the vendor's own official sign-in/OAuth flow. Confidence: 0.9
+- Expects to complete authentication/permission approval personally rather than having the agent handle the credential exchange. Confidence: 0.85
+- Prefers official/native connectors or apps over manual or custom configuration when both exist. Confidence: 0.8
+- Wants existing configuration/settings preserved and only the requested integration added — minimal, non-destructive changes. Confidence: 0.8
+- Explicitly asks for checks to be made for an existing connection before setting anything up (no duplicate/conflicting config). Confidence: 0.8
+- Dislikes operations that may consume credits/quota purely as a smoke test; asks that integrations be verified via status/config checks rather than by invoking the integration's tools. Confidence: 0.85
+- Values being told honestly when something cannot be verified, along with what to check manually, instead of assumed success. Confidence: 0.8
+- Wants the agent to ask when context is ambiguous (e.g., which app/environment is in use) rather than guess. Confidence: 0.8
+- Prefers short, specific, app-targeted steps over generic instructions. Confidence: 0.75
+- Wants the agent to end with a clear next-step prompt for what to do next. Confidence: 0.6
+- Believes DeepSeek models perform best inside the DeepSeek Harness, so DeepSeek work should run through the native dsh app/profile rather than other agent CLIs. Confidence: 0.65
+- Requires tests and manual runs to be fully offline — never making real API/network calls — with API clients passed in as parameters so fakes can be injected; existing passing tests must keep passing alongside the new ones. Confidence: 0.7
+- Prefers running the latest version of a tool/dependency; when a newer version is rejected for compatibility, prefers forcing it via the tool's official override/escape-hatch flag (accepting the risk) rather than downgrading to the verified-compatible version. Confidence: 0.6

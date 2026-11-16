@@ -1,0 +1,429 @@
+{
+  "id": "15_goonies",
+  "status": "qc_passed",
+  "spare": true,
+  "content": {
+    "date": "2026-11-18",
+    "slot": "",
+    "movie": "The Goonies",
+    "year": "1985",
+    "fact": "In The Goonies (1985), the Hebrew prayer Chunk recites when he realizes he has flagged down Jake Fratelli was Jeff Cohen's own ad-lib.",
+    "highlight": "Jeff Cohen's own ad-lib",
+    "title": "Chunk's Hebrew prayer in The Goonies was Jeff Cohen's ad-lib",
+    "comment": "Staring down a Fratelli, the kid skipped the screaming and went straight to praying. Honestly, same.",
+    "emotion": "",
+    "background": "",
+    "clip_path": "clips/15_goonies.mp4",
+    "clip_crop": "none",
+    "disclosure": "yes",
+    "notes": " | scene: The Goonies (1985), first act, night on a two-lane wooded road: Chunk (Jeff Cohen), Hawaiian shirt and red jacket, is stranded after his bike ride and steps out into the headlights to wave down a car. He leans in at the driver's window, sees Jake Fratelli (Robert Davi) at the wheel singing along with the radio, freezes, clasps his hands together and recites the Hebrew prayer before Jake grabs him by the collar and hauls him in. Needed cut: 4-10 seconds of that single roadside-to-window shot, wide enough to show Chunk waving the car down, then his face the moment he recognizes Jake, then the clasped-hands prayer. Search terms: 'Goonies Chunk flags down Fratelli car', 'Goonies Chunk hitchhikes prayer scene', 'Goonies Chunk meets Jake Fratelli in car'. Best odds: the Movieclips numbered series (the 2/5 slot between the Truffle Shuffle and the Wishing Well clips is missing here) plus the two unofficial 'Chunk meets the Fratellis' uploads already listed in candidates.json (YESVmaDAB08, 6NEUq9CQNVA); the 335 s 'This Is Our Time' and 389 s 'Treasure Map' uploads are the wrong scenes and are confirmed not to contain it.",
+    "top_emoji": "🙏",
+    "comment_emoji": "😅",
+    "duration": "8",
+    "fact_source_url": "https://www.cheatsheet.com/entertainment/the-goonies-jeff-cohen-thought-of-his-mom-dying-to-make-himself-cry-during-his-confession-scene-with-the-fratellis.html/",
+    "fact_source_2": "https://karliray.blog/2023/03/04/behind-the-scenes-saturday-the-goonies/comment-page-1/",
+    "clip_source": "https://www.youtube.com/watch?v=YESVmaDAB08&t=33s",
+    "description": "The prayer wasn't Cohen's only trick as Chunk. For the tearful confession to the Fratellis, he thought about his mom dying to make himself cry.",
+    "cta_caption": "",
+    "cta_emoji": "",
+    "outfit": "",
+    "slot_type": "proven",
+    "inspired_by": "https://www.youtube.com/shorts/27SoUkHeJpU",
+    "series": "unscripted",
+    "callouts": "[{\"start\": 6.0, \"end\": 8.0, \"emoji\": \"🙏\", \"at\": [528, 397], \"label\": \"AD-LIB PRAYER\"}]",
+    "clip_channel": "dominooo385"
+  },
+  "backing": {
+    "kind": "hit",
+    "ref": "https://www.youtube.com/shorts/27SoUkHeJpU",
+    "note": "Memelogyz: 14,000,000 views, 110.7x its median",
+    "source": "competitor_hit",
+    "score": 136.1,
+    "idea": "Jeff Cohen’s UNSCRIPTED Prayer Was Too Good to Cut 😂 | The Goonies (1985)",
+    "series_hint": "unscripted",
+    "sources_agreeing": "1",
+    "x_median": 110.7
+  },
+  "checks": {
+    "facts": {
+      "verdict": "pass",
+      "method": "quote proof",
+      "problems": [],
+      "warnings": [],
+      "statements": [
+        {
+          "id": "S1",
+          "part": "card",
+          "text": "In The Goonies (1985), the Hebrew prayer Chunk recites when he realizes he has flagged down Jake Fratelli was Jeff Cohen's own ad-lib.",
+          "must_prove": true,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "When Chunk runs for help and realizes he has flagged down Jake Fratelli, he expresses his fear by reciting a Hebrew prayer, a touch that was ad-libbed by Cohen.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "When Chuck runs into Jake and Frances Fratelli (Joe Pantoliano), Jeff Cohen improvised praying in Hebrew.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S2",
+          "part": "title",
+          "text": "Chunk's Hebrew prayer in The Goonies was Jeff Cohen's ad-lib",
+          "must_prove": true,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "he expresses his fear by reciting a Hebrew prayer, a touch that was ad-libbed by Cohen.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "Jeff Cohen improvised praying in Hebrew.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S3",
+          "part": "take",
+          "text": "Staring down a Fratelli, the kid skipped the screaming and went straight to praying.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "When Chunk runs for help and realizes he has flagged down Jake Fratelli, he expresses his fear by reciting a Hebrew prayer, a touch that was ad-libbed by Cohen.",
+              "found": true
+            }
+          ],
+          "note": "Joke framing; the fact underneath (he met a Fratelli and showed his fear by praying) is in the source."
+        },
+        {
+          "id": "S4",
+          "part": "take",
+          "text": "Honestly, same.",
+          "must_prove": false,
+          "verdict": "opinion",
+          "quotes": [],
+          "note": "our reaction, states no fact"
+        },
+        {
+          "id": "S5",
+          "part": "description",
+          "text": "The prayer wasn't Cohen's only trick as Chunk.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "Like a seasoned actor, he rounded out the character with some novel techniques and well-placed ad-libs.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "To make it look believable, he imagined his mother dying.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S6",
+          "part": "description",
+          "text": "For the tearful confession to the Fratellis, he thought about his mom dying to make himself cry.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "According to IMDb, in the scene where he breaks down and spills the group’s plan to the evil Fratelli family, the script called for him to cry. To make it look believable, he imagined his mother dying.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "To create genuine crying for Chunk’s tearful confessions to the Fratellis, Jeff Cohen imagined losing his mother.",
+              "found": true
+            }
+          ],
+          "note": ""
+        }
+      ],
+      "fixable": true,
+      "fix_hint": "",
+      "sources": [
+        {
+          "n": 1,
+          "url": "https://www.cheatsheet.com/entertainment/the-goonies-jeff-cohen-thought-of-his-mom-dying-to-make-himself-cry-during-his-confession-scene-with-the-fratellis.html/",
+          "site": "cheatsheet.com",
+          "sha256": "233de7263a02c1ab",
+          "fetched_at": "2026-11-16T03:40:32Z"
+        },
+        {
+          "n": 2,
+          "url": "https://karliray.blog/2023/03/04/behind-the-scenes-saturday-the-goonies/comment-page-1/",
+          "site": "karliray.blog",
+          "sha256": "2de165d4d5f4502c",
+          "fetched_at": "2026-11-16T03:40:33Z"
+        }
+      ],
+      "at": "2026-11-16T04:01:06Z",
+      "by": "checker"
+    },
+    "preflight": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "clip comes from 'dominooo385', not an official studio or licensed channel; re-used uploads are the highest reuse risk",
+        "the presenter's face sits under YouTube's bottom text on a phone"
+      ],
+      "at": "2026-11-16T11:23:40Z",
+      "by": "renderer"
+    },
+    "qc": {
+      "verdict": "pass",
+      "answers": {
+        "first_frame_hooks": true,
+        "text_readable": true,
+        "right_moment": true,
+        "nothing_hidden": true,
+        "pin_ok": true,
+        "reaction_fits": true,
+        "no_glitches": true,
+        "worth_sharing": true
+      },
+      "problems": [],
+      "fix": "look",
+      "fix_hint": "",
+      "facts": {
+        "duration": 8.0,
+        "width": 1080,
+        "height": 1920,
+        "fps": 30.0,
+        "audio": true,
+        "loudness_lufs": -16.1
+      },
+      "warnings": [],
+      "at": "2026-11-16T12:31:55Z",
+      "by": "checker"
+    }
+  },
+  "render": {
+    "file": "out/15_goonies.mp4",
+    "size_mb": 8.35,
+    "at": "2026-11-16T11:23:40Z",
+    "by": "renderer"
+  },
+  "upload": {},
+  "metrics": {},
+  "rejected": null,
+  "history": [
+    {
+      "at": "2026-11-15T19:16:24Z",
+      "by": "planner",
+      "event": "create",
+      "to": "idea",
+      "note": "lead pool score 136.1"
+    },
+    {
+      "at": "2026-11-15T19:16:24Z",
+      "by": "planner",
+      "event": "edit",
+      "fields": [
+        "inspired_by"
+      ]
+    },
+    {
+      "at": "2026-11-16T03:37:35Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "fact",
+        "highlight",
+        "title",
+        "comment",
+        "description",
+        "series",
+        "fact_source_url",
+        "fact_source_2",
+        "top_emoji",
+        "comment_emoji",
+        "notes"
+      ],
+      "note": "written by the Maker"
+    },
+    {
+      "at": "2026-11-16T03:37:35Z",
+      "by": "maker",
+      "event": "advance",
+      "from": "idea",
+      "to": "drafted",
+      "note": "The idea's claim holds up. Cheat Sheet says plainly that when Chunk realizes he has flagged down Jake Fratelli, \"he expresses his fear by reciting a Hebrew prayer, a touch that was ad-libbed by Cohen."
+    },
+    {
+      "at": "2026-11-16T03:42:42Z",
+      "by": "checker",
+      "event": "record",
+      "section": "facts"
+    },
+    {
+      "at": "2026-11-16T03:42:42Z",
+      "by": "checker",
+      "event": "sent back for a fix",
+      "from": "drafted",
+      "to": "drafted",
+      "note": "round 1 of 3: S5 is unsupported: On its own, 'more than one ad-lib' is backed by the plural 'ad-libs'. But the description gives the crying scene (S6) as the second ad-lib, and Source 1 says that scene was scripted: 'the script called for him to cry.' That makes it a technique, not an ad-lib. Neither source names another ad-lib. As written, it misleads.; the Checker's verdict is 'fail': S5 is wrong in context. The description reads \"It wasn't Cohen's only ad-lib as Chunk.\" and then gives the crying confession (S6) as the example. That example was not an ad-lib. Source 1 says the script called for him to cry, and imagining his mother dying was only how he made the tears real. Source 1 lists it as one of his \"novel techniques\", separate from his \"ad-libs\". So the description presents a scripted moment as an improvisation. The card (S1) and title (S2) are proven by both sources. S3 and S6 are each true on their own."
+    },
+    {
+      "at": "2026-11-16T04:00:20Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "description"
+      ],
+      "note": "fix: Changed only the first sentence of the description from \"only ad-lib\" to \"only trick\", so the scripted crying scene is no longer called an ad-lib; the second sentence stays as it was."
+    },
+    {
+      "at": "2026-11-16T04:01:06Z",
+      "by": "checker",
+      "event": "record",
+      "section": "facts"
+    },
+    {
+      "at": "2026-11-16T04:01:06Z",
+      "by": "checker",
+      "event": "fixed",
+      "note": "passed fact_checked after 1 fix round(s)"
+    },
+    {
+      "at": "2026-11-16T04:01:06Z",
+      "by": "checker",
+      "event": "advance",
+      "from": "drafted",
+      "to": "fact_checked",
+      "note": "every statement proven by a quote found in its source"
+    },
+    {
+      "at": "2026-11-16T04:24:35Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "notes"
+      ],
+      "note": "no clip shows it: a new search"
+    },
+    {
+      "at": "2026-11-16T07:29:54Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "notes"
+      ],
+      "note": "no clip shows it: a new search"
+    },
+    {
+      "at": "2026-11-16T09:26:56Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "notes"
+      ],
+      "note": "no clip shows it: a new search"
+    },
+    {
+      "at": "2026-11-16T11:16:15Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "clip_path",
+        "clip_crop",
+        "duration",
+        "clip_source",
+        "clip_channel"
+      ],
+      "note": "cut 33.5s +8.0s from dominooo385"
+    },
+    {
+      "at": "2026-11-16T11:16:15Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "callouts"
+      ],
+      "note": "emoji pin: ad-lib prayer"
+    },
+    {
+      "at": "2026-11-16T11:16:15Z",
+      "by": "maker",
+      "event": "advance",
+      "from": "fact_checked",
+      "to": "clip_ready",
+      "note": "YESVmaDAB08 is the only candidate with this scene. The cut runs 33.5-41.5 s: Chunk at the window through the windshield, the reverse on Jake Fratelli, then Chunk's clasped-hands prayer at about 39.5-4"
+    },
+    {
+      "at": "2026-11-16T11:23:40Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "render"
+    },
+    {
+      "at": "2026-11-16T11:23:40Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "preflight"
+    },
+    {
+      "at": "2026-11-16T11:23:40Z",
+      "by": "renderer",
+      "event": "advance",
+      "from": "clip_ready",
+      "to": "rendered",
+      "note": "clip comes from 'dominooo385', not an official studio or licensed channel; re-used uploads are the highest reuse risk; the presenter's face sits under YouTube's bottom text on a phone"
+    },
+    {
+      "at": "2026-11-16T12:31:55Z",
+      "by": "checker",
+      "event": "record",
+      "section": "qc"
+    },
+    {
+      "at": "2026-11-16T12:31:55Z",
+      "by": "checker",
+      "event": "advance",
+      "from": "rendered",
+      "to": "qc_passed",
+      "note": "final look passed"
+    }
+  ],
+  "rescue": {
+    "rounds": 1,
+    "log": [
+      {
+        "at": "2026-11-16T03:42:42Z",
+        "gate": "fact check",
+        "by": "checker",
+        "problems": [
+          "S5 is unsupported: On its own, 'more than one ad-lib' is backed by the plural 'ad-libs'. But the description gives the crying scene (S6) as the second ad-lib, and Source 1 says that scene was scripted: 'the script called for him to cry.' That makes it a technique, not an ad-lib. Neither source names another ad-lib. As written, it misleads.",
+          "the Checker's verdict is 'fail': S5 is wrong in context. The description reads \"It wasn't Cohen's only ad-lib as Chunk.\" and then gives the crying confession (S6) as the example. That example was not an ad-lib. Source 1 says the script called for him to cry, and imagining his mother dying was only how he made the tears real. Source 1 lists it as one of his \"novel techniques\", separate from his \"ad-libs\". So the description presents a scripted moment as an improvisation. The card (S1) and title (S2) are proven by both sources. S3 and S6 are each true on their own."
+        ],
+        "hint": "Keep S1, S2, S3, S4 and S6. Reword S5 so it does not call the crying scene an ad-lib, for example \"It wasn't Cohen's only trick as Chunk.\" or \"The prayer wasn't his only touch on the character.\" Source 1 supports this: \"he rounded out the character with some novel techniques and well-placed ad-libs\", and \"the script called for him to cry. To make it look believable, he imagined his mother dying.\" If you want S5 to stay about ad-libs, the next sentence must give a real one. Neither source names a second ad-lib by Cohen. The ice-cream scene in both sources is about Donner laughing, not about an ad-lib."
+      }
+    ],
+    "open": false,
+    "gate": "fact check",
+    "max": 3,
+    "problems": [
+      "S5 is unsupported: On its own, 'more than one ad-lib' is backed by the plural 'ad-libs'. But the description gives the crying scene (S6) as the second ad-lib, and Source 1 says that scene was scripted: 'the script called for him to cry.' That makes it a technique, not an ad-lib. Neither source names another ad-lib. As written, it misleads.",
+      "the Checker's verdict is 'fail': S5 is wrong in context. The description reads \"It wasn't Cohen's only ad-lib as Chunk.\" and then gives the crying confession (S6) as the example. That example was not an ad-lib. Source 1 says the script called for him to cry, and imagining his mother dying was only how he made the tears real. Source 1 lists it as one of his \"novel techniques\", separate from his \"ad-libs\". So the description presents a scripted moment as an improvisation. The card (S1) and title (S2) are proven by both sources. S3 and S6 are each true on their own."
+    ],
+    "hint": "Keep S1, S2, S3, S4 and S6. Reword S5 so it does not call the crying scene an ad-lib, for example \"It wasn't Cohen's only trick as Chunk.\" or \"The prayer wasn't his only touch on the character.\" Source 1 supports this: \"he rounded out the character with some novel techniques and well-placed ad-libs\", and \"the script called for him to cry. To make it look believable, he imagined his mother dying.\" If you want S5 to stay about ad-libs, the next sentence must give a real one. Neither source names a second ad-lib by Cohen. The ice-cream scene in both sources is about Donner laughing, not about an ad-lib.",
+    "at": "2026-11-16T03:42:42Z"
+  }
+}

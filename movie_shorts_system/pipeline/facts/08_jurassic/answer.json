@@ -1,0 +1,135 @@
+{
+  "verdict": "pass",
+  "reason": "",
+  "fixable": true,
+  "fix_hint": "",
+  "statements": [
+    {
+      "id": "S1",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "But hold up—this wasn’t some fancy CGI trickery."
+        },
+        {
+          "source": 1,
+          "text": "Director Steven Spielberg, always a master of practical effects, turned to Special Effects Supervisor Michael Lantieri to conjure up this iconic moment without breaking the bank on CGI."
+        },
+        {
+          "source": 2,
+          "text": "To accomplish the final shot, Lantieri ran a guitar string from the cup through the floor of the car, then tuned it and plucked."
+        }
+      ],
+      "note": "Source 2 does not use the word CGI but says the final shot was done with a physically rigged, plucked guitar string, i.e. a practical effect."
+    },
+    {
+      "id": "S2",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "Special Effects Supervisor Michael Lantieri"
+        },
+        {
+          "source": 1,
+          "text": "He attached a guitar string to the dashboard of the Ford Explorer in the film and plucked it like a rock star at just the right moment to create that mesmerizing ripple."
+        },
+        {
+          "source": 2,
+          "text": "To accomplish the final shot, Lantieri ran a guitar string from the cup through the floor of the car, then tuned it and plucked."
+        }
+      ],
+      "note": "The sources differ on where the string was fixed (dashboard vs. through the floor), so 'in the car' is the right level of detail. Keep it that way."
+    },
+    {
+      "id": "S3",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "Iconic Water Ripple Scene in Jurassic Park Was Created with a Guitar String"
+        },
+        {
+          "source": 2,
+          "text": "To accomplish the final shot, Lantieri ran a guitar string from the cup through the floor of the car, then tuned it and plucked."
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 2,
+          "text": "Per Great Big Story, Lantieri and his team worked for three weeks to ensure the ripples from this scene matched Steven Spielberg's vision for the effect."
+        },
+        {
+          "source": 2,
+          "text": "To accomplish the final shot, Lantieri ran a guitar string from the cup through the floor of the car, then tuned it and plucked."
+        }
+      ],
+      "note": "'Very patient' is our take, backed by the three weeks of work. The guitar string and the cup are facts from the sources."
+    },
+    {
+      "id": "S5",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "But hold up—this wasn’t some fancy CGI trickery."
+        },
+        {
+          "source": 2,
+          "text": "Having the water ripples match the thuds of the T-Rex's footsteps was imperative to creating that sense of impending doom, which is why Spielberg placed so much emphasis on getting it just right."
+        }
+      ]
+    },
+    {
+      "id": "S6",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "Director Steven Spielberg, always a master of practical effects, turned to Special Effects Supervisor Michael Lantieri to conjure up this iconic moment without breaking the bank on CGI."
+        },
+        {
+          "source": 2,
+          "text": "To accomplish the final shot, Lantieri ran a guitar string from the cup through the floor of the car, then tuned it and plucked."
+        }
+      ]
+    },
+    {
+      "id": "S7",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "He attached a guitar string to the dashboard of the Ford Explorer in the film and plucked it like a rock star at just the right moment to create that mesmerizing ripple."
+        },
+        {
+          "source": 1,
+          "text": "But hold up—this wasn’t some fancy CGI trickery."
+        },
+        {
+          "source": 2,
+          "text": "To accomplish the final shot, Lantieri ran a guitar string from the cup through the floor of the car, then tuned it and plucked."
+        }
+      ]
+    },
+    {
+      "id": "S8",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "messing around with a guitar one night, I set a glass [on it] and started playing notes on a guitar and got to the right frequency, a right note, and it did exactly what I wanted it to do."
+        },
+        {
+          "source": 2,
+          "text": "While playing with one of his guitars, Lantieri placed a drink on the face of the instrument."
+        }
+      ]
+    }
+  ]
+}

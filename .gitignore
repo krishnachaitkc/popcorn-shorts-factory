@@ -1,0 +1,37 @@
+# Google OAuth credentials for the uploader: never commit these
+client_secret*.json
+token.json
+*.pem
+.env
+firebase-debug.log
+
+# Python leftovers and the dated archive of retired files (restore list inside)
+__pycache__/
+.pytest_cache/
+*.pyc
+_archive/
+
+# Media and big working folders: git keeps the code, settings and docs only
+persona_cutout/
+videos_emote/
+*.mp4
+*.mkv
+*.mov
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.zip
+*.jpg
+*.vtt
+movie_shorts_system/clips/
+movie_shorts_system/out/
+movie_shorts_system/assets/**/*.png
+movie_shorts_system/pipeline/clips/
+movie_shorts_system/pipeline/backups/
+movie_shorts_system/pipeline/qc/
+movie_shorts_system/ops/state/
+movie_shorts_system/ops/logs/
+movie_shorts_system/ops/feed/
+movie_shorts_system/research/
+movie_shorts_system/analysis/

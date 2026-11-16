@@ -1,0 +1,135 @@
+{
+  "verdict": "pass",
+  "reason": "",
+  "fixable": true,
+  "fix_hint": "",
+  "statements": [
+    {
+      "id": "S1",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "According to Nicholson, they had been shooting the infamous bathroom door scene for what felt like forever."
+        },
+        {
+          "source": 1,
+          "text": "At some point, Nicholson slipped into improvisation, throwing in “Here’s Johnny!” as he peered through the shattered door."
+        },
+        {
+          "source": 1,
+          "text": "Within months of the film’s 1980 release, The Tonight Show ran spoof skits poking fun at Nicholson’s line."
+        },
+        {
+          "source": 2,
+          "text": "The line isn’t from either Kubrick’s script or King’s original source material, but an ad-lib that Jack Nicholson came up with on the spot."
+        },
+        {
+          "source": 2,
+          "text": "Jack breaking through the bathroom door with an ax to get to Wendy was one such scene that required numerous takes, taking three days to get right."
+        },
+        {
+          "source": 2,
+          "text": "Because of this, Nicholson occasionally varied his approach to the scene, resulting in the improvisation of the “Here’s Johnny!” line, which is a reference to how Johnny Carson was introduced on The Tonight Show."
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "The line wasn’t in the script."
+        },
+        {
+          "source": 1,
+          "text": "It wasn’t in the script. It wasn’t planned. And it wasn’t even understood by the director who left it in."
+        },
+        {
+          "source": 2,
+          "text": "The line isn’t from either Kubrick’s script or King’s original source material, but an ad-lib that Jack Nicholson came up with on the spot."
+        },
+        {
+          "source": 2,
+          "text": "Though Nicholson’s Johnny Carson ad-lib could have been, Kubrick luckily decided to use the take with the “Here’s Johnny!” line for The Shining, creating one of the horror genre’s most iconic scenes in the process."
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "In a single, unscripted moment, a familiar catchphrase turned into a chilling punchline with an axe behind it."
+        },
+        {
+          "source": 1,
+          "text": "At some point, Nicholson slipped into improvisation, throwing in “Here’s Johnny!” as he peered through the shattered door."
+        },
+        {
+          "source": 2,
+          "text": "The line isn’t from either Kubrick’s script or King’s original source material, but an ad-lib that Jack Nicholson came up with on the spot."
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "What’s wild is that Kubrick didn’t even get the reference."
+        },
+        {
+          "source": 1,
+          "text": "Having lived in England for years, he hadn’t watched The Tonight Show and didn’t know it was a catchphrase."
+        },
+        {
+          "source": 2,
+          "text": "In fact, according to some sources (via Slash Film), the only reason Kubrick kept the line at all was because he had been living in England, and therefore missed the Johnny Carson reference altogether (just as many modern viewers likely would too, given the now-dated reference)."
+        }
+      ]
+    },
+    {
+      "id": "S5",
+      "verdict": "supported",
+      "note": "Factual core (iconic line, kept because Kubrick missed the reference) is backed by both sources; 'we're so glad he did' is our reaction. Source 2 hedges with 'according to some sources', so the take should stay a casual reaction, not a stated proven cause.",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "But thanks to Nicholson’s warped spontaneity—and Kubrick’s strange indifference to American pop culture—“Here’s Johnny!” became one of the most iconic lines in cinematic horror."
+        },
+        {
+          "source": 2,
+          "text": "In fact, according to some sources (via Slash Film), the only reason Kubrick kept the line at all was because he had been living in England, and therefore missed the Johnny Carson reference altogether (just as many modern viewers likely would too, given the now-dated reference)."
+        }
+      ]
+    },
+    {
+      "id": "S6",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "To understand why the line landed with such force, you have to go back to 1962. That’s when Ed McMahon first belted out “Heeere’s Johnny!” to welcome Johnny Carson onto The Tonight Show."
+        },
+        {
+          "source": 1,
+          "text": "For three decades, Carson was late-night royalty, and McMahon’s introduction was his trumpet fanfare."
+        }
+      ]
+    },
+    {
+      "id": "S7",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "Having lived in England for years, he hadn’t watched The Tonight Show and didn’t know it was a catchphrase."
+        }
+      ]
+    }
+  ]
+}

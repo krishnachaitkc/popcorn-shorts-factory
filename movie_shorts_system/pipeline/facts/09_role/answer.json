@@ -1,0 +1,148 @@
+{
+  "verdict": "pass",
+  "reason": "Every fact-card, title and description statement is directly proven by both sources; S5 and S6 are opinions stating no fact. Source 1 confirms the song is 'Love Take Me Down (to the Streets)', claimed by Martin to be Wings, denied, credited as performed by 'Not Wings', written by Charles Gansa and A. D. Miles (who plays Martin), and performed by Joey Curatolo of the Beatles tribute band Rain. Source 2 independently confirms the joke, the 'Not Wings' credit, the Gansa/Miles authorship, and Curatolo as the performer in a Beatles cover band.",
+  "fixable": true,
+  "fix_hint": "",
+  "statements": [
+    {
+      "id": "S1",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "A running gag in the film is a song entitled \"Love Take Me Down (to the Streets)\", which is claimed by Martin to be by the band Wings. In the initial scene at the Sturdy Wings building, Martin begins singing the song, which he claims is \"one of their hits from the '70s\", a fact which Danny denies. During the credits, the song plays and is listed on the film soundtrack as being performed by \"Not Wings\"."
+        },
+        {
+          "source": 1,
+          "text": "The song was written by Charles Gansa, the film's composer known for his work in the band Guv'ner, and A. D. Miles, who plays Martin in the film."
+        },
+        {
+          "source": 2,
+          "text": "Fans might notice a strange running joke in the movie about Paul McCartney's band Wings. A.D. Miles' Martin sings a song that he claims to be a Wings hit, which his peers deny."
+        },
+        {
+          "source": 2,
+          "text": "The song is credited by \"Not Wings,\" and A. D. Miles and Charles Gansa wrote the piece."
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "A.D. Miles as Martin Gary"
+        },
+        {
+          "source": 1,
+          "text": "The song was written by Charles Gansa, the film's composer known for his work in the band Guv'ner, and A. D. Miles, who plays Martin in the film."
+        },
+        {
+          "source": 2,
+          "text": "A.D. Miles' Martin sings a song that he claims to be a Wings hit, which his peers deny."
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "The song was written by Charles Gansa, the film's composer known for his work in the band Guv'ner, and A. D. Miles, who plays Martin in the film."
+        },
+        {
+          "source": 1,
+          "text": "During the credits, the song plays and is listed on the film soundtrack as being performed by \"Not Wings\"."
+        },
+        {
+          "source": 2,
+          "text": "The song is credited by \"Not Wings,\" and A. D. Miles and Charles Gansa wrote the piece."
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "In the initial scene at the Sturdy Wings building, Martin begins singing the song, which he claims is \"one of their hits from the '70s\", a fact which Danny denies."
+        },
+        {
+          "source": 1,
+          "text": "The song was written by Charles Gansa, the film's composer known for his work in the band Guv'ner, and A. D. Miles, who plays Martin in the film."
+        },
+        {
+          "source": 2,
+          "text": "A.D. Miles' Martin sings a song that he claims to be a Wings hit, which his peers deny."
+        },
+        {
+          "source": 2,
+          "text": "A. D. Miles and Charles Gansa wrote the piece."
+        }
+      ]
+    },
+    {
+      "id": "S5",
+      "verdict": "opinion",
+      "note": "our joke about the credit; a subjective superlative, states no fact"
+    },
+    {
+      "id": "S6",
+      "verdict": "opinion",
+      "note": "a hypothetical about a fictional character, states no fact about the real world"
+    },
+    {
+      "id": "S7",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "A running gag in the film is a song entitled \"Love Take Me Down (to the Streets)\", which is claimed by Martin to be by the band Wings."
+        },
+        {
+          "source": 1,
+          "text": "The song was written by Charles Gansa, the film's composer known for his work in the band Guv'ner, and A. D. Miles, who plays Martin in the film."
+        },
+        {
+          "source": 2,
+          "text": "The song is credited by \"Not Wings,\" and A. D. Miles and Charles Gansa wrote the piece."
+        }
+      ]
+    },
+    {
+      "id": "S8",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "The song was written by Charles Gansa, the film's composer known for his work in the band Guv'ner, and A. D. Miles, who plays Martin in the film."
+        },
+        {
+          "source": 2,
+          "text": "The song is credited by \"Not Wings,\" and A. D. Miles and Charles Gansa wrote the piece."
+        }
+      ]
+    },
+    {
+      "id": "S9",
+      "verdict": "supported",
+      "quotes": [
+        {
+          "source": 1,
+          "text": "It was written to imitate the style of the music of Wings and performed by Joey Curatolo, a Paul McCartney soundalike who performs in the Beatles tribute band Rain."
+        },
+        {
+          "source": 1,
+          "text": "During the credits, the song plays and is listed on the film soundtrack as being performed by \"Not Wings\"."
+        },
+        {
+          "source": 2,
+          "text": "At the end of the film, the song is played by Joey Curatolo, a performer in a Beatles cover band."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,506 @@
+{
+  "id": "07_raiders",
+  "status": "qc_passed",
+  "spare": false,
+  "content": {
+    "date": "2026-11-21",
+    "slot": "5",
+    "movie": "Raiders of the Lost Ark",
+    "year": "1981",
+    "fact": "In Raiders of the Lost Ark (1981), Indy shoots the swordsman because Harrison Ford had dysentery and could not film the scripted three-page whip fight. The replacement was filmed in a matter of minutes.",
+    "highlight": "a matter of minutes",
+    "title": "The Raiders sword fight Harrison Ford was too sick to film",
+    "comment": "Ford was too sick to film the fight, so he improvised the most Indiana Jones moment in the franchise. Sometimes the cheap answer is the best one.",
+    "emotion": "auto",
+    "background": "warm",
+    "clip_path": "clips/07_raiders.mp4",
+    "clip_crop": "none",
+    "disclosure": "yes",
+    "notes": "First publish batch; fact verified 2 sources; Movieclips source with watermark cropped",
+    "top_emoji": "😅",
+    "comment_emoji": "😂",
+    "duration": "6.9",
+    "fact_source_url": "https://nofilmschool.com/raiders-of-the-lost-ark-swordfight-accident",
+    "fact_source_2": "https://3dvf.com/en/harrison-ford-had-dysentery-so-he-shot-the-swordsman-instead-of-fighting-him/",
+    "clip_source": "https://www.youtube.com/watch?v=vdnA-ESWcPs&t=126s",
+    "description": "Harrison Ford was too sick to shoot the scripted whip fight, so he asked Spielberg to let Indy just shoot the swordsman. The rest took minutes.",
+    "cta_caption": "",
+    "cta_emoji": "",
+    "outfit": "",
+    "slot_type": "proven",
+    "inspired_by": "",
+    "series": "unscripted",
+    "callouts": "[{\"start\": 0.2, \"end\": 1.4, \"emoji\": \"⚔️\", \"at\": [442, 448], \"label\": \"SICK DAY\"}]",
+    "clip_channel": "Movieclips"
+  },
+  "backing": {
+    "kind": "manual",
+    "note": "picked by hand before the planner existed"
+  },
+  "checks": {
+    "facts": {
+      "verdict": "pass",
+      "method": "quote proof",
+      "problems": [],
+      "warnings": [],
+      "statements": [
+        {
+          "id": "S1",
+          "part": "card",
+          "text": "In Raiders of the Lost Ark (1981), Indy shoots the swordsman because Harrison Ford had dysentery and could not film the scripted three-page whip fight.",
+          "must_prove": true,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "Indy, however, sighs, takes his pistol out, and shoots him.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "Indy faces the swordsman with a whip.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "Ford also suffered from dysentery. He was beat and had no energy. He urged Spielberg to drastically shorten the extended fight sequence. And Spielberg agreed.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "Harrison Ford had dysentery, so he shot the swordsman instead of fighting him",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "Lawrence Kasdan’s script called for an elaborate whip-versus-sword duel running about 3 script pages, a sequence expected to take roughly 3 days to shoot.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "Ford knew his body could not handle the choreography, so between trips to the bathroom he pitched Spielberg an alternative: couldn’t Indy just pull his gun and end it right there?",
+              "found": true
+            }
+          ],
+          "note": "Source 1 gives dysentery, Ford urging Spielberg to cut the whip fight, and Indy shooting him. Source 2 gives dysentery, the shooting, and the roughly three-page scripted whip-versus-sword duel."
+        },
+        {
+          "id": "S2",
+          "part": "card",
+          "text": "The replacement was filmed in a matter of minutes.",
+          "must_prove": true,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 2,
+              "text": "Spielberg said okay, and the confrontation was filmed in a matter of minutes.",
+              "found": true
+            }
+          ],
+          "note": "Only source 2 states the minutes detail. Source 1 does not mention filming time but does not contradict it."
+        },
+        {
+          "id": "S3",
+          "part": "title",
+          "text": "The Raiders sword fight Harrison Ford was too sick to film",
+          "must_prove": true,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 2,
+              "text": "It was invented on the spot in the Tunisian desert, by a leading man too sick to swing a whip.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "Ford also suffered from dysentery. He was beat and had no energy.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S4",
+          "part": "take",
+          "text": "Ford was too sick to film the fight, so he improvised the most Indiana Jones moment in the franchise.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 2,
+              "text": "The gag was never in the script. It was invented on the spot in the Tunisian desert, by a leading man too sick to swing a whip.",
+              "found": true
+            }
+          ],
+          "note": "Factual parts (too sick, improvised) are supported. 'The most Indiana Jones moment in the franchise' is our opinion."
+        },
+        {
+          "id": "S5",
+          "part": "take",
+          "text": "Sometimes the cheap answer is the best one.",
+          "must_prove": false,
+          "verdict": "opinion",
+          "quotes": [],
+          "note": "our reaction, states no fact"
+        },
+        {
+          "id": "S6",
+          "part": "description",
+          "text": "Harrison Ford was too sick to shoot the scripted whip fight, so he asked Spielberg to let Indy just shoot the swordsman.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 2,
+              "text": "Ford knew his body could not handle the choreography, so between trips to the bathroom he pitched Spielberg an alternative: couldn’t Indy just pull his gun and end it right there?",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "Lawrence Kasdan’s script called for an elaborate whip-versus-sword duel",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "He urged Spielberg to drastically shorten the extended fight sequence.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S7",
+          "part": "description",
+          "text": "The rest took minutes.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 2,
+              "text": "Spielberg said okay, and the confrontation was filmed in a matter of minutes.",
+              "found": true
+            }
+          ],
+          "note": ""
+        }
+      ],
+      "fixable": true,
+      "fix_hint": "",
+      "sources": [
+        {
+          "n": 1,
+          "url": "https://nofilmschool.com/raiders-of-the-lost-ark-swordfight-accident",
+          "site": "nofilmschool.com",
+          "sha256": "737c9abc061e2319",
+          "fetched_at": "2026-11-15T10:52:13Z"
+        },
+        {
+          "n": 2,
+          "url": "https://3dvf.com/en/harrison-ford-had-dysentery-so-he-shot-the-swordsman-instead-of-fighting-him/",
+          "site": "3dvf.com",
+          "sha256": "830ff677664042de",
+          "fetched_at": "2026-11-15T10:52:14Z"
+        }
+      ],
+      "at": "2026-11-15T19:06:37Z",
+      "by": "checker"
+    },
+    "preflight": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+        "the presenter's face sits under YouTube's bottom text on a phone",
+        "picked by hand: the card has no backing evidence"
+      ],
+      "at": "2026-11-15T19:22:21Z",
+      "by": "renderer"
+    },
+    "qc": {
+      "verdict": "pass",
+      "answers": {
+        "first_frame_hooks": true,
+        "text_readable": true,
+        "right_moment": true,
+        "nothing_hidden": true,
+        "pin_ok": true,
+        "reaction_fits": true,
+        "no_glitches": true,
+        "worth_sharing": true
+      },
+      "problems": [],
+      "fix": "look",
+      "fix_hint": "",
+      "facts": {
+        "duration": 6.9,
+        "width": 1080,
+        "height": 1920,
+        "fps": 30.0,
+        "audio": true,
+        "loudness_lufs": -16.1
+      },
+      "warnings": [],
+      "at": "2026-11-16T02:31:13Z",
+      "by": "checker"
+    }
+  },
+  "render": {
+    "file": "out/07_raiders.mp4",
+    "size_mb": 7.86,
+    "at": "2026-11-15T19:22:21Z",
+    "by": "renderer"
+  },
+  "upload": {},
+  "metrics": {},
+  "rejected": null,
+  "history": [
+    {
+      "at": "2026-11-15T09:44:57Z",
+      "by": "t3",
+      "event": "create",
+      "to": "idea",
+      "note": "imported from content.csv"
+    },
+    {
+      "at": "2026-11-15T09:44:57Z",
+      "by": "t3",
+      "event": "advance",
+      "from": "idea",
+      "to": "drafted",
+      "note": "imported"
+    },
+    {
+      "at": "2026-11-15T09:44:57Z",
+      "by": "t3",
+      "event": "advance",
+      "from": "drafted",
+      "to": "fact_checked",
+      "note": "imported"
+    },
+    {
+      "at": "2026-11-15T09:44:57Z",
+      "by": "t3",
+      "event": "advance",
+      "from": "fact_checked",
+      "to": "clip_ready",
+      "note": "imported"
+    },
+    {
+      "at": "2026-11-15T10:54:02Z",
+      "by": "t3",
+      "event": "reopen",
+      "from": "clip_ready",
+      "to": "drafted",
+      "note": "quote proof 2026-11-15: 'shot in one take' (card S2 and title) is in neither source"
+    },
+    {
+      "at": "2026-11-15T12:53:30Z",
+      "by": "t3",
+      "event": "record",
+      "section": "facts"
+    },
+    {
+      "at": "2026-11-15T12:53:30Z",
+      "by": "t3",
+      "event": "sent back for a fix",
+      "from": "drafted",
+      "to": "drafted",
+      "note": "round 1 of 2: S2 is unsupported: no source says one take; source 2: 'the confrontation was filmed in a matter of minutes'; S3 is unsupported: same as S2; the Checker's verdict is 'fail': S2 and the title S3 say the replacement was shot in one take; the sources say it was filmed in a matter of minutes, never one take."
+    },
+    {
+      "at": "2026-11-15T19:04:19Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "fact",
+        "highlight",
+        "title"
+      ],
+      "note": "fix: I replaced the unsupported \"one take\" claim in the card, the highlight and the title with source 2's exact wording (\"filmed in a matter of minutes\") and Ford being too sick for the duel."
+    },
+    {
+      "at": "2026-11-15T19:06:37Z",
+      "by": "checker",
+      "event": "record",
+      "section": "facts"
+    },
+    {
+      "at": "2026-11-15T19:06:37Z",
+      "by": "checker",
+      "event": "fixed",
+      "note": "passed fact_checked after 1 fix round(s)"
+    },
+    {
+      "at": "2026-11-15T19:06:37Z",
+      "by": "checker",
+      "event": "advance",
+      "from": "drafted",
+      "to": "fact_checked",
+      "note": "every statement proven by a quote found in its source"
+    },
+    {
+      "at": "2026-11-15T19:12:12Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "clip_path",
+        "clip_crop",
+        "duration",
+        "clip_source",
+        "clip_channel"
+      ],
+      "note": "cut 124.0s +9.0s from NA"
+    },
+    {
+      "at": "2026-11-15T19:12:12Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "callouts"
+      ],
+      "note": "emoji pin: Scripted fight"
+    },
+    {
+      "at": "2026-11-15T19:12:12Z",
+      "by": "maker",
+      "event": "advance",
+      "from": "fact_checked",
+      "to": "clip_ready",
+      "note": "The official Movieclips 'Sword vs. Gun' clip has the exact moment the card describes. At 2:04-2:08 the swordsman shows off with his blade, at 2:10 Indy watches, and by 2:12 the swordsman is down from "
+    },
+    {
+      "at": "2026-11-15T19:14:13Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "render"
+    },
+    {
+      "at": "2026-11-15T19:14:13Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "preflight"
+    },
+    {
+      "at": "2026-11-15T19:14:13Z",
+      "by": "renderer",
+      "event": "advance",
+      "from": "clip_ready",
+      "to": "rendered",
+      "note": "clip comes from 'NA', not an official studio or licensed channel; re-used uploads are the highest reuse risk; the presenter's face sits under YouTube's bottom text on a phone; picked by hand: the card has no backing evidence"
+    },
+    {
+      "at": "2026-11-15T19:15:04Z",
+      "by": "checker",
+      "event": "record",
+      "section": "qc"
+    },
+    {
+      "at": "2026-11-15T19:15:04Z",
+      "by": "checker",
+      "event": "sent back for a fix",
+      "from": "rendered",
+      "to": "clip_ready",
+      "note": "round 2 of 2: pin_ok: Is the emoji at the spot, small, off every face, and the label in a calm corner?; no_glitches: No glitches: no black frames, stretched picture, leftover logo, cut-off text or broken cutout?; Leftover source logo: a cut-off '90' ECLIPS' watermark sits in the black strip at the bottom-left of the movie clip in every frame (0.15s to 8.70s), together with a thin black bar under the picture."
+    },
+    {
+      "at": "2026-11-15T19:20:44Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "duration",
+        "clip_source",
+        "clip_channel"
+      ],
+      "note": "cut 126.1s +6.9s from Movieclips (official)"
+    },
+    {
+      "at": "2026-11-15T19:20:44Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "callouts"
+      ],
+      "note": "fix: I re-cut the official Movieclips clip so it starts on the swordsman's close-up (2:06.1 to 2:13.0). That cut now gets the Movieclips bottom trim, so the ECLIPS logo and the black bar should go. I also moved the ⚔️ onto his sword hand and hilt, below the crowd's faces, only during his opening flo"
+    },
+    {
+      "at": "2026-11-15T19:22:21Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "render"
+    },
+    {
+      "at": "2026-11-15T19:22:21Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "preflight"
+    },
+    {
+      "at": "2026-11-15T19:22:21Z",
+      "by": "renderer",
+      "event": "fixed",
+      "note": "passed rendered after 2 fix round(s)"
+    },
+    {
+      "at": "2026-11-15T19:22:21Z",
+      "by": "renderer",
+      "event": "advance",
+      "from": "clip_ready",
+      "to": "rendered",
+      "note": "the presenter's face sits under YouTube's bottom text on a phone; picked by hand: the card has no backing evidence"
+    },
+    {
+      "at": "2026-11-16T02:31:13Z",
+      "by": "checker",
+      "event": "record",
+      "section": "qc"
+    },
+    {
+      "at": "2026-11-16T02:31:13Z",
+      "by": "checker",
+      "event": "advance",
+      "from": "rendered",
+      "to": "qc_passed",
+      "note": "final look passed"
+    }
+  ],
+  "rescue": {
+    "rounds": 2,
+    "log": [
+      {
+        "at": "2026-11-15T12:53:30Z",
+        "gate": "fact check",
+        "by": "t3",
+        "problems": [
+          "S2 is unsupported: no source says one take; source 2: 'the confrontation was filmed in a matter of minutes'",
+          "S3 is unsupported: same as S2",
+          "the Checker's verdict is 'fail': S2 and the title S3 say the replacement was shot in one take; the sources say it was filmed in a matter of minutes, never one take."
+        ],
+        "hint": "The sources say the replacement was filmed in a matter of minutes, never one take. Suggested title: 'Indy Shot the Swordsman Because Harrison Ford Was Too Sick to Fight'; card ending: 'The replacement took only minutes to film.'"
+      },
+      {
+        "at": "2026-11-15T19:15:04Z",
+        "gate": "final look",
+        "by": "checker",
+        "problems": [
+          "pin_ok: Is the emoji at the spot, small, off every face, and the label in a calm corner?",
+          "no_glitches: No glitches: no black frames, stretched picture, leftover logo, cut-off text or broken cutout?",
+          "Leftover source logo: a cut-off '90' ECLIPS' watermark sits in the black strip at the bottom-left of the movie clip in every frame (0.15s to 8.70s), together with a thin black bar under the picture.",
+          "Pin off the spot: the crossed-swords emoji stays at a fixed screen position while the shot changes. At 2.00s it floats in the sky/palm area away from the swordsman, and at 4.50s it sits on the heads of the crowd at the left (it may touch a face) instead of on the swordsman doing his sword show.",
+          "The 'SCRIPTED FIGHT' label reads oddly over footage that is the unscripted replacement. The card's 'UNSCRIPTED' chip and the label send mixed messages."
+        ],
+        "hint": "Re-crop or zoom the movie clip slightly so the bottom black strip with the 'ECLIPS' watermark is fully gone (no logo, no black bar), and keep the swordsman and Indy in frame. Then re-place the pin for each shot: put the ⚔️ on the swordsman's sword or blade (off every face, not on the crowd heads) and only while he is on screen doing the flourish, and drop it before the cut if it can't follow the spot. Change the label to something that fits the moment, such as 'NO FIGHT' or 'SICK DAY' in a calm top corner, instead of 'SCRIPTED FIGHT'."
+      }
+    ],
+    "open": false,
+    "gate": "final look",
+    "max": 2,
+    "problems": [
+      "pin_ok: Is the emoji at the spot, small, off every face, and the label in a calm corner?",
+      "no_glitches: No glitches: no black frames, stretched picture, leftover logo, cut-off text or broken cutout?",
+      "Leftover source logo: a cut-off '90' ECLIPS' watermark sits in the black strip at the bottom-left of the movie clip in every frame (0.15s to 8.70s), together with a thin black bar under the picture.",
+      "Pin off the spot: the crossed-swords emoji stays at a fixed screen position while the shot changes. At 2.00s it floats in the sky/palm area away from the swordsman, and at 4.50s it sits on the heads of the crowd at the left (it may touch a face) instead of on the swordsman doing his sword show.",
+      "The 'SCRIPTED FIGHT' label reads oddly over footage that is the unscripted replacement. The card's 'UNSCRIPTED' chip and the label send mixed messages."
+    ],
+    "hint": "Re-crop or zoom the movie clip slightly so the bottom black strip with the 'ECLIPS' watermark is fully gone (no logo, no black bar), and keep the swordsman and Indy in frame. Then re-place the pin for each shot: put the ⚔️ on the swordsman's sword or blade (off every face, not on the crowd heads) and only while he is on screen doing the flourish, and drop it before the cut if it can't follow the spot. Change the label to something that fits the moment, such as 'NO FIGHT' or 'SICK DAY' in a calm top corner, instead of 'SCRIPTED FIGHT'.",
+    "at": "2026-11-15T19:15:04Z"
+  }
+}

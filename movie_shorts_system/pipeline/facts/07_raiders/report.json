@@ -1,0 +1,73 @@
+{
+  "id": "07_raiders",
+  "built_at": "2026-11-15T19:05:05Z",
+  "movie": "Raiders of the Lost Ark (1981)",
+  "statements": [
+    {
+      "id": "S1",
+      "part": "card",
+      "text": "In Raiders of the Lost Ark (1981), Indy shoots the swordsman because Harrison Ford had dysentery and could not film the scripted three-page whip fight.",
+      "must_prove": true
+    },
+    {
+      "id": "S2",
+      "part": "card",
+      "text": "The replacement was filmed in a matter of minutes.",
+      "must_prove": true
+    },
+    {
+      "id": "S3",
+      "part": "title",
+      "text": "The Raiders sword fight Harrison Ford was too sick to film",
+      "must_prove": true
+    },
+    {
+      "id": "S4",
+      "part": "take",
+      "text": "Ford was too sick to film the fight, so he improvised the most Indiana Jones moment in the franchise.",
+      "must_prove": false
+    },
+    {
+      "id": "S5",
+      "part": "take",
+      "text": "Sometimes the cheap answer is the best one.",
+      "must_prove": false
+    },
+    {
+      "id": "S6",
+      "part": "description",
+      "text": "Harrison Ford was too sick to shoot the scripted whip fight, so he asked Spielberg to let Indy just shoot the swordsman.",
+      "must_prove": false
+    },
+    {
+      "id": "S7",
+      "part": "description",
+      "text": "The rest took minutes.",
+      "must_prove": false
+    }
+  ],
+  "text_hash": "770551e9a2c18017",
+  "sources": [
+    {
+      "n": 1,
+      "url": "https://nofilmschool.com/raiders-of-the-lost-ark-swordfight-accident",
+      "file": "source1.txt",
+      "site": "nofilmschool.com",
+      "title": "One Sick Day, One Gunshot: How an Accident Created an Iconic Indiana Jones Moment",
+      "fetched_at": "2026-11-15T10:52:13Z",
+      "chars": 5822,
+      "sha256": "737c9abc061e2319"
+    },
+    {
+      "n": 2,
+      "url": "https://3dvf.com/en/harrison-ford-had-dysentery-so-he-shot-the-swordsman-instead-of-fighting-him/",
+      "file": "source2.txt",
+      "site": "3dvf.com",
+      "title": "Harrison Ford had dysentery, so he shot the swordsman instead of fighting him - 3DVF",
+      "fetched_at": "2026-11-15T10:52:14Z",
+      "chars": 4819,
+      "sha256": "830ff677664042de"
+    }
+  ],
+  "problems": []
+}

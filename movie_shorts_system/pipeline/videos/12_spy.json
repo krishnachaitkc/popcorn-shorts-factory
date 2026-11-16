@@ -1,0 +1,470 @@
+{
+  "id": "12_spy",
+  "status": "clip_ready",
+  "spare": true,
+  "content": {
+    "date": "2026-11-17",
+    "slot": "",
+    "movie": "Spy",
+    "year": "2015",
+    "fact": "In Spy (2015), Paul Feig wrote the rival spy part especially for Jason Statham. His direction: don't try to be funny, just play it dead straight.",
+    "highlight": "play it dead straight",
+    "title": "Statham was told not to be funny in Spy",
+    "comment": "Telling Jason Statham not to be funny is how you end up with the funniest guy in the movie. That straight face is doing all the heavy lifting.",
+    "emotion": "",
+    "background": "",
+    "clip_path": "clips/12_spy.mp4",
+    "clip_crop": "none",
+    "disclosure": "yes",
+    "notes": "scene: Rick Ford brags about his past missions to Susan Cooper",
+    "top_emoji": "😐",
+    "comment_emoji": "😂",
+    "duration": "6.5",
+    "fact_source_url": "https://gulfnews.com/amp/story/entertainment%2Fjason-statham-a-comedian-all-along-1.1532390",
+    "fact_source_2": "https://www.denofgeek.com/movies/paul-feig-interview-spy-statham-spider-man-the-future/",
+    "clip_source": "https://www.youtube.com/watch?v=oM6ytQLJJ2c&t=64s",
+    "description": "Feig says it was the first Crank movie that convinced him Statham was funny. Statham was a little nervous before shooting, so Feig promised he wouldn't make him look silly.",
+    "cta_caption": "",
+    "cta_emoji": "",
+    "outfit": "",
+    "slot_type": "proven",
+    "inspired_by": "https://www.youtube.com/shorts/J7gxYEEg2Xw",
+    "series": "on_set",
+    "callouts": "[{\"start\": 0.2, \"end\": 5.5, \"emoji\": \"😐\", \"at\": [192, 512], \"label\": \"STRAIGHT FACE\"}]",
+    "clip_channel": "Reels Bin"
+  },
+  "backing": {
+    "kind": "hit",
+    "ref": "https://www.youtube.com/shorts/J7gxYEEg2Xw",
+    "note": "Memelogyz: 22,000,000 views, 173.9x its median",
+    "source": "competitor_hit",
+    "score": 149.0,
+    "idea": "In Spy (2015), Jason Statham Was NOT Ready for Melissa McCarthy’s Improvised Line 😂",
+    "series_hint": "real_reaction",
+    "sources_agreeing": "1",
+    "x_median": 173.9
+  },
+  "checks": {
+    "facts": {
+      "verdict": "pass",
+      "method": "quote proof",
+      "problems": [],
+      "warnings": [],
+      "statements": [
+        {
+          "id": "S1",
+          "part": "card",
+          "text": "In Spy (2015), Paul Feig wrote the rival spy part especially for Jason Statham.",
+          "must_prove": true,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "In his new movie, Spy, written and directed by Bridesmaids’ Paul Feig, he’s scene-stealingly hilarious.",
+              "found": true
+            },
+            {
+              "source": 1,
+              "text": "Feig wrote the part especially for Statham.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "When I was writing this, I thought I need this kind of testosterone-laden rival spy for her. This is it. Finally, I can write something for Statham. I put it together for him, but then thought he’ll never do this.",
+              "found": true
+            }
+          ],
+          "note": "Source 1 proves Feig wrote the part especially for Statham; source 2 proves it was the rival spy part written for him."
+        },
+        {
+          "id": "S2",
+          "part": "card",
+          "text": "His direction: don't try to be funny, just play it dead straight.",
+          "must_prove": true,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "“Paul was saying, ‘Look, just don’t try and be funny. That’s not what I want,’” says Statham.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "Have fun with it, but you’ve got to play it dead straight.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S3",
+          "part": "title",
+          "text": "Statham was told not to be funny in Spy",
+          "must_prove": true,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 1,
+              "text": "“Paul was saying, ‘Look, just don’t try and be funny. That’s not what I want,’” says Statham.",
+              "found": true
+            },
+            {
+              "source": 2,
+              "text": "Have fun with it, but you’ve got to play it dead straight.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S4",
+          "part": "take",
+          "text": "Telling Jason Statham not to be funny is how you end up with the funniest guy in the movie.",
+          "must_prove": false,
+          "verdict": "opinion",
+          "quotes": [],
+          "note": "our take; source 1 backs the spirit (he's 'scene-stealingly hilarious'), states no new fact"
+        },
+        {
+          "id": "S5",
+          "part": "take",
+          "text": "That straight face is doing all the heavy lifting.",
+          "must_prove": false,
+          "verdict": "opinion",
+          "quotes": [],
+          "note": "our reaction, states no fact"
+        },
+        {
+          "id": "S6",
+          "part": "description",
+          "text": "Feig says it was the first Crank movie that convinced him Statham was funny.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 2,
+              "text": "But it was when I saw the first Crank movie that I was like, he’s funny.",
+              "found": true
+            }
+          ],
+          "note": ""
+        },
+        {
+          "id": "S7",
+          "part": "description",
+          "text": "Statham was a little nervous before shooting, so Feig promised he wouldn't make him look silly.",
+          "must_prove": false,
+          "verdict": "supported",
+          "quotes": [
+            {
+              "source": 2,
+              "text": "He was a little nervous right before we started, but I said I’m not going to make you look silly.",
+              "found": true
+            }
+          ],
+          "note": ""
+        }
+      ],
+      "fixable": true,
+      "fix_hint": "",
+      "sources": [
+        {
+          "n": 1,
+          "url": "https://gulfnews.com/amp/story/entertainment%2Fjason-statham-a-comedian-all-along-1.1532390",
+          "site": "gulfnews.com",
+          "sha256": "a1aa30ea6f3b1bd6",
+          "fetched_at": "2026-11-15T19:16:40Z"
+        },
+        {
+          "n": 2,
+          "url": "https://www.denofgeek.com/movies/paul-feig-interview-spy-statham-spider-man-the-future/",
+          "site": "denofgeek.com",
+          "sha256": "e92204487b82ffd1",
+          "fetched_at": "2026-11-15T19:16:41Z"
+        }
+      ],
+      "at": "2026-11-16T03:41:02Z",
+      "by": "checker"
+    }
+  },
+  "render": {},
+  "upload": {},
+  "metrics": {},
+  "rejected": null,
+  "history": [
+    {
+      "at": "2026-11-15T19:06:42Z",
+      "by": "planner",
+      "event": "create",
+      "to": "idea",
+      "note": "lead pool score 149"
+    },
+    {
+      "at": "2026-11-15T19:06:42Z",
+      "by": "planner",
+      "event": "edit",
+      "fields": [
+        "inspired_by"
+      ]
+    },
+    {
+      "at": "2026-11-15T19:15:59Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "fact",
+        "highlight",
+        "title",
+        "comment",
+        "description",
+        "series",
+        "fact_source_url",
+        "fact_source_2",
+        "top_emoji",
+        "comment_emoji",
+        "notes"
+      ],
+      "note": "written by the Maker"
+    },
+    {
+      "at": "2026-11-15T19:15:59Z",
+      "by": "maker",
+      "event": "advance",
+      "from": "idea",
+      "to": "drafted",
+      "note": "I couldn't prove the idea's claim that Statham was caught off guard by a line McCarthy improvised. No interview or article says it plainly. A Uproxx/HitFix headline quotes Statham saying \"48 out of 50"
+    },
+    {
+      "at": "2026-11-15T19:19:07Z",
+      "by": "checker",
+      "event": "record",
+      "section": "facts"
+    },
+    {
+      "at": "2026-11-15T19:19:07Z",
+      "by": "checker",
+      "event": "sent back for a fix",
+      "from": "drafted",
+      "to": "drafted",
+      "note": "round 1 of 3: S1 is unsupported: Both sources prove that Feig wrote the part especially for Statham, but neither one names the character Rick Ford.; the Checker's verdict is 'fail': S1 (fact card) names the character \"agent Rick Ford\", but neither source gives that name. Source 1 says only \"Feig wrote the part especially for Statham\" and calls him \"a chauvinistic English secret agent\". Source 2 says Feig \"put it together for him\" as a \"testosterone-laden rival spy\". The fact that Feig wrote the part for Statham is proven by both sources. The name Rick Ford is not, so the card does not pass as written. All other statements are supported or are opinion."
+    },
+    {
+      "at": "2026-11-16T03:40:27Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "fact"
+      ],
+      "note": "fix: Replaced the unsourced name \"agent Rick Ford\" in the fact card with \"the rival spy part\", which both sources support; nothing else needed to change."
+    },
+    {
+      "at": "2026-11-16T03:41:02Z",
+      "by": "checker",
+      "event": "record",
+      "section": "facts"
+    },
+    {
+      "at": "2026-11-16T03:41:02Z",
+      "by": "checker",
+      "event": "fixed",
+      "note": "passed fact_checked after 1 fix round(s)"
+    },
+    {
+      "at": "2026-11-16T03:41:02Z",
+      "by": "checker",
+      "event": "advance",
+      "from": "drafted",
+      "to": "fact_checked",
+      "note": "every statement proven by a quote found in its source"
+    },
+    {
+      "at": "2026-11-16T04:22:47Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "clip_path",
+        "clip_crop",
+        "duration",
+        "clip_source",
+        "clip_channel"
+      ],
+      "note": "cut 64.3s +6.5s from Reels Bin"
+    },
+    {
+      "at": "2026-11-16T04:22:47Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "callouts"
+      ],
+      "note": "emoji pin: Dead straight"
+    },
+    {
+      "at": "2026-11-16T04:22:47Z",
+      "by": "maker",
+      "event": "advance",
+      "from": "fact_checked",
+      "to": "clip_ready",
+      "note": "The 'Tough-Guy Monologue' clip from Spy shows exactly what the card describes. From 64.2 s to about 71 s there is one unbroken close-up of Statham delivering a ridiculous brag without a hint of a smil"
+    },
+    {
+      "at": "2026-11-16T05:18:01Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "render"
+    },
+    {
+      "at": "2026-11-16T05:18:01Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "preflight"
+    },
+    {
+      "at": "2026-11-16T05:18:01Z",
+      "by": "renderer",
+      "event": "advance",
+      "from": "clip_ready",
+      "to": "rendered",
+      "note": "clip comes from 'Reels Bin', not an official studio or licensed channel; re-used uploads are the highest reuse risk; the presenter's face sits under YouTube's bottom text on a phone"
+    },
+    {
+      "at": "2026-11-16T07:41:29Z",
+      "by": "checker",
+      "event": "record",
+      "section": "qc"
+    },
+    {
+      "at": "2026-11-16T07:41:29Z",
+      "by": "checker",
+      "event": "sent back for a fix",
+      "from": "rendered",
+      "to": "clip_ready",
+      "note": "round 1 of 3: nothing_hidden: Is nothing important under YouTube's buttons, title or progress bar (the drawn zones)?; The blue ON SET tab sits above the red dashed top safe line, inside the drawn top UI strip, so the phone's clock / YouTube's top icons can sit over it and clip it."
+    },
+    {
+      "at": "2026-11-16T09:29:02Z",
+      "by": "t3",
+      "event": "template fixed",
+      "note": "the final look's only problem was ours: the series tab sat under the phone's clock. The tab now sits inside the card; this round is given back"
+    },
+    {
+      "at": "2026-11-16T11:21:10Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "render"
+    },
+    {
+      "at": "2026-11-16T11:21:10Z",
+      "by": "renderer",
+      "event": "record",
+      "section": "preflight"
+    },
+    {
+      "at": "2026-11-16T11:21:10Z",
+      "by": "renderer",
+      "event": "fixed",
+      "note": "passed rendered after 0 fix round(s)"
+    },
+    {
+      "at": "2026-11-16T11:21:10Z",
+      "by": "renderer",
+      "event": "advance",
+      "from": "clip_ready",
+      "to": "rendered",
+      "note": "clip comes from 'Reels Bin', not an official studio or licensed channel; re-used uploads are the highest reuse risk; the presenter's face sits under YouTube's bottom text on a phone"
+    },
+    {
+      "at": "2026-11-16T12:31:38Z",
+      "by": "checker",
+      "event": "record",
+      "section": "qc"
+    },
+    {
+      "at": "2026-11-16T12:31:38Z",
+      "by": "checker",
+      "event": "sent back for a fix",
+      "from": "rendered",
+      "to": "clip_ready",
+      "note": "round 1 of 3: text_readable: Can every word on the card and the label be read on a phone, at a glance?; The \"DEAD STRAIGHT\" label is very small, in thin bold white on a near-black part of the clip, and it sits in the bottom-left corner. At 1.00s it is still fading in and looks dim. On a phone it can't be read at a glance.; The fact card is large and clear, so only the label is the problem."
+    },
+    {
+      "at": "2026-11-16T12:34:04Z",
+      "by": "maker",
+      "event": "edit",
+      "fields": [
+        "callouts"
+      ],
+      "note": "fix: I moved the pin to start at 0.2s so its label is fully visible by 1.0s, and I shortened the label to \"Straight face\" so it can render larger. The text, fact and clip are unchanged. I can't set the font size or the dark pill from here, so the renderer will need to handle that."
+    },
+    {
+      "at": "2026-11-16T12:55:52Z",
+      "by": "checker",
+      "event": "sent back for a fix",
+      "from": "clip_ready",
+      "to": "clip_ready",
+      "note": "round 1 of 3: The emoji pin has no position at all (x None, y None), so nothing in the clip guarantees it avoids the face. Ford's head sits in the middle of every frame from 0:00.00 to 0:06.00, so the pin will land on his face for the whole 0.2-5.5 s window.; The label itself fits the screen: across the pin window he talks with a flat, unsmiling mouth, deadpan, so the wording 'STRAIGHT FACE' is not the problem - the placement is.; Every frame is severely underexposed and crushed to dark red: his face is barely readable at 0:00.50, 0:02.00 and 0:03.50, so the deadpan expression the card is about is hard to see even before a pin is added."
+    }
+  ],
+  "rescue": {
+    "rounds": 1,
+    "log": [
+      {
+        "at": "2026-11-15T19:19:07Z",
+        "gate": "fact check",
+        "by": "checker",
+        "problems": [
+          "S1 is unsupported: Both sources prove that Feig wrote the part especially for Statham, but neither one names the character Rick Ford.",
+          "the Checker's verdict is 'fail': S1 (fact card) names the character \"agent Rick Ford\", but neither source gives that name. Source 1 says only \"Feig wrote the part especially for Statham\" and calls him \"a chauvinistic English secret agent\". Source 2 says Feig \"put it together for him\" as a \"testosterone-laden rival spy\". The fact that Feig wrote the part for Statham is proven by both sources. The name Rick Ford is not, so the card does not pass as written. All other statements are supported or are opinion."
+        ],
+        "hint": "Take the name \"Rick Ford\" out of S1, or add a source that names the character. Wording both sources support: \"In Spy (2015), Paul Feig wrote the part of a rival spy (a chauvinistic English secret agent) especially for Jason Statham.\" Source 1: \"Feig wrote the part especially for Statham.\" Source 2: \"I need this kind of testosterone-laden rival spy for her... Finally, I can write something for Statham. I put it together for him\"."
+      },
+      {
+        "at": "2026-11-16T07:41:29Z",
+        "gate": "final look",
+        "by": "checker",
+        "problems": [
+          "nothing_hidden: Is nothing important under YouTube's buttons, title or progress bar (the drawn zones)?",
+          "The blue ON SET tab sits above the red dashed top safe line, inside the drawn top UI strip, so the phone's clock / YouTube's top icons can sit over it and clip it."
+        ],
+        "hint": "Move the blue ON SET tab down so its whole box sits below the red dashed top line (the white fact card starts at that line), keeping the fact card, clip, comment card and pin exactly where they are; everything else is clear of the drawn zones."
+      },
+      {
+        "at": "2026-11-16T12:31:38Z",
+        "gate": "final look",
+        "by": "checker",
+        "problems": [
+          "text_readable: Can every word on the card and the label be read on a phone, at a glance?",
+          "The \"DEAD STRAIGHT\" label is very small, in thin bold white on a near-black part of the clip, and it sits in the bottom-left corner. At 1.00s it is still fading in and looks dim. On a phone it can't be read at a glance.",
+          "The fact card is large and clear, so only the label is the problem."
+        ],
+        "hint": "Make the pin label bigger and higher-contrast: larger font, a solid or semi-opaque dark pill with bright white text, and fully visible by 1.0s. Keep it in the calm bottom-left corner, off the face. The emoji and the rest of the layout are fine."
+      },
+      {
+        "at": "2026-11-16T12:55:52Z",
+        "gate": "clip check",
+        "by": "checker",
+        "problems": [
+          "The emoji pin has no position at all (x None, y None), so nothing in the clip guarantees it avoids the face. Ford's head sits in the middle of every frame from 0:00.00 to 0:06.00, so the pin will land on his face for the whole 0.2-5.5 s window.",
+          "The label itself fits the screen: across the pin window he talks with a flat, unsmiling mouth, deadpan, so the wording 'STRAIGHT FACE' is not the problem - the placement is.",
+          "Every frame is severely underexposed and crushed to dark red: his face is barely readable at 0:00.50, 0:02.00 and 0:03.50, so the deadpan expression the card is about is hard to see even before a pin is added."
+        ],
+        "hint": "Set explicit pin coordinates on empty background, not defaults: the dark patterned wall at the top-left and top-right of his head is clear in every frame from 0:00.00 to 0:05.50, so anchor the pin in a top corner there and confirm in a re-cut frame sheet that no pin pixel touches his head or shoulders. Also lift exposure/gain in the render - the shot needs to be brighter before the straight face reads on a phone screen."
+      }
+    ],
+    "open": true,
+    "gate": "clip check",
+    "max": 3,
+    "problems": [
+      "The emoji pin has no position at all (x None, y None), so nothing in the clip guarantees it avoids the face. Ford's head sits in the middle of every frame from 0:00.00 to 0:06.00, so the pin will land on his face for the whole 0.2-5.5 s window.",
+      "The label itself fits the screen: across the pin window he talks with a flat, unsmiling mouth, deadpan, so the wording 'STRAIGHT FACE' is not the problem - the placement is.",
+      "Every frame is severely underexposed and crushed to dark red: his face is barely readable at 0:00.50, 0:02.00 and 0:03.50, so the deadpan expression the card is about is hard to see even before a pin is added."
+    ],
+    "hint": "Set explicit pin coordinates on empty background, not defaults: the dark patterned wall at the top-left and top-right of his head is clear in every frame from 0:00.00 to 0:05.50, so anchor the pin in a top corner there and confirm in a re-cut frame sheet that no pin pixel touches his head or shoulders. Also lift exposure/gain in the render - the shot needs to be brighter before the straight face reads on a phone screen.",
+    "at": "2026-11-16T12:55:52Z",
+    "by_gate": {
+      "final look": 1,
+      "clip check": 1
+    },
+    "total": 3
+  }
+}
