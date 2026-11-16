@@ -356,12 +356,14 @@ def health_block():
 
 
 STEP_WORDS = {"maker.write": "wrote videos", "maker.fix": "fixed videos", "maker.clip": "picked clip moments",
+              "maker.pin": "placed an emoji pin on the cut", "checker.clip": "checked a cut and its pin",
               "maker.pick_review": "reviewed the picks", "checker.facts": "proved facts by quote",
               "checker.qc": "gave the final look", "commentator.brief": "wrote the morning brief",
               "commentator.midday": "wrote the midday note", "commentator.wrap": "wrote the day wrap",
               "commentator.ask": "answered a question"}
 
 NOW_WORDS = {"maker.write": "writing videos", "maker.fix": "fixing videos", "maker.clip": "picking clip moments",
+             "maker.pin": "placing the emoji pin on the cut", "checker.clip": "checking a cut and its pin",
              "maker.pick_review": "reviewing the picks", "checker.facts": "proving facts by quote",
              "checker.qc": "giving the final look"}
 

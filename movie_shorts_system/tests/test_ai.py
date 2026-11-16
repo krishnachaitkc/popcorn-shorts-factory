@@ -244,7 +244,8 @@ def test_the_conductor_repeats_ai_stages_while_work_remains(ws, monkeypatch):
     now = cd.now_ist().replace(hour=9, minute=0)
     cd.run("daily", now=now, runner=runner, health_check=False)
     cd.run("daily", now=now.replace(hour=10), runner=runner, health_check=False)
-    fix, facts = "ai.py maker.fix --budget 3300", "ai.py checker.facts --budget 3300"
+    budget = cd.AI_STAGE_SECONDS - 300
+    fix, facts = f"ai.py maker.fix --budget {budget}", f"ai.py checker.facts --budget {budget}"
     assert calls.count(facts) == 2 and calls.count(fix) == 2
     assert calls.index(fix) < calls.index(facts)
     assert {t for c, t in zip(calls, limits) if c.startswith("ai.py")} == {cd.AI_STAGE_SECONDS}
@@ -353,24 +354,145 @@ def test_a_moment_no_clip_shows_is_re_angled_not_searched_forever(ws):
     assert c["status"] == "drafted" and c["rescue"]["gate"] == "clip search" and ai.waiting_for_fix(c)
 
 
-def test_the_clip_check_passes_a_true_cut_and_sends_back_a_wrong_one(ws, monkeypatch):
-    import clip_finder
+def clip_card(ws, status="clip_ready"):
     card = idea_card()
     clip = ws / "clips" / f"{card['id']}.mp4"
-    clip.parent.mkdir(parents=True)
+    clip.parent.mkdir(parents=True, exist_ok=True)
     clip.write_bytes(b"x")
-    card["status"] = "clip_ready"
-    card["content"].update(clip_path=clip.as_posix(), callouts='{"emoji": "x", "label": "DOOR", "x": 0.5, "y": 0.5}')
+    card["status"] = status
+    card["content"].update(FIELDS)
+    card["checks"]["facts"] = {"verdict": "pass"}
+    card["content"].update(clip_path=clip.as_posix(), clip_source="https://www.youtube.com/watch?v=v1&t=3s",
+                           duration="6", notes="scene: Jack breaks the bathroom door",
+                           callouts='[{"emoji": "x", "label": "DOOR", "at": [480, 320], "start": 1, "end": 4}]')
+    pl.log(card, "checker", "advance", to="fact_checked")
     pl.save(card)
-    monkeypatch.setattr(clip_finder, "media_length", lambda v: 6.0)
-    monkeypatch.setattr(clip_finder, "sheet", lambda *a, **k: "cut_check.jpg")
-    out = ai.checker_clip(engine_fn=fake({"shows_moment": True, "pin_true": True, "problems": []}))
+    return card
+
+
+CLIP_PASS = {"shows_moment": True, "pin_true": True, "framing_ok": True, "cut_clean": True, "problems": []}
+PIN_OK = {"cut_ok": True, "pin": {"emoji": "🚪", "label": "THE DOOR", "x": 0.4, "y": 0.5, "start": 1.0, "end": 4.0}}
+
+
+@pytest.fixture
+def no_media(monkeypatch):
+    """The clip step without ffmpeg or YouTube: the cut writes a file, the sheets are names, the pin is kept."""
+    import callouts
+    import clip_finder
+    cuts = []
+
+    def cut(cid, vid, start, duration, by="maker", preview=False, frame=None):
+        cuts.append((vid, start, duration, frame))
+        card = pl.load(cid)
+        path = pl.ROOT / "clips" / f"{cid}.mp4"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"cut" * len(cuts))
+        pl.edit(card, {"clip_path": path.as_posix(), "duration": f"{duration:g}",
+                       "clip_source": f"https://www.youtube.com/watch?v={vid}&t={int(start)}s"}, by, note="cut")
+        pl.save(card)
+        return card
+
+    monkeypatch.setattr(clip_finder, "cut", cut)
+    monkeypatch.setattr(callouts, "sheet", lambda video, out, **k: Path(out))
+    monkeypatch.setattr(ai, "_settle_pin", lambda card, pin: ai.pin_json(pin))
+    return cuts
+
+
+def test_the_clip_check_passes_a_true_cut_and_sends_back_a_wrong_one(ws, no_media):
+    card = clip_card(ws)
+    out = ai.checker_clip(engine_fn=fake(CLIP_PASS))
     assert out[0]["result"] == "clip passed" and ai.clip_ok(pl.load(card["id"]))
     c = pl.load(card["id"])
-    c["content"]["callouts"] = '{"emoji": "x", "label": "CIGARETTE", "x": 0.5, "y": 0.5}'   # a new pin: checked again
+    c["content"]["callouts"] = '[{"emoji": "x", "label": "CIGARETTE", "at": [480, 320], "start": 1, "end": 4}]'
     pl.save(c)
-    assert not ai.clip_ok(pl.load(card["id"]))
-    out = ai.checker_clip(engine_fn=fake({"shows_moment": False, "pin_true": False,
-                                          "problems": ["no cigarette on screen"], "hint": "the car scene"}))
+    assert not ai.clip_ok(pl.load(card["id"]))                     # a new pin: checked again
+    out = ai.checker_clip(engine_fn=fake({**CLIP_PASS, "shows_moment": False, "problems": ["no cigarette on screen"],
+                                          "hint": "the car scene"}))
     c = pl.load(card["id"])
-    assert out[0]["result"] == "fix" and c["rescue"]["gate"] == "clip check" and ai.waiting_for_fix(c)
+    assert out[0]["result"] == "fix" and out[0]["redo"] == "clip" and c["status"] == "fact_checked"
+    assert c["rescue"]["gate"] == "clip check" and ai.waiting_for_fix(c)
+    assert ai.maker_fix(engine_fn=fake({"fields": {}, "note": "x"})) == []      # the clip step picks again, not a fix
+
+
+def test_a_re_cut_to_the_same_file_is_checked_again(ws, no_media):
+    card = clip_card(ws)
+    ai.checker_clip(engine_fn=fake(CLIP_PASS))
+    assert ai.clip_ok(pl.load(card["id"]))
+    clip = Path(pl.load(card["id"])["content"]["clip_path"])
+    clip.write_bytes(b"another cut, same name and pin")
+    assert not ai.clip_ok(pl.load(card["id"]))
+
+
+def test_only_a_wrong_pin_is_placed_again_on_the_same_cut(ws, no_media):
+    card = clip_card(ws)
+    ai.checker_clip(engine_fn=fake({**CLIP_PASS, "pin_true": False, "problems": ["the emoji is on the wall"]}))
+    c = pl.load(card["id"])
+    assert c["status"] == "clip_ready" and c["rescue"]["gate"] == "clip check"
+    calls = []
+    out = ai.maker_fix(engine_fn=fake(PIN_OK, calls))
+    c = pl.load(card["id"])
+    assert out[0]["result"] == "pin placed again" and "THE DOOR" in c["content"]["callouts"]
+    assert "the emoji is on the wall" in calls[0]["prompt"] and "grid" in calls[0]["prompt"]
+    assert not ai.waiting_for_fix(c) and not ai.clip_ok(c)          # the new pin goes through the clip check again
+
+
+def test_the_clip_step_picks_cuts_then_pins_on_the_cut(ws, no_media):
+    card = clip_card(ws, status="fact_checked")
+    folder = pl.PIPE / "clips" / card["id"]
+    folder.mkdir(parents=True)
+    (folder / "candidates.json").write_text(json.dumps({"candidates": [{"id": "v1", "title": "door scene"}]}),
+                                            encoding="utf-8")
+    calls = []
+
+    def answer(prompt):
+        if "## Task: pick the clip" in prompt:
+            return {"found": True, "video_id": "v1", "start": 12.5, "duration": 7, "frame": "wide", "why": "it is"}
+        return PIN_OK
+    out = ai.maker_clip(engine_fn=fake(answer, calls))
+    c = pl.load(card["id"])
+    assert out[0]["result"] == "clip_ready" and c["status"] == "clip_ready"
+    assert no_media == [("v1", 12.5, 7.0, "wide")]
+    assert "pin_grid.jpg" in calls[1]["prompt"] and json.loads(c["content"]["callouts"])[0]["label"] == "THE DOOR"
+
+
+def test_a_cut_the_maker_refuses_is_picked_again_then_searched_again(ws, no_media):
+    card = clip_card(ws, status="fact_checked")
+    folder = pl.PIPE / "clips" / card["id"]
+    folder.mkdir(parents=True)
+    (folder / "candidates.json").write_text(json.dumps({"candidates": [{"id": "v1", "title": "door scene"}]}),
+                                            encoding="utf-8")
+    calls = []
+
+    def answer(prompt):
+        if "## Task: pick the clip" in prompt:
+            return {"found": True, "video_id": "v1", "start": 3, "duration": 6, "why": "maybe"}
+        return {"cut_ok": False, "cut_problems": "Jack's head is cut off on the left", "pin": PIN_OK["pin"]}
+    assert ai.maker_clip(engine_fn=fake(answer, calls))[0]["result"] == "pick again"
+    assert pl.load(card["id"])["status"] == "fact_checked"
+    out = ai.maker_clip(engine_fn=fake(answer, calls))
+    assert "Jack's head is cut off" in calls[2]["prompt"]                # the next pick is told why
+    assert out[0]["result"] == "new search" and ai.clip_searches(pl.load(card["id"])) == 1
+
+
+def test_a_final_look_redo_sends_the_clip_back_through_the_clip_step(ws, no_media):
+    card = clip_card(ws)
+    c = pl.load(card["id"])
+    pl.fix_or_reject(c, "checker", "final look", "clip_ready", ["the swordsman is cut off at the right"])
+    pl.save(c)
+    out = ai.maker_fix(engine_fn=fake({"fields": {}, "note": "pick a wider shot", "redo": "clip"}))
+    c = pl.load(card["id"])
+    assert out[0]["result"] == "pick again" and c["status"] == "fact_checked"
+    assert "cut off at the right" in ai.clip_lessons(c)
+
+
+def test_a_hung_call_is_retried_at_once(ws):
+    import subprocess
+    tries = []
+
+    def engine(prompt, schema, setting, tools, timeout):
+        tries.append(timeout)
+        if len(tries) == 1:
+            raise subprocess.TimeoutExpired("claude", timeout)
+        return {"answer": "ok", "pictures": []}, 0.0
+    answer, _ = ai.call("commentator", "ask", "hi", ai.ASK_SCHEMA, engine_fn=engine)
+    assert answer["answer"] == "ok" and len(tries) == 2

@@ -34,6 +34,13 @@ What makes a video good here:
   a little funny, never mean. It may state an opinion, but any fact in it must also be in the sources.
 - **The description** is 1-2 sentences that add context the card did not have, not a copy of it.
 - **Series**: pick the one that fits best (on_set when nothing else fits).
+- **A proven pick copies a Short that already worked.** Its moment and its fact are the proven part: write
+  about that same moment, in our own words and proven by our own two sources, and find that same footage.
+- **The clip** is the fact's moment, never "a scene from the film": the viewer must see the thing the card
+  talks about. It plays as one small story (a beat of set-up, the action, the payoff), starts and ends on
+  shot changes, never cuts a line in half, and keeps everyone who matters fully in the frame.
+- **The emoji pin** sits on the exact thing the fact is about, while it is on screen there, and its 1-3 word
+  label is true of what is on screen. You place it on the cut itself, reading the position off a grid.
 - American English, American references. No "AI", "generated" or similar wording anywhere: the
   disclosure checkbox is handled by the uploader. No health, legal, money or political advice.
 - Read `knowledge/playbook.md` when a rule matters; rules we follow there are binding.

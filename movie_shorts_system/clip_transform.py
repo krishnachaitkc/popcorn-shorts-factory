@@ -57,17 +57,27 @@ def detect_crop(src, start, duration):
     return tuple(int(v) for v in matches[-1])
 
 
-def crop_to_aspect(box, aspect):
+def crop_to_aspect(box, aspect, x_pct=0.5):
+    """The largest window of `aspect` inside box; x_pct places it across the spare width (0 left, 1 right)."""
     x, y, w, h = box
     if w > h * aspect:
         nw = int(h * aspect)
-        x += (w - nw) // 2
+        x += int((w - nw) * min(1.0, max(0.0, x_pct)))
         w = nw
     elif h > w / aspect:
         nh = int(w / aspect)
         y += (h - nh) // 2
         h = nh
     return x, y, w, h
+
+
+def wide_fit(width, height):
+    """The whole picture at full width, centred, on a soft blurred copy of itself: nobody is cut off when the
+    people span more than a 3:2 window can hold."""
+    return [f"split=2[bgsrc][fgsrc];[bgsrc]scale={width}:{height}:force_original_aspect_ratio=increase,"
+            f"crop={width}:{height},boxblur=24:2,eq=brightness=-0.12[bg];"
+            f"[fgsrc]scale={width}:{height}:force_original_aspect_ratio=decrease[fg];"
+            f"[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1,fps=30"]
 
 
 def main():
@@ -81,6 +91,10 @@ def main():
     ap.add_argument("--trim-bottom-pct", type=float, default=0.0, help="Crop this fraction off the source bottom before the 3:2 crop")
     ap.add_argument("--trim-top-pct", type=float, default=0.0, help="Crop this fraction off the source top before the 3:2 crop (letterbox bar)")
     ap.add_argument("--crop-y-pct", type=float, default=0.5, help="Vertical center of the 3:2 crop, 0=top, 1=bottom")
+    ap.add_argument("--crop-x-pct", type=float, default=0.5,
+                    help="Where the 3:2 window sits across a wider picture: 0=left edge, 0.5=centre, 1=right edge")
+    ap.add_argument("--fit", default="fill", choices=("fill", "wide"),
+                    help="fill: crop to 3:2 (default); wide: the whole picture, with soft blurred bands above and below")
     ap.add_argument("--trim-final-bottom-pct", type=float, default=0.0, help="Crop this fraction off the final 3:2 frame, e.g. 0.05 to remove a bottom watermark")
     ap.add_argument("--crop-box", default=None, help="Exact source crop as x,y,w,h, e.g. 0,560,1080,500 for the movie area")
     ap.add_argument("--auto-crop", action="store_true", help="Detect and remove baked-in black bars before the 3:2 crop")
@@ -109,6 +123,7 @@ def main():
     if args.mirror:
         vf.append("hflip")
     crop_y = min(1.0, max(0.0, args.crop_y_pct))
+    crop_x = min(1.0, max(0.0, args.crop_x_pct))
     box = None
     if args.crop_box:
         try:
@@ -119,12 +134,15 @@ def main():
         detected = detect_crop(src, args.start, args.duration)
         if detected:
             cw, ch, cx, cy = detected
-            box = crop_to_aspect((cx, cy, cw, ch), args.width / args.height)
+            box = (cx, cy, cw, ch) if args.fit == "wide" else crop_to_aspect((cx, cy, cw, ch), args.width / args.height,
+                                                                              args.crop_x_pct)
             print(f"auto-crop: {detected} -> {box}", flush=True)
 
     if box:
         bx, by, bw, bh = box
-        vf += [f"crop={bw}:{bh}:{bx}:{by}", f"scale={args.width}:{args.height}", "setsar=1", "fps=30"]
+        vf.append(f"crop={bw}:{bh}:{bx}:{by}")
+        vf += wide_fit(args.width, args.height) if args.fit == "wide" else [
+            f"scale={args.width}:{args.height}", "setsar=1", "fps=30"]
         if args.trim_final_bottom_pct > 0:
             keep = max(0.7, 1.0 - args.trim_final_bottom_pct)
             vf.append(f"crop={args.width}:{args.height}*{keep:.4f}:0:0")
@@ -133,9 +151,10 @@ def main():
         if args.trim_bottom_pct > 0 or args.trim_top_pct > 0:
             keep = max(0.5, 1.0 - args.trim_bottom_pct - args.trim_top_pct)
             vf.append(f"crop=iw:ih*{keep:.4f}:0:ih*{args.trim_top_pct:.4f}")
-        vf += [
+        # (the window's x was always 0 until 2026-11-16: the right side of every such clip was cut off)
+        vf += wide_fit(args.width, args.height) if args.fit == "wide" else [
             f"scale={args.width}:{args.height}:force_original_aspect_ratio=increase",
-            f"crop={args.width}:{args.height}:0:(ih-{args.height})*{crop_y:.4f}",
+            f"crop={args.width}:{args.height}:(iw-{args.width})*{crop_x:.4f}:(ih-{args.height})*{crop_y:.4f}",
             "setsar=1",
             "fps=30",
         ]

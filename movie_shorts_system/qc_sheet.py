@@ -35,6 +35,8 @@ QUESTIONS = {
     "nothing_hidden": "Is nothing important under YouTube's buttons, title or progress bar (the drawn zones)?",
     "pin_ok": "Is the emoji at the spot, small, off every face, the label true of what is on screen (nothing "
               "the clip does not show), and in a calm corner?",
+    "framed_ok": "Is everyone who matters fully in the clip (no face or head cut off by its edge), and does the "
+                 "clip start and end cleanly (no split-second of another shot)?",
     "reaction_fits": "Does the presenter's reaction fit what happens in the clip?",
     "no_glitches": "No glitches: no black frames, stretched picture, leftover logo, cut-off text or broken cutout?",
     "worth_sharing": "Would a movie fan send this to a friend?",

@@ -71,7 +71,16 @@ def keywords(content):
     return out
 
 
-def queries(content, scene="", wide=False):
+def ref_words(title, movie=""):
+    """The proven Short's title as a search: its words without hashtags, emoji, the year or the film's name
+    (they name the moment: "the rewind handshake", "the prop gun in his pants")."""
+    t = re.sub(r"#\w+|\(\d{4}\)|[^\w\s'.-]", " ", title or "")
+    film = {w.lower() for w in re.findall(r"\w+", movie or "")}
+    kept = [w for w in t.split() if w.lower() not in film and w.lower() not in STOP and len(w) > 2]
+    return " ".join(kept[:8])
+
+
+def queries(content, scene="", wide=False, ref_title=""):
     """The scene as seen on screen (the Maker's words) first, then the fact's words, then the film's
     official clips in general: a 'how they did it' fact often uses words the scene's title never has.
     After a miss (`wide`), more angles: the lines said in it, plain 'scene' searches, extended and
@@ -79,6 +88,9 @@ def queries(content, scene="", wide=False):
     movie, year, hl = content.get("movie", ""), content.get("year", ""), content.get("highlight", "")
     key = " ".join(sorted(keywords(content), key=lambda w: -keywords(content)[w])[:3])
     out = [f"{movie} {year} movie clip {scene}".strip()] if scene else []
+    rw = ref_words(ref_title, movie)
+    if rw:                              # the proven Short names its moment: search for that first
+        out += [f"{movie} {rw} scene", f"{movie} {year} {rw}"]
     out += [f"{movie} {year} {hl} scene".strip(), f"{movie} {year} movie clip {key}".strip(),
             f"{movie} {year} movie clip", f"{movie} official clip {key}".strip()]
     if wide:
@@ -99,9 +111,9 @@ def official(channel, channel_id, verified):
     return (channel or "").strip().lower() in names and str(verified) == "True"
 
 
-def search(content, per_query=12, scene="", wide=False):
+def search(content, per_query=12, scene="", wide=False, ref_title=""):
     seen, found = set(), []
-    for q in queries(content, scene, wide):
+    for q in queries(content, scene, wide, ref_title):
         for line in ytdlp(["--flat-playlist", "--print",
                            "%(id)s\t%(channel)s\t%(channel_id)s\t%(channel_is_verified)s\t%(duration)s\t"
                            "%(view_count)s\t%(title)s", f"ytsearch{per_query}:{q}"], timeout=90):
@@ -232,8 +244,7 @@ def moments(cues, keys, window=8.0, top=3):
 def subtitles(vid, folder):
     ytdlp(["--skip-download", "--write-subs", "--write-auto-subs", "--sub-langs", "en.*,en", "--sub-format", "vtt",
            "-o", str(folder / f"{vid}.%(ext)s"), f"https://www.youtube.com/watch?v={vid}"], timeout=120)
-    files = sorted(folder.glob(f"{vid}*.vtt"), key=lambda p: ("orig" in p.name or "-" in p.stem.split(".")[-1], p.name))
-    return parse_vtt(files[0].read_text(encoding="utf-8", errors="replace")) if files else []
+    return cues_for(folder, vid)
 
 
 # ---------------------------------------------------------------- frame sheets
@@ -303,7 +314,10 @@ def find(cid, top_n=TOP_N, scene=""):
     misses = sum(1 for h in card.get("history") or []
                  if h.get("event") == "no clip" or h.get("note") == "no clip shows it: a new search")
     wide = misses > 0                               # a miss: search wider and give the Maker more to look at
-    ranked = rank(search(content, scene=scene, wide=wide), content, scene)
+    import scout
+    ref = scout.reference(cid) if content.get("inspired_by") else None   # the proven Short: our map to the moment
+    ref_title = (ref or {}).get("title", "")
+    ranked = rank(search(content, scene=scene, wide=wide, ref_title=ref_title), content, scene)
     keys = keywords(content)
     top_n = top_n + 2 if wide else top_n
     # The official clips first, plus the 2 best other uploads of the film: when no official clip shows the
@@ -325,9 +339,9 @@ def find(cid, top_n=TOP_N, scene=""):
                 if close:
                     c["sheets"].append({"name": close, "what": f"{m['start']}-{m['end']} s, every 0.5 s: "
                                                                 f"{', '.join(m['words'])}"})
-    result = {"id": cid, "found_at": pl.now(), "queries": queries(content, scene), "scene": scene, "keywords": keys,
-              "candidates": (picks + [c for c in ranked if c not in picks])[:12], "wide": wide,
-              "has_official": any(c["official"] for c in picks)}
+    result = {"id": cid, "found_at": pl.now(), "queries": queries(content, scene, wide, ref_title), "scene": scene,
+              "keywords": keys, "candidates": (picks + [c for c in ranked if c not in picks])[:12], "wide": wide,
+              "has_official": any(c["official"] for c in picks), "reference": ref}
     (folder / "candidates.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     return result
 
@@ -360,15 +374,51 @@ def top_bar(video, start, duration):
     return round(y / int(height), 4) if height.isdigit() and int(height) else 0.0
 
 
-def cut(cid, vid, start, duration, by="maker", preview=False):
+def cues_for(folder, vid):
+    """The spoken lines of a downloaded candidate (its saved subtitles), [] when it has none."""
+    files = sorted(folder.glob(f"{vid}*.vtt"), key=lambda p: ("orig" in p.name or "-" in p.stem.split(".")[-1], p.name))
+    return parse_vtt(files[0].read_text(encoding="utf-8", errors="replace")) if files else []
+
+
+def plan_cut(cid, vid, start, duration, frame=None):
+    """Measure the cut on the downloaded footage before making it: ends on shot changes and never mid-line, and
+    a window that keeps the people in. frame: None/"auto" (measured), "wide" (the whole picture) or 0-1 (the
+    window's place across a wide picture). Returns the plan; the notes say what moved and why."""
+    import scout
+    folder = CLIPS / cid
+    low = download_low(vid, folder)
+    plan = {"start": float(start), "duration": float(duration), "notes": [], "fit": "fill", "x": 0.5, "shots": []}
+    if not low:
+        plan["notes"].append("the footage could not be measured (download failed): cut as asked, centred")
+        return plan
+    cuts = scout.shots(low, max(0.0, start - 1.5), start + duration + 2.5)
+    plan["start"], plan["duration"], notes = scout.snap(float(start), float(duration), cuts, cues_for(folder, vid))
+    plan["notes"] += notes
+    plan["shots"] = [round(c - plan["start"], 2) for c in cuts if plan["start"] + 0.2 < c < plan["start"] + plan["duration"]]
+    if isinstance(frame, (int, float)) and not isinstance(frame, bool):
+        plan.update(fit="fill", x=min(1.0, max(0.0, float(frame))))
+        plan["notes"].append(f"window placed by the Maker at {plan['x']:.2f} across")
+    elif frame == "wide":
+        plan.update(fit="wide")
+        plan["notes"].append("the whole picture, by the Maker")
+    else:
+        box = scout.picture_box(low, plan["start"], plan["duration"])
+        fr = scout.framing(box, scout.people(low, plan["start"], plan["duration"], box))
+        plan.update(fit=fr["fit"], x=fr["x"])
+        plan["notes"].append(fr["why"])
+    return plan
+
+
+def cut(cid, vid, start, duration, by="maker", preview=False, frame=None):
     card = pl.load(cid)
-    data = json.loads((CLIPS / cid / "candidates.json").read_text(encoding="utf-8")) \
-        if (CLIPS / cid / "candidates.json").exists() else {"candidates": []}
+    data = json.loads((CLIPS / cid / "candidates.json").read_text(encoding="utf-8"))         if (CLIPS / cid / "candidates.json").exists() else {"candidates": []}
     cand = next((c for c in data["candidates"] if c["id"] == vid), None)
     if not cand:
         raise pl.CardError(f"{vid} is not among {cid}'s candidates; run find first")
     if not 4 <= duration <= 10:
         raise pl.CardError("a clip is 4 to 10 seconds")
+    plan = plan_cut(cid, vid, start, duration, frame)
+    start, duration = plan["start"], plan["duration"]
     out = Path("clips") / ("_preview" if preview else "") / f"{cid}.mp4"
     (ROOT / out).parent.mkdir(parents=True, exist_ok=True)
     trim = CFG.get("official_clip_channels", {}).get("trim_bottom", {}).get(cand["channel"], 0)
@@ -381,16 +431,19 @@ def cut(cid, vid, start, duration, by="maker", preview=False):
         framing = ["--trim-top-pct", f"{bar + 0.005 if bar else 0:.4f}", "--trim-bottom-pct", f"{cut_pct}"]
     else:
         framing = ["--auto-crop"]
+    framing += ["--crop-x-pct", f"{plan['x']:.3f}", "--fit", plan["fit"]]
     run = subprocess.run([sys.executable, str(ROOT / "clip_transform.py"), "--input", cand["url"], "--out", str(out),
                           "--start", f"{start}", "--duration", f"{duration}", *framing],
                          cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
     if run.returncode != 0 or not (ROOT / out).exists():
         raise pl.CardError(f"clip_transform failed: {(run.stderr or run.stdout)[-400:]}")
+    (CLIPS / cid / "cut.json").write_text(json.dumps({"video": vid, **plan}, indent=2), encoding="utf-8")
     if preview:
         return ROOT / out
     pl.edit(card, {"clip_path": out.as_posix(), "clip_crop": "none", "duration": f"{duration:g}",
                    "clip_source": f"{cand['url']}&t={int(start)}s", "clip_channel": cand["channel"]}, by,
-            note=f"cut {start}s +{duration}s from {cand['channel']}" + (" (official)" if cand["official"] else ""))
+            note=(f"cut {start}s +{duration}s from {cand['channel']}" + (" (official)" if cand["official"] else "")
+                  + (": " + "; ".join(plan["notes"]) if plan["notes"] else ""))[:300])
     pl.save(card)
     return card
 
@@ -407,6 +460,7 @@ def main(argv=None):
     p.add_argument("--start", type=float, required=True)
     p.add_argument("--duration", type=float, required=True)
     p.add_argument("--by", default="maker")
+    p.add_argument("--frame", default=None, help="auto (default), wide, or 0-1: the window's place across")
     p.add_argument("--preview", action="store_true", help="write clips/_preview/<id>.mp4; leave the card alone")
     p = sub.add_parser("close")
     p.add_argument("ref")
@@ -433,7 +487,8 @@ def main(argv=None):
         elif args.cmd == "close":
             print(f"Close sheet: {close(cid, args.video, args.start, args.end)}")
         else:
-            made = cut(cid, args.video, args.start, args.duration, args.by, args.preview)
+            frame = float(args.frame) if args.frame and args.frame.replace(".", "", 1).isdigit() else args.frame
+            made = cut(cid, args.video, args.start, args.duration, args.by, args.preview, frame)
             if args.preview:
                 print(f"Preview clip (card unchanged): {made}")
             else:

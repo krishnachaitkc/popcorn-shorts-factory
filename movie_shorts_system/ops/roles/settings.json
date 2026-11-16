@@ -1,17 +1,17 @@
 {
   "commentator": {
     "engine": "openbot",
-    "model": "deepseek/deepseek-v4-pro",
+    "model": "claude-opus-5-5",
     "effort": "high"
   },
   "checker": {
-    "engine": "commandcode",
-    "model": "deepseek/deepseek-v4.1-flash",
+    "engine": "claude",
+    "model": "claude-opus-5-5",
     "effort": "high"
   },
   "maker": {
-    "engine": "commandcode",
-    "model": "deepseek/deepseek-v4.1-flash",
+    "engine": "claude",
+    "model": "claude-opus-5-5",
     "effort": "high"
   }
 }

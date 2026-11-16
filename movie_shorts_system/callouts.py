@@ -413,6 +413,77 @@ def frame(callouts, t):
     return img.resize((CW, CH), Image.LANCZOS)
 
 
+def _grab(video, t):
+    """One 960x640 frame of the cut clip at t seconds (None past its end)."""
+    import io
+    run = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.2f}", "-i", str(video), "-frames:v", "1",
+                          "-vf", f"scale={CW}:{CH}", "-f", "image2pipe", "-vcodec", "png", "-"],
+                         capture_output=True, timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    return Image.open(io.BytesIO(run.stdout)).convert("RGBA") if run.stdout else None
+
+
+def _draw_grid(img):
+    """A light 10x10 grid numbered in tenths, so a position can be read off the frame as x, y (0-1)."""
+    d = ImageDraw.Draw(img)
+    fnt = ImageFont.truetype(F_BOLD, 22)
+    for k in range(1, 10):
+        x, y = CW * k / 10, CH * k / 10
+        for line in (((x, 0), (x, CH)), ((0, y), (CW, y))):
+            d.line(line, fill=(0, 0, 0, 120), width=3)
+            d.line(line, fill=(255, 255, 255, 150), width=1)
+        for (tx, ty), text in (((x + 3, 2), f".{k}"), ((3, y + 1), f".{k}")):
+            d.rectangle((tx - 2, ty, tx + 30, ty + 24), fill=(0, 0, 0, 150))
+            d.text((tx, ty), text, font=fnt, fill=(255, 230, 80, 255))
+
+
+def sheet(video, out, calls=None, grid=False, step=0.5, cols=3, width=480):
+    """The cut clip as it will be seen: a frame every `step` seconds, each stamped with its time. With `grid`, a
+    10x10 grid in tenths (where the Maker reads a pin's x and y); with `calls`, the pins drawn exactly as they
+    will render (what the Checker judges). Returns the path, or None when no frame could be read."""
+    import clip_finder
+    length = clip_finder.media_length(video)
+    times = [round(i * step, 2) for i in range(int(max(0.0, length - 0.05) / step) + 1)]
+    tiles = []
+    for t in times:
+        img = _grab(video, t)
+        if img is None:
+            continue
+        if calls:
+            img.alpha_composite(frame(calls, t))
+        if grid:
+            _draw_grid(img)
+        img = img.convert("RGB").resize((width, round(width * CH / CW)), Image.LANCZOS)
+        d = ImageDraw.Draw(img)
+        fnt = ImageFont.truetype("C:/Windows/Fonts/consolab.ttf", 20)
+        box = d.textbbox((width - 80, 6), f"{t:4.1f}s", font=fnt)
+        d.rectangle((box[0] - 5, box[1] - 4, box[2] + 5, box[3] + 4), fill=(0, 0, 0))
+        d.text((width - 80, 6), f"{t:4.1f}s", font=fnt, fill=(255, 212, 0))
+        tiles.append(img)
+    if not tiles:
+        return None
+    w, h, gap = tiles[0].width, tiles[0].height, 6
+    rows = math.ceil(len(tiles) / cols)
+    out_img = Image.new("RGB", (cols * (w + gap) - gap, rows * (h + gap) - gap), (16, 18, 22))
+    for i, tile in enumerate(tiles):
+        out_img.paste(tile, ((i % cols) * (w + gap), (i // cols) * (h + gap)))
+    out = Path(out)
+    out_img.save(out, quality=85)
+    return out
+
+
+def end_at_shot(calls, shot_times, min_show=1.2):
+    """A pin never stays on after its shot changes (the thing it points at is gone): its end comes forward to
+    the next shot change, unless that would show it for under min_show seconds."""
+    for c in calls:
+        if not c.get("emoji"):
+            continue
+        s, e = float(c["start"]), float(c["end"])
+        nxt = [t for t in shot_times if s + min_show <= t < e]
+        if nxt:
+            c["end"] = round(nxt[0] - 0.05, 2)
+    return calls
+
+
 def build(callouts, duration, fps, out_dir=None):
     """Transparent 960x640 track with every callout of one video; cached by content."""
     out_dir = Path(out_dir or ROOT / "assets" / "callouts")

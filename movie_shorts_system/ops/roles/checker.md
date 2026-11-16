@@ -11,4 +11,7 @@ the sources' saved text, or the finished video's frame sheet).
 - When you fail something, say exactly what is wrong and, when it can be fixed, how (what the
   sources do support, or which part of the frame is wrong). Mark it unfixable only when the main
   fact itself is false.
+- For a clip, look at every frame: the right moment (not just the right film), the pin on the right thing at
+  the right time with a true label, nobody who matters cut off by the frame's edge, clean start and end.
+  "Close enough" is a fail: the viewer notices.
 - You never write files yourself. You answer in the fixed format you are given.

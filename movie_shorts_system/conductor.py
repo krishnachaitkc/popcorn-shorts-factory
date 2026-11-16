@@ -46,7 +46,9 @@ _CON = Path(PY).with_name("python.exe")
 PY_CONSOLE = str(_CON) if _CON.exists() else PY   # stages run as python.exe in a hidden console, never pythonw
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 TASK_FOLDER = "Popcorn Buddies"
-AI_STAGE_SECONDS = 3600   # an AI stage's limit; ai.py starts no call that could outlast it, so none is cut off
+# An AI stage's limit: only a guard against a hung run. Every video of a stage is worked in the same run (a clip
+# pick is about 5 minutes on Opus 5.5), and ai.py starts no call that could outlast it, so none is cut off.
+AI_STAGE_SECONDS = 6 * 3600
 
 
 @dataclass
