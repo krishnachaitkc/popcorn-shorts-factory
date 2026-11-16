@@ -304,12 +304,6 @@ def place(calls, grab, blocked=()):
         faces = [b for g in grays for b in _faces(g.astype(np.uint8))]
         half = float(c.get("size", 72)) / 2 + 8
         ax, ay = float(c["at"][0]), float(c["at"][1])
-        for fx0, fy0, fx1, fy1 in faces:
-            if _overlap((ax - half, ay - half, ax + half, ay + half), (fx0, fy0, fx1, fy1)):
-                left, right = fx0 - half - 6, fx1 + half + 6
-                options = [x for x in (left, right) if half <= x <= CW - half]
-                if options:
-                    ax = min(options, key=lambda x: abs(x - ax))
         for bx0, by0, bx1, by1 in blocked:
             if not _overlap((ax - half, ay - half, ax + half, ay + half), (bx0, by0, bx1, by1)):
                 continue
@@ -317,6 +311,12 @@ def place(calls, grab, blocked=()):
                 ay = by1 + half + 6 if by0 <= 0 else by0 - half - 6
             elif bx0 - half - 6 >= half:                   # out from under YouTube's buttons, to the left
                 ax = bx0 - half - 6
+        for fx0, fy0, fx1, fy1 in faces:                   # then off every face (sideways keeps it in the clear
+            if _overlap((ax - half, ay - half, ax + half, ay + half), (fx0, fy0, fx1, fy1)):   # rows above)
+                left, right = fx0 - half - 6, fx1 + half + 6
+                options = [x for x in (left, right) if half <= x <= CW - half]
+                if options:
+                    ax = min(options, key=lambda x: abs(x - ax))
         c["at"] = [round(ax), round(ay)]
         if c.get("label") and (c.get("label_at") in (None, "", "auto")):
             w, h = label_size(c)
@@ -447,6 +447,11 @@ def sheet(video, out, calls=None, grid=False, step=0.5, cols=3, width=480):
     import clip_finder
     length = clip_finder.media_length(video)
     times = [round(i * step, 2) for i in range(int(max(0.0, length - 0.05) / step) + 1)]
+    for c in calls or []:                          # every pin shows on the sheet, however short it is
+        if c.get("emoji"):
+            s, e = float(c["start"]), float(c["end"])
+            times += [round(s + (e - s) * k, 2) for k in (0.4, 0.8) if s + (e - s) * k < length]
+    times = sorted(set(times))
     tiles, strip = [], 28                 # the time sits on a strip above the frame, never over a label
     try:
         fnt = ImageFont.truetype("C:/Windows/Fonts/consolab.ttf", 20)
@@ -491,6 +496,8 @@ def end_at_shot(calls, shot_times, lead=0.3):
         nxt = [t for t in shot_times if s < t < e]
         if nxt:
             c["end"] = round(nxt[0] - 0.05, 2)
+        if float(c["end"]) - s < 1.2:                 # a short shot: emoji and label pop in together, at once
+            c["delay"], c["label_delay"] = 0.0, 0.05
     return calls
 
 

@@ -62,6 +62,7 @@ def test_a_pin_is_gone_by_the_next_shot_change_however_short_that_leaves_it():
     calls = [{"emoji": "x", "start": 0.5, "end": 5.0}, {"emoji": "y", "start": 6.8, "end": 7.8}]
     callouts.end_at_shot(calls, [3.0, 6.77, 7.5])
     assert calls[0]["end"] == 2.95 and (calls[1]["start"], calls[1]["end"]) == (6.8, 7.45)
+    assert calls[1]["label_delay"] == 0.05 and "label_delay" not in calls[0]   # a short pin shows its label at once
 
 
 def test_the_proven_shorts_title_leads_the_search():
@@ -93,7 +94,7 @@ def test_the_cut_sheet_shows_every_half_second_with_the_pin(two_shots, tmp_path)
     out = callouts.sheet(two_shots, tmp_path / "check.jpg", calls=pin, cols=4, width=240)
     from PIL import Image
     img = Image.open(out)
-    assert img.size == (4 * 240 + 3 * 6, 2 * (160 + 28) + 6)          # 8 frames, 0.0 to 3.5 s, a time strip each
+    assert img.size == (4 * 240 + 3 * 6, 3 * (160 + 28) + 2 * 6)      # 8 half-second frames + 2 inside the pin
     grid = callouts.sheet(two_shots, tmp_path / "grid.jpg", grid=True)
     assert grid and Path(grid).exists()
 
@@ -146,3 +147,24 @@ def test_the_start_never_reaches_back_into_the_previous_shot_or_far_past_the_pic
 def test_a_start_moved_past_a_line_lands_on_the_shot_change_after_it():
     start, _, _ = scout.snap(30.0, 6.0, [29.6, 31.9], [{"start": 29.0, "end": 31.5, "text": "x"}])
     assert start == 31.9                                              # not 0.3 s of a shot before the cut
+
+
+def test_the_whole_picture_framing_renders_soft_bands_not_black_bars(tmp_path):
+    src = tmp_path / "scope.mp4"                                     # a 2.39 film letterboxed in 16:9
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=red:s=1920x804:d=2:r=30",
+                    "-vf", "pad=1920:1080:0:138:black", "-pix_fmt", "yuv420p", str(src)], check=True)
+    out = tmp_path / "wide.mp4"
+    subprocess.run([sys.executable, str(Path(clip_transform.__file__)), "--input", str(src), "--out", str(out),
+                    "--start", "0.2", "--duration", "1", "--auto-crop", "--fit", "wide", "--look", "none"],
+                   check=True, capture_output=True)
+    img = callouts._grab(out, 0.5).convert("RGB")
+    assert img.size == (960, 640)
+    band, picture = img.getpixel((480, 20)), img.getpixel((480, 320))
+    assert picture[0] > 180 and band[0] > 120                         # the band is the blurred film, not black
+
+
+def test_a_pin_frame_is_on_the_sheet_however_short_the_pin(two_shots, tmp_path):
+    pin = [{"emoji": "🚪", "label": "BOX", "at": [200, 300], "start": 1.1, "end": 1.4}]
+    out = callouts.sheet(two_shots, tmp_path / "check.jpg", calls=pin, cols=4, width=240)
+    from PIL import Image
+    assert Image.open(out).size[1] == 3 * (160 + 28) + 2 * 6          # 8 half-second frames + 2 inside the pin

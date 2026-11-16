@@ -431,6 +431,10 @@ def cut(cid, vid, start, duration, by="maker", preview=False, frame=None):
         # both bars and the logo go, nothing is stretched.
         bar = top_bar(CLIPS / cid / f"{vid}.mp4", start, duration)
         cut_pct = round(max(trim, bar + 0.01), 4)
+        import scout
+        w, h = scout.video_size(CLIPS / cid / f"{vid}.mp4")
+        if w and h and bar < 0.45:                  # (the logo in the bottom bar fools cropdetect)
+            plan["aspect"] = round(w / (h * (1 - 2 * bar)), 3)
         framing = ["--trim-top-pct", f"{bar + 0.005 if bar else 0:.4f}", "--trim-bottom-pct", f"{cut_pct}"]
     else:
         framing = ["--auto-crop"]

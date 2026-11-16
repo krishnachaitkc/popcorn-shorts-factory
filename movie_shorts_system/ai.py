@@ -1063,6 +1063,9 @@ def _settle_pin(card, pin):
     return json.dumps(calls, ensure_ascii=False)
 
 
+MIN_PIN = 0.6          # seconds a pin must show (it ends at its shot's change; shorter is a flash)
+
+
 def place_pin(card, engine_fn=None, lessons=""):
     """The pin, placed on the cut itself: the Maker sees the cut clip a frame every 0.5 s with a grid in tenths.
     (Pins once were placed on the uncut source's frames and landed beside the thing once the clip was cropped.)
@@ -1105,6 +1108,10 @@ How it was cut: {'; '.join(plan.get('notes') or []) or 'as picked'}. Shot change
         fields = {"callouts": _settle_pin(card, answer["pin"])}
     except (ValueError, KeyError, TypeError, OSError) as e:
         return False, f"the pin could not be placed: {e}"
+    shown = min(float(c["end"]) - float(c["start"]) for c in json.loads(fields["callouts"]))
+    if shown < MIN_PIN:                          # a flash nobody can read: place it again, told why
+        return False, (f"the pin would show for only {shown:.2f} s: its shot ends at the next shot change. Put it "
+                       f"where the thing stays on screen for at least {MIN_PIN} s")
     for k in ("top_emoji", "comment_emoji"):
         if answer.get(k) and answer[k] != ct.get(k):
             fields[k] = answer[k]
