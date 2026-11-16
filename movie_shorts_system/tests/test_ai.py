@@ -537,3 +537,20 @@ def test_a_re_angled_card_no_longer_follows_its_proven_short(ws):
     assert pl.uses_reference(card)
     card["rescue"] = {"log": [{"gate": "clip search"}]}
     assert not pl.uses_reference(card) and ai.reference_text(card, "clip") == ""
+
+
+def test_a_pin_too_short_to_read_is_retried_with_the_reason_then_the_clip_is_picked_again(ws, no_media, monkeypatch):
+    card = clip_card(ws)
+    c = pl.load(card["id"])
+    pl.fix_or_reject(c, "checker", "clip check", "clip_ready", ["the emoji sits on the wall"])
+    pl.save(c)
+    monkeypatch.setattr(ai, "_settle_pin", lambda card, pin: json.dumps(
+        [{"emoji": "x", "label": "DOOR", "at": [480, 320], "start": 2.0, "end": 2.3}]))
+    calls = []
+    first = ai.maker_fix(engine_fn=fake(PIN_OK, calls))
+    assert first[0]["result"] == "error" and first[0]["why"].startswith(ai.TOO_SHORT)
+    second = ai.maker_fix(engine_fn=fake(PIN_OK, calls))
+    assert ai.TOO_SHORT in calls[1]["prompt"]                        # the retry is told why
+    c = pl.load(card["id"])
+    assert second[0]["result"] == "pick again" and c["status"] == "fact_checked"
+    assert "no pin fits this cut" in ai.clip_lessons(c)

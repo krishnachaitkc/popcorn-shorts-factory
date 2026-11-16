@@ -1064,9 +1064,10 @@ def _settle_pin(card, pin):
 
 
 MIN_PIN = 0.6          # seconds a pin must show (it ends at its shot's change; shorter is a flash)
+TOO_SHORT = "the pin would show for only"
 
 
-def place_pin(card, engine_fn=None, lessons=""):
+def place_pin(card, engine_fn=None, lessons="", task="maker.clip"):
     """The pin, placed on the cut itself: the Maker sees the cut clip a frame every 0.5 s with a grid in tenths.
     (Pins once were placed on the uncut source's frames and landed beside the thing once the clip was cropped.)
     Returns (ok, (answer, fields)) or (False, why)."""
@@ -1099,7 +1100,7 @@ How it was cut: {'; '.join(plan.get('notes') or []) or 'as picked'}. Shot change
    - `label`: 1-3 words, TRUE OF WHAT IS ON SCREEN then ("GUITAR STRING" only where a guitar string shows).
    - `emoji`: one that fits the moment's feeling.
 `top_emoji` and `comment_emoji`: only if the card's own emojis should change to fit the clip.
-"""
+{refused_before(task, card)}"""
     try:
         answer, meta = call("maker", "maker.pin", prompt, PIN_SCHEMA, ["Read"], engine_fn=engine_fn)
     except AIError as e:
@@ -1110,8 +1111,8 @@ How it was cut: {'; '.join(plan.get('notes') or []) or 'as picked'}. Shot change
         return False, f"the pin could not be placed: {e}"
     shown = min(float(c["end"]) - float(c["start"]) for c in json.loads(fields["callouts"]))
     if shown < MIN_PIN:                          # a flash nobody can read: place it again, told why
-        return False, (f"the pin would show for only {shown:.2f} s: its shot ends at the next shot change. Put it "
-                       f"where the thing stays on screen for at least {MIN_PIN} s")
+        return False, (f"{TOO_SHORT} {shown:.2f} s: its shot ends at the next shot change. Put it where the "
+                       f"thing stays on screen for at least {MIN_PIN} s")
     for k in ("top_emoji", "comment_emoji"):
         if answer.get(k) and answer[k] != ct.get(k):
             fields[k] = answer[k]
@@ -1124,11 +1125,20 @@ def redo_pin(card, engine_fn=None):
     if card["status"] != "clip_ready":
         return {"id": card["id"], "result": "skipped", "why": f"it is {card['status']} now"}
     try:
-        ok, out = place_pin(card, engine_fn, clip_lessons(card))
+        ok, out = place_pin(card, engine_fn, clip_lessons(card), task="maker.fix")
     except Exception as e:                         # (one video's broken media never stops the stage)
         ok, out = False, f"the pin step failed: {e}"
     if not ok:
         note_try("maker.fix", card, False, out)
+        if out.startswith(TOO_SHORT) and not may_try("maker.fix", pl.load(card["id"])):
+            with pl.lock():                        # the thing never stays on screen in this cut: pick again
+                card2 = pl.load(card["id"])
+                if card2["status"] == "clip_ready":
+                    pl.clear_after(card2, "fact_checked")
+                    card2["status"] = "fact_checked"
+                    pl.log(card2, "maker", "cut refused", f"no pin fits this cut: {out}"[:300])
+                    pl.save(card2)
+                    return {"id": card["id"], "result": "pick again", "why": out}
         return {"id": card["id"], "result": "error", "why": out}
     answer, fields = out
     with pl.lock():

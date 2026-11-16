@@ -314,7 +314,8 @@ def place(calls, grab, blocked=()):
         for fx0, fy0, fx1, fy1 in faces:                   # then off every face (sideways keeps it in the clear
             if _overlap((ax - half, ay - half, ax + half, ay + half), (fx0, fy0, fx1, fy1)):   # rows above)
                 left, right = fx0 - half - 6, fx1 + half + 6
-                options = [x for x in (left, right) if half <= x <= CW - half]
+                options = [x for x in (left, right) if half <= x <= CW - half and not any(
+                    _overlap((x - half, ay - half, x + half, ay + half), b) for b in blocked)]
                 if options:
                     ax = min(options, key=lambda x: abs(x - ax))
         c["at"] = [round(ax), round(ay)]
