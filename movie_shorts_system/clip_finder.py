@@ -396,6 +396,8 @@ def plan_cut(cid, vid, start, duration, frame=None):
     plan["start"], plan["duration"], notes = scout.snap(float(start), float(duration), cuts, cues_for(folder, vid))
     plan["notes"] += notes
     plan["shots"] = [round(c - plan["start"], 2) for c in cuts if plan["start"] + 0.2 < c < plan["start"] + plan["duration"]]
+    box = scout.picture_box(low, plan["start"], plan["duration"])
+    plan["aspect"] = round(box[2] / box[3], 3) if box[3] else 0
     if isinstance(frame, (int, float)) and not isinstance(frame, bool):
         plan.update(fit="fill", x=min(1.0, max(0.0, float(frame))))
         plan["notes"].append(f"window placed by the Maker at {plan['x']:.2f} across")
@@ -403,7 +405,6 @@ def plan_cut(cid, vid, start, duration, frame=None):
         plan.update(fit="wide")
         plan["notes"].append("the whole picture, by the Maker")
     else:
-        box = scout.picture_box(low, plan["start"], plan["duration"])
         fr = scout.framing(box, scout.people(low, plan["start"], plan["duration"], box))
         plan.update(fit=fr["fit"], x=fr["x"])
         plan["notes"].append(fr["why"])
@@ -421,7 +422,8 @@ def cut(cid, vid, start, duration, by="maker", preview=False, frame=None):
     plan = plan_cut(cid, vid, start, duration, frame)
     start, duration = plan["start"], plan["duration"]
     out = Path("clips") / ("_preview" if preview else "") / f"{cid}.mp4"
-    (ROOT / out).parent.mkdir(parents=True, exist_ok=True)
+    dest = pl.ROOT / out                            # (where the card's clip_path resolves)
+    dest.parent.mkdir(parents=True, exist_ok=True)
     trim = CFG.get("official_clip_channels", {}).get("trim_bottom", {}).get(cand["channel"], 0)
     if trim:
         # This channel puts its logo inside the bottom letterbox bar, which fools black-bar detection.
@@ -433,15 +435,16 @@ def cut(cid, vid, start, duration, by="maker", preview=False, frame=None):
     else:
         framing = ["--auto-crop"]
     framing += ["--crop-x-pct", f"{plan['x']:.3f}", "--fit", plan["fit"]]
-    run = subprocess.run([sys.executable, str(ROOT / "clip_transform.py"), "--input", cand["url"], "--out", str(out),
+    run = subprocess.run([sys.executable, str(ROOT / "clip_transform.py"), "--input", cand["url"], "--out", str(dest),
                           "--start", f"{start}", "--duration", f"{duration}", *framing],
                          cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
-    if run.returncode != 0 or not (ROOT / out).exists():
+    if run.returncode != 0 or not dest.exists():
         raise pl.CardError(f"clip_transform failed: {(run.stderr or run.stdout)[-400:]}")
     if preview:
-        return ROOT / out
+        return dest
     import scout                                    # the pin's shot changes, measured on the cut itself (the
-    plan["shots"] = scout.shots(ROOT / out, 0, duration + 0.5)   # download's were 0.2 s off the real cut)
+    plan["shots"] = [t for t in scout.shots(dest, 0, duration + 0.5) if 0.2 < t < duration]   # (the download's
+    # times were 0.2 s off the real cut)
     (CLIPS / cid / "cut.json").write_text(json.dumps({"video": vid, **plan}, indent=2), encoding="utf-8")
     with pl.lock():                                 # (the card may have changed during the minutes of cutting)
         card = pl.load(cid)

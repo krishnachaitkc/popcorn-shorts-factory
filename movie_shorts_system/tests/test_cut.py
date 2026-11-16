@@ -58,10 +58,10 @@ def test_the_window_is_placed_where_asked():
     assert clip_transform.crop_to_aspect((0, 0, 1920, 804), 1.5)[0] == (1920 - 1206) // 2
 
 
-def test_a_pin_is_gone_by_the_next_shot_change():
-    calls = [{"emoji": "x", "start": 0.5, "end": 5.0}, {"emoji": "y", "start": 2.8, "end": 4.0}]
-    callouts.end_at_shot(calls, [3.0])
-    assert calls[0]["end"] == 2.95 and calls[1]["end"] == 4.0          # (the second would show under 1.2 s)
+def test_a_pin_is_gone_by_the_next_shot_change_however_short_that_leaves_it():
+    calls = [{"emoji": "x", "start": 0.5, "end": 5.0}, {"emoji": "y", "start": 6.8, "end": 7.8}]
+    callouts.end_at_shot(calls, [3.0, 6.77, 7.5])
+    assert calls[0]["end"] == 2.95 and (calls[1]["start"], calls[1]["end"]) == (6.8, 7.45)
 
 
 def test_the_proven_shorts_title_leads_the_search():
@@ -114,9 +114,20 @@ def test_neither_end_of_the_cut_lands_inside_a_line():
 
 
 def test_a_pin_with_a_shot_change_right_after_its_start_moves_into_the_new_shot():
-    calls = [{"emoji": "x", "start": 2.5, "end": 6.0}]
+    calls = [{"emoji": "x", "start": 2.8, "end": 6.0}]
     callouts.end_at_shot(calls, [3.0])
     assert calls[0]["start"] == 3.05 and calls[0]["end"] == 6.0
+
+
+def test_a_whole_picture_clip_keeps_its_bands_small_and_its_pins_out_of_them():
+    assert clip_transform.band_height(2.39) == clip_transform.band_height(1.85) == 61
+    assert clip_transform.band_height(1.5) == 0
+    import numpy as np
+    from PIL import Image
+    frames = lambda times: [Image.fromarray(np.full((640, 960, 3), 90, np.uint8)) for _ in times]
+    calls = [{"emoji": "x", "start": 0, "end": 2, "at": [480, 620], "label": "GUN", "label_at": "top-left"}]
+    callouts.place(calls, frames, blocked=[(0, 0, 960, 61), (0, 579, 960, 640)])
+    assert calls[0]["at"][1] + 44 <= 579
 
 
 def test_a_scene_note_needs_its_own_field():
@@ -130,3 +141,8 @@ def test_the_start_never_reaches_back_into_the_previous_shot_or_far_past_the_pic
     assert start >= 29.6                                              # not 0.6 s of the previous shot
     start, _, _ = scout.snap(30.0, 6.0, [], [{"start": 27.0, "end": 40.0, "text": "a long speech"}])
     assert start == 30.0                                              # not 10 s past the picked moment
+
+
+def test_a_start_moved_past_a_line_lands_on_the_shot_change_after_it():
+    start, _, _ = scout.snap(30.0, 6.0, [29.6, 31.9], [{"start": 29.0, "end": 31.5, "text": "x"}])
+    assert start == 31.9                                              # not 0.3 s of a shot before the cut

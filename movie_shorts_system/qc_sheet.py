@@ -234,7 +234,8 @@ What is on each frame:
   the grey square under them; at the bottom the white circle, "@popcornbuddiesofficial", the white
   "Subscribe" pill, "Video title shows here, one or two lines" and "Original sound"; the progress line along
   the bottom edge. They only show where YouTube's own player sits on a phone.
-- Ours, on purpose: the white fact card with its series tab; the clip with its emoji pin and small label;
+- Ours, on purpose: the white fact card with its series tab; the clip with its emoji pin and small label
+  (a clip that shows the whole picture has soft blurred bands above and below it: ours, not letterbox bars);
   our comment box (avatar, POPCORN BUDDIES, the take); the presenter; and our red SUBSCRIBE button with the
   bell, which turns into SUBSCRIBED with a small emoji burst part-way through. The owner chose that button
   and where it sits; a frame caught mid-change can show both words blended. Judge whether these look right,

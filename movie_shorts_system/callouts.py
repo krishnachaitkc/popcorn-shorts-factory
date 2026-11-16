@@ -310,8 +310,12 @@ def place(calls, grab, blocked=()):
                 options = [x for x in (left, right) if half <= x <= CW - half]
                 if options:
                     ax = min(options, key=lambda x: abs(x - ax))
-        for bx0, by0, bx1, by1 in blocked:                 # out from under YouTube's buttons, to the left
-            if _overlap((ax - half, ay - half, ax + half, ay + half), (bx0, by0, bx1, by1)) and bx0 - half - 6 >= half:
+        for bx0, by0, bx1, by1 in blocked:
+            if not _overlap((ax - half, ay - half, ax + half, ay + half), (bx0, by0, bx1, by1)):
+                continue
+            if bx1 - bx0 >= CW * 0.9:                      # a band across the clip: out of it, up or down
+                ay = by1 + half + 6 if by0 <= 0 else by0 - half - 6
+            elif bx0 - half - 6 >= half:                   # out from under YouTube's buttons, to the left
                 ax = bx0 - half - 6
         c["at"] = [round(ax), round(ay)]
         if c.get("label") and (c.get("label_at") in (None, "", "auto")):
@@ -473,18 +477,18 @@ def sheet(video, out, calls=None, grid=False, step=0.5, cols=3, width=480):
     return out
 
 
-def end_at_shot(calls, shot_times, min_show=1.2):
-    """A pin lives inside one shot (the thing it points at is gone after a cut): a shot change soon after its
-    start moves the start past it (most of the showing is in the new shot), and its end comes forward to the
-    next shot change after that."""
+def end_at_shot(calls, shot_times, lead=0.3):
+    """A pin lives inside one shot: the thing it points at is gone after a cut, and a pin left on showed its
+    label over the wrong picture (13, 2026-11-16). A start just before a shot change moves into the new shot;
+    the end comes forward to the next shot change, however short that leaves the pin."""
     for c in calls:
         if not c.get("emoji"):
             continue
         s, e = float(c["start"]), float(c["end"])
-        early = [t for t in shot_times if s < t < s + min_show and e - t >= min_show]
+        early = [t for t in shot_times if s < t <= s + lead and t < e - 0.3]
         if early:
             s = c["start"] = round(early[-1] + 0.05, 2)
-        nxt = [t for t in shot_times if s + min_show <= t < e]
+        nxt = [t for t in shot_times if s < t < e]
         if nxt:
             c["end"] = round(nxt[0] - 0.05, 2)
     return calls

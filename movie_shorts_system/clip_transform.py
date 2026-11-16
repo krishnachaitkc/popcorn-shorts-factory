@@ -71,13 +71,24 @@ def crop_to_aspect(box, aspect, x_pct=0.5):
     return x, y, w, h
 
 
-def wide_fit(width, height):
-    """The whole picture at full width, centred, on a soft blurred copy of itself: nobody is cut off when the
-    people span more than a 3:2 window can hold."""
-    return [f"split=2[bgsrc][fgsrc];[bgsrc]scale={width}:{height}:force_original_aspect_ratio=increase,"
-            f"crop={width}:{height},boxblur=24:2,eq=brightness=-0.12[bg];"
+WIDE_MAX = 1.85      # "wide" shows at most this much: a 2.39 film loses a little at the sides, never people
+
+
+def wide_fit(width, height, max_aspect=WIDE_MAX):
+    """Nearly the whole picture at full width, centred on a soft blurred copy of itself: nobody is cut off when
+    the people span more than a 3:2 window can hold. A very wide film is trimmed to 1.85:1 first, so the soft
+    bands above and below stay small (at 2.39:1 they read as letterbox bars)."""
+    return [f"crop='min(iw,ih*{max_aspect})':ih,split=2[bgsrc][fgsrc];"
+            f"[bgsrc]scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},"
+            f"boxblur=20:2[bg];"
             f"[fgsrc]scale={width}:{height}:force_original_aspect_ratio=decrease[fg];"
             f"[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1,fps=30"]
+
+
+def band_height(picture_aspect, width=960, height=640, max_aspect=WIDE_MAX):
+    """The soft band above and below a "wide" clip, in clip pixels."""
+    shown = min(max(picture_aspect, width / height), max_aspect)
+    return max(0, round((height - width / shown) / 2))
 
 
 def main():

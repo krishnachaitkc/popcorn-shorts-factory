@@ -162,8 +162,12 @@ def shots(video, start, end, threshold=0.2):
     scores well under 0.3 (13 Kiss Kiss Bang Bang's cut to Harry at 7.6 s was missed at 0.32)."""
     run = _run(["ffmpeg", "-v", "info", "-ss", f"{max(0.0, start):.2f}", "-t", f"{end - start:.2f}", "-i", str(video),
                 "-vf", f"select='gt(scene\\,{threshold})',showinfo", "-f", "null", "-"], timeout=180)
-    times = re.findall(r"pts_time:([\d.]+)", run.stderr.decode("utf-8", "replace"))
-    return [round(max(0.0, start) + float(t), 2) for t in times]
+    out = []
+    for t in re.findall(r"pts_time:([\d.]+)", run.stderr.decode("utf-8", "replace")):
+        t = round(max(0.0, start) + float(t), 2)
+        if not out or t - out[-1] >= 0.3:                            # a flash or a whip pan counts once
+            out.append(t)
+    return out
 
 
 def snap(start, duration, cuts, cues=(), lo=4.0, hi=10.0):
@@ -195,6 +199,9 @@ def snap(start, duration, cuts, cues=(), lo=4.0, hi=10.0):
         else:
             new = None                                                # a long speech: joined mid-way, as picked
         if new is not None:
+            if new > start:                                           # just after the line: onto a shot change
+                after = [c for c in cuts if new <= c <= new + 0.6 and not mid_line(c)]   # right after it, if any
+                new = after[0] if after else new
             notes.append(f"start moved {new - start:+.2f}s out of the middle of a line")
             start = new
     end = start + duration

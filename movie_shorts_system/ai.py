@@ -1051,9 +1051,14 @@ def _settle_pin(card, pin):
     for c in calls:
         c["start"] = round(min(max(0.0, c["start"]), max(0.0, length - 1.0)), 2)
         c["end"] = round(min(max(c["end"], c["start"] + 1.0), length), 2)
-    callouts.place(calls, lambda times: make_batch.sample_frames(clip, "scale=960:640,setsar=1", times),
-                   blocked=safe_zones.clip_blocked(pl.CFG))
     plan = _json(pl.PIPE / "clips" / card["id"] / "cut.json", {})
+    blocked = list(safe_zones.clip_blocked(pl.CFG))
+    if plan.get("fit") == "wide":                      # the soft bands of a whole-picture clip hold no pin
+        import clip_transform
+        band = clip_transform.band_height(float(plan.get("aspect") or 16 / 9))
+        blocked += [(0, 0, 960, band), (0, 640 - band, 960, 640)] if band else []
+    callouts.place(calls, lambda times: make_batch.sample_frames(clip, "scale=960:640,setsar=1", times),
+                   blocked=blocked)
     callouts.end_at_shot(calls, plan.get("shots") or [])
     return json.dumps(calls, ensure_ascii=False)
 
@@ -1084,8 +1089,8 @@ How it was cut: {'; '.join(plan.get('notes') or []) or 'as picked'}. Shot change
 {lessons}
 `pin`: one small emoji on the exact thing the fact is about, at the moment it matters.
    - When: the payoff, the moment the fact names happening on screen (the hidden gun fires, the cup ripples,
-     the line is said), not the set-up before it. `start`/`end` are seconds of this cut, inside one shot, at
-     least 1.5 s.
+     the line is said), not the set-up before it. `start`/`end` are seconds of this cut, inside one shot (it
+     ends at the next shot change by itself), as long as that shot shows the thing.
    - Where: `x`, `y` read off the grid (0-1 across and down), on the thing itself in those frames, never on a
      face.
    - `label`: 1-3 words, TRUE OF WHAT IS ON SCREEN then ("GUITAR STRING" only where a guitar string shows).
@@ -1162,6 +1167,9 @@ def checker_clip(only=None, engine_fn=None):
         ref = _json(folder / "reference.json", None) if pl.uses_reference(card) else None
         ref_line = (f"The proven Short this video copies, a frame every 0.5 s: `{folder / ref['sheet']}`: the cut "
                     f"should be that same moment.\n" if ref and ref.get("sheet") else "")
+        if _json(folder / "cut.json", {}).get("fit") == "wide":
+            ref_line += ("This clip shows the whole picture on purpose (the people span more than the frame): the "
+                         "soft blurred bands above and below are ours, not letterbox bars.\n")
         prompt = (role_text("checker") + f"""
 
 ## Task: check the cut clip before it is rendered
