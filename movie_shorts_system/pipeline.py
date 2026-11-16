@@ -378,6 +378,14 @@ def with_scene(notes, scene):
     return (rest + " | " if rest and scene else rest) + (f"scene: {scene}" if scene else "")
 
 
+def uses_reference(card):
+    """A proven pick follows the competitor Short it copies, until it is re-angled because no clip shows that
+    moment: after that, the Short's moment is the wrong target for the writing, the search and the checks."""
+    rescue = card.get("rescue") or {}
+    return bool((card.get("content") or {}).get("inspired_by")) and \
+        not any(x.get("gate") == "clip search" for x in rescue.get("log", []))
+
+
 def pin_problems(raw):
     try:
         calls = json.loads(raw) if str(raw or "").strip() else []

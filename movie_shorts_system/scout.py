@@ -157,8 +157,9 @@ def framing(box, faces, aspect=ASPECT):
 
 # ---------------------------------------------------------------- clean cuts
 
-def shots(video, start, end, threshold=0.32):
-    """Times (in the file) where the shot changes between start and end."""
+def shots(video, start, end, threshold=0.2):
+    """Times (in the file) where the shot changes between start and end. 0.2: a cut between two dark shots
+    scores well under 0.3 (13 Kiss Kiss Bang Bang's cut to Harry at 7.6 s was missed at 0.32)."""
     run = _run(["ffmpeg", "-v", "info", "-ss", f"{max(0.0, start):.2f}", "-t", f"{end - start:.2f}", "-i", str(video),
                 "-vf", f"select='gt(scene\\,{threshold})',showinfo", "-f", "null", "-"], timeout=180)
     times = re.findall(r"pts_time:([\d.]+)", run.stderr.decode("utf-8", "replace"))
@@ -167,8 +168,9 @@ def shots(video, start, end, threshold=0.32):
 
 def snap(start, duration, cuts, cues=(), lo=4.0, hi=10.0):
     """Clean ends for a cut, keeping it 4-10 s. cuts: shot-change times; cues: [{"start", "end"}] spoken lines.
-    - The start goes onto a nearby shot change, and never into the middle of a line (back to the line's start
-      when that is close, else just after it).
+    - The start goes onto a nearby shot change, and out of the middle of a line: back to the line's start when
+      that is close and in the same shot, else just after the line when that is close; a long speech is joined
+      mid-way rather than moving far from the picked moment.
     - The end never cuts a line in half: it waits for the line to finish, or comes before it.
     - Then the end goes onto a nearby shot change, or before a split-second of the next shot, when that cuts no
       line. Returns (start, duration, notes)."""
@@ -185,9 +187,16 @@ def snap(start, duration, cuts, cues=(), lo=4.0, hi=10.0):
         start = new
     q = mid_line(start)
     if q:
-        new = q["start"] if start - q["start"] <= 1.5 else q["end"] + 0.1
-        notes.append(f"start moved {new - start:+.2f}s out of the middle of a line")
-        start = new
+        crossed = [c for c in cuts if q["start"] + 0.05 < c <= start]     # going back would show the old shot
+        if start - q["start"] <= 1.5 and not crossed:
+            new = q["start"]
+        elif q["end"] + 0.1 - start <= 2.0:
+            new = q["end"] + 0.1
+        else:
+            new = None                                                # a long speech: joined mid-way, as picked
+        if new is not None:
+            notes.append(f"start moved {new - start:+.2f}s out of the middle of a line")
+            start = new
     end = start + duration
     q = mid_line(end)
     if q:
@@ -197,11 +206,9 @@ def snap(start, duration, cuts, cues=(), lo=4.0, hi=10.0):
         elif q["start"] - 0.1 - start >= lo:
             notes.append(f"end moved {q['start'] - 0.1 - end:+.2f}s to before an unfinished line")
             end = q["start"] - 0.1
-    fits = [c for c in cuts if lo <= c - 0.04 - start <= hi and not mid_line(c - 0.04)]
-    near = [c for c in fits if abs(c - end) <= 0.8]
-    tail = [c for c in fits if end - 0.5 < c < end]
-    if near or tail:
-        new = min(near or tail, key=lambda c: abs(c - end)) - 0.04      # the last frame of the old shot
+    near = [c for c in cuts if lo <= c - 0.04 - start <= hi and not mid_line(c - 0.04) and abs(c - end) <= 0.8]
+    if near:
+        new = min(near, key=lambda c: abs(c - end)) - 0.04              # the last frame of the old shot
         if abs(new - end) > 0.05:
             notes.append(f"end moved {new - end:+.2f}s onto the shot change")
         end = new

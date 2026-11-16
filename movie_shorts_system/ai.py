@@ -571,8 +571,14 @@ def call(role, task, prompt, schema, tools=(), setting=None, engine_fn=None, tim
 
 # ---------------------------------------------------------------- attempts (never loop on a video)
 
-def _version(card):
-    return len(card.get("history") or [])
+def _version(card, task=""):
+    """A card's version for counting tries: every event, except that for the clip step its own cuts and pins
+    (edits of look fields only) do not count, or a pin step that keeps failing would get fresh tries forever."""
+    hist = card.get("history") or []
+    if task == "maker.clip":
+        hist = [h for h in hist if not (h.get("event") == "edit" and h.get("fields")
+                                        and set(h["fields"]) <= pl.LOOK_FIELDS)]
+    return len(hist)
 
 
 def out_of_time(role):
@@ -581,10 +587,10 @@ def out_of_time(role):
     return DEADLINE is not None and time.time() + call_limit(role) > DEADLINE
 
 
-def _current(rec, card):
+def _current(rec, card, task=""):
     """Tries count for this version of the video, for 20 hours: a bad answer is often a one-off, so a
     parked video gets a fresh pair of tries the next day instead of waiting for T3 forever."""
-    if not rec or rec.get("version") != _version(card):
+    if not rec or rec.get("version") != _version(card, task):
         return False
     try:
         at = datetime.fromisoformat(str(rec.get("at", "")).replace("Z", "+00:00"))
@@ -595,7 +601,7 @@ def _current(rec, card):
 
 def may_try(task, card):
     rec = _json(ATTEMPTS, {}).get(task, {}).get(card["id"])
-    return not _current(rec, card) or rec["tries"] < MAX_TRIES
+    return not _current(rec, card, task) or rec["tries"] < MAX_TRIES
 
 
 def note_try(task, card, ok, why=""):
@@ -606,8 +612,8 @@ def note_try(task, card, ok, why=""):
         if ok:
             data[task].pop(card["id"], None)
         else:
-            v = _version(card)
-            tries = rec["tries"] + 1 if _current(rec, card) else 1
+            v = _version(card, task)
+            tries = rec["tries"] + 1 if _current(rec, card, task) else 1
             data[task][card["id"]] = {"version": v, "tries": tries, "why": why[:300], "at": pl.now()}
         _save(ATTEMPTS, data)
     if tries == MAX_TRIES:
@@ -619,7 +625,7 @@ def refused_before(task, card):
     """The reason this video's last answer was refused, for the next try's prompt: a retry that is not told
     why it failed tends to fail the same way."""
     rec = _json(ATTEMPTS, {}).get(task, {}).get(card["id"])
-    if not rec or rec.get("version") != _version(card) or not rec.get("why"):
+    if not rec or rec.get("version") != _version(card, task) or not rec.get("why"):
         return ""
     return f"\nYour last answer for this video was refused: {rec['why']}. Do not repeat that.\n"
 
@@ -882,6 +888,7 @@ The video now:
 
 Change only what the problems need; keep the film and the viral core. Put only changed fields in `fields`.
 If the main fact itself is false and no provable angle on the same moment exists, set `give_up` true.
+{"If you move the card to another moment, set `scene` to what is on screen then, in plain words a clip search can use." if card["status"] == "drafted" else ""}
 `note`: one sentence on what you changed.
 {refused_before('maker.fix', card)}"""
         try:
@@ -914,6 +921,10 @@ If the main fact itself is false and no provable angle on the same moment exists
                         pl.edit(card2, {"notes": notes}, "maker", note="a new scene for the next search")
                 else:
                     pl.log(card2, "maker", "cut refused", f"the {r.get('gate')} refused the cut: {why}"[:300])
+                    if answer.get("scene"):
+                        notes = pl.with_scene(card2["content"].get("notes", ""), answer["scene"])
+                        if notes != card2["content"].get("notes", ""):
+                            pl.edit(card2, {"notes": notes}, "maker", note="a new scene for the next pick")
                 pl.save(card2)
             note_try("maker.fix", card, True)
             done.append({"id": card["id"], "result": "new search" if answer.get("new_search") else "pick again"})
@@ -972,8 +983,7 @@ def clip_ok(card):
 def reference_text(card, step):
     """The proven Short a pick copies, for the Maker: it shows the moment that already worked. Not after the
     card was re-angled because no clip shows that moment (it would send the search after it again)."""
-    if not (card.get("content") or {}).get("inspired_by") or \
-            any(x.get("gate") == "clip search" for x in (card.get("rescue") or {}).get("log", [])):
+    if not pl.uses_reference(card):
         return ""
     try:
         import scout
@@ -1149,7 +1159,7 @@ def checker_clip(only=None, engine_fn=None):
         pins = "; ".join(f"{p.get('emoji', '')} \"{p.get('label', '')}\" from {p.get('start')} to {p.get('end')} s"
                          for p in calls) or "none"
         scene = pl.scene_of(ct)
-        ref = _json(folder / "reference.json", None)
+        ref = _json(folder / "reference.json", None) if pl.uses_reference(card) else None
         ref_line = (f"The proven Short this video copies, a frame every 0.5 s: `{folder / ref['sheet']}`: the cut "
                     f"should be that same moment.\n" if ref and ref.get("sheet") else "")
         prompt = (role_text("checker") + f"""

@@ -123,3 +123,10 @@ def test_a_scene_note_needs_its_own_field():
     import pipeline as pl
     assert pl.scene_of({"notes": "behind the scene: a"}) == ""
     assert pl.with_scene("obscene: x", "y") == "obscene: x | scene: y"
+
+
+def test_the_start_never_reaches_back_into_the_previous_shot_or_far_past_the_pick():
+    start, _, _ = scout.snap(30.0, 6.0, [29.6], [{"start": 29.0, "end": 31.5, "text": "x"}])
+    assert start >= 29.6                                              # not 0.6 s of the previous shot
+    start, _, _ = scout.snap(30.0, 6.0, [], [{"start": 27.0, "end": 40.0, "text": "a long speech"}])
+    assert start == 30.0                                              # not 10 s past the picked moment

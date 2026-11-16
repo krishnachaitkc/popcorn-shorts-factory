@@ -314,7 +314,7 @@ def find(cid, top_n=TOP_N, scene=""):
     wide = misses > 0                               # a miss: search wider and give the Maker more to look at
     import scout
     try:                                            # the proven Short: our map to the moment
-        ref = scout.reference(cid) if content.get("inspired_by") else None
+        ref = scout.reference(cid) if pl.uses_reference(card) else None
     except (OSError, ValueError, subprocess.SubprocessError) as e:   # (a bad link must not cost the search)
         ref = {"error": str(e)[:200]}
     ref_title = (ref or {}).get("title", "")
@@ -440,6 +440,8 @@ def cut(cid, vid, start, duration, by="maker", preview=False, frame=None):
         raise pl.CardError(f"clip_transform failed: {(run.stderr or run.stdout)[-400:]}")
     if preview:
         return ROOT / out
+    import scout                                    # the pin's shot changes, measured on the cut itself (the
+    plan["shots"] = scout.shots(ROOT / out, 0, duration + 0.5)   # download's were 0.2 s off the real cut)
     (CLIPS / cid / "cut.json").write_text(json.dumps({"video": vid, **plan}, indent=2), encoding="utf-8")
     with pl.lock():                                 # (the card may have changed during the minutes of cutting)
         card = pl.load(cid)

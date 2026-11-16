@@ -516,3 +516,24 @@ def test_a_hung_call_is_retried_at_once(ws):
         return {"answer": "ok", "pictures": []}, 0.0
     answer, _ = ai.call("commentator", "ask", "hi", ai.ASK_SCHEMA, engine_fn=engine)
     assert answer["answer"] == "ok" and len(tries) == 2
+
+
+def test_a_pin_step_that_keeps_failing_runs_out_of_tries_despite_new_cuts(ws, no_media, monkeypatch):
+    card = clip_card(ws, status="fact_checked")
+    folder = pl.PIPE / "clips" / card["id"]
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "candidates.json").write_text(json.dumps({"candidates": [{"id": "v1", "title": "door"}]}),
+                                            encoding="utf-8")
+    monkeypatch.setattr(ai, "place_pin", lambda *a, **k: (False, "the cut clip could not be read"))
+    pick = fake({"found": True, "video_id": "v1", "start": 3, "duration": 6, "why": "it is"})
+    assert ai.maker_clip(engine_fn=pick)[0]["result"] == "error"
+    assert ai.maker_clip(engine_fn=pick)[0]["result"] == "error"
+    assert ai.maker_clip(engine_fn=pick) == []                       # two tries, then it waits (and alerts)
+
+
+def test_a_re_angled_card_no_longer_follows_its_proven_short(ws):
+    card = idea_card()
+    card["content"]["inspired_by"] = "https://www.youtube.com/shorts/abcdefghijk"
+    assert pl.uses_reference(card)
+    card["rescue"] = {"log": [{"gate": "clip search"}]}
+    assert not pl.uses_reference(card) and ai.reference_text(card, "clip") == ""
