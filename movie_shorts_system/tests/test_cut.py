@@ -1,0 +1,98 @@
+# -*- coding: utf-8 -*-
+"""scout.py and the cut done right: clean ends, a window that keeps the people in, the pin on the cut itself."""
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import callouts  # noqa: E402
+import clip_finder as cf  # noqa: E402
+import clip_transform  # noqa: E402
+import scout  # noqa: E402
+
+
+def test_the_cut_starts_and_ends_on_shot_changes():
+    start, dur, notes = scout.snap(30.0, 6.0, [29.8, 35.7])
+    assert (start, dur) == (29.8, 5.86) and any("start moved" in n for n in notes)
+
+
+def test_a_split_second_of_the_next_shot_is_left_out():
+    start, dur, _ = scout.snap(10.0, 6.0, [15.6])                    # the next shot shows for 0.4 s at the end
+    assert start + dur < 15.6
+
+
+def test_a_line_is_never_cut_in_half():
+    line = [{"start": 34.8, "end": 36.9, "text": "Here's Johnny!"}]
+    start, dur, notes = scout.snap(30.0, 6.0, [], line)
+    assert start + dur >= 36.9 and "let the line finish" in notes[-1]
+    long_line = [{"start": 35.0, "end": 41.0, "text": "a long speech"}]
+    start, dur, _ = scout.snap(30.0, 6.0, [], long_line)              # too long to finish: end before it
+    assert start + dur <= 35.0 and dur >= 4
+
+
+def test_a_shot_change_never_cuts_a_line_and_the_cut_stays_4_to_10_s():
+    start, dur, _ = scout.snap(0.0, 9.5, [9.9], [{"start": 9.0, "end": 10.6, "text": "x"}])
+    assert 4 <= dur <= 10
+    assert scout.snap(0.0, 3.0, [])[1] == 4.0 and scout.snap(0.0, 12.0, [])[1] == 10.0
+
+
+def test_the_window_follows_the_people_across_a_wide_picture():
+    scope = (0, 0, 1920, 804)                                         # 2.39:1: a 3:2 window is 63% of it
+    left = scout.framing(scope, [(0.05, 0.15, 0.1), (0.25, 0.35, 0.1)])
+    right = scout.framing(scope, [(0.80, 0.92, 0.12)])
+    assert left["fit"] == "fill" and left["x"] == 0.0
+    assert right["fit"] == "fill" and right["x"] == 1.0
+    spread = scout.framing(scope, [(0.02, 0.12, 0.1), (0.85, 0.97, 0.12)])
+    assert spread["fit"] == "wide"                                     # nobody is cut off: the whole picture
+    crowd = scout.framing(scope, [(0.40, 0.55, 0.15), (0.02, 0.05, 0.03)])
+    assert crowd["fit"] == "fill" and 0.3 < crowd["x"] < 0.6          # a tiny face at the edge does not steer it
+    assert scout.framing((0, 0, 960, 640), [(0.0, 0.1, 0.1)])["x"] == 0.5
+
+
+def test_the_window_is_placed_where_asked():
+    assert clip_transform.crop_to_aspect((0, 0, 1920, 804), 1.5, 0.0)[0] == 0
+    x, _, w, _ = clip_transform.crop_to_aspect((0, 0, 1920, 804), 1.5, 1.0)
+    assert x + w == 1920
+    assert clip_transform.crop_to_aspect((0, 0, 1920, 804), 1.5)[0] == (1920 - 1206) // 2
+
+
+def test_a_pin_is_gone_by_the_next_shot_change():
+    calls = [{"emoji": "x", "start": 0.5, "end": 5.0}, {"emoji": "y", "start": 2.8, "end": 4.0}]
+    callouts.end_at_shot(calls, [3.0])
+    assert calls[0]["end"] == 2.95 and calls[1]["end"] == 4.0          # (the second would show under 1.2 s)
+
+
+def test_the_proven_shorts_title_leads_the_search():
+    title = "That time A.D. Miles improvised the rewind handshake when filming Role Models (2008) #shorts"
+    words = cf.ref_words(title, "Role Models")
+    assert "rewind handshake" in words and "Role" not in words and "2008" not in words and "#" not in words
+    q = cf.queries({"movie": "Role Models", "year": "2008", "highlight": "x", "fact": "y"}, "", False, title)
+    assert q[0].startswith("Role Models") and "rewind handshake" in q[0]
+
+
+@pytest.fixture(scope="module")
+def two_shots(tmp_path_factory):
+    """A 4 s clip: 2 s of red with a white box on the left, then 2 s of blue (one shot change at 2 s)."""
+    out = tmp_path_factory.mktemp("media") / "two_shots.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=red:s=960x640:d=2:r=30",
+                    "-f", "lavfi", "-i", "color=c=blue:s=960x640:d=2:r=30", "-filter_complex",
+                    "[0:v]drawbox=x=100:y=200:w=200:h=200:color=white:t=fill[a];[a][1:v]concat=n=2:v=1[v]",
+                    "-map", "[v]", "-pix_fmt", "yuv420p", str(out)], check=True)
+    return out
+
+
+def test_shot_changes_are_measured(two_shots):
+    found = scout.shots(two_shots, 0, 4)
+    assert len(found) == 1 and abs(found[0] - 2.0) < 0.1
+
+
+def test_the_cut_sheet_shows_every_half_second_with_the_pin(two_shots, tmp_path):
+    pin = [{"emoji": "🚪", "label": "BOX", "at": [200, 300], "start": 0.0, "end": 1.9}]
+    out = callouts.sheet(two_shots, tmp_path / "check.jpg", calls=pin, cols=4, width=240)
+    from PIL import Image
+    img = Image.open(out)
+    assert img.size == (4 * 240 + 3 * 6, 2 * 160 + 6)                 # 8 frames: 0.0 to 3.5 s
+    grid = callouts.sheet(two_shots, tmp_path / "grid.jpg", grid=True)
+    assert grid and Path(grid).exists()
