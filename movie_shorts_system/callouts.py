@@ -451,7 +451,7 @@ def sheet(video, out, calls=None, grid=False, step=0.5, cols=3, width=480):
     for c in calls or []:                          # every pin shows on the sheet, however short it is
         if c.get("emoji"):
             s, e = float(c["start"]), float(c["end"])
-            times += [round(s + (e - s) * k, 2) for k in (0.4, 0.8) if s + (e - s) * k < length]
+            times += [round(s + (e - s) * k, 2) for k in (0.1, 0.5, 0.9) if s + (e - s) * k < length]
     times = sorted(set(times))
     tiles, strip = [], 28                 # the time sits on a strip above the frame, never over a label
     try:
@@ -480,6 +480,27 @@ def sheet(video, out, calls=None, grid=False, step=0.5, cols=3, width=480):
         out_img.paste(tile, ((i % cols) * (w + gap), (i // cols) * (h + gap)))
     out = Path(out)
     out_img.save(out, quality=85)
+    return out
+
+
+def close_look(video, out, calls, times):
+    """A few frames at full size, stacked, with the pins drawn as they render and the grid: where a pin's
+    position is judged (the small sheet is for the whole clip). Returns the path or None."""
+    tiles = []
+    for t in times:
+        img = _grab(video, t)
+        if img is None:
+            continue
+        img.alpha_composite(frame(calls, t))
+        _draw_grid(img)
+        tiles.append(img.convert("RGB"))
+    if not tiles:
+        return None
+    out_img = Image.new("RGB", (CW, len(tiles) * (CH + 8) - 8), (16, 18, 22))
+    for i, tile in enumerate(tiles):
+        out_img.paste(tile, (0, i * (CH + 8)))
+    out = Path(out)
+    out_img.save(out, quality=88)
     return out
 
 

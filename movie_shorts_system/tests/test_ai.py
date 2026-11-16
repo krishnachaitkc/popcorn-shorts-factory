@@ -554,3 +554,10 @@ def test_a_pin_too_short_to_read_is_retried_with_the_reason_then_the_clip_is_pic
     c = pl.load(card["id"])
     assert second[0]["result"] == "pick again" and c["status"] == "fact_checked"
     assert "no pin fits this cut" in ai.clip_lessons(c)
+
+
+def test_the_clip_check_gets_two_more_rounds_than_other_gates(ws):
+    card = clip_card(ws)
+    c = pl.load(card["id"])
+    outs = [pl.fix_or_reject(c, "checker", "clip check", "clip_ready", ["near miss"]) for _ in range(5)]
+    assert outs == ["fix"] * 4 + ["rejected"] and pl.fix_rounds(c) == 2

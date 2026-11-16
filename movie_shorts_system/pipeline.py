@@ -587,6 +587,10 @@ def fix_rounds(card):
     return int(plan.get("fix_rounds_hot", 3) if is_hot(card) else plan.get("fix_rounds", 2))
 
 
+CLIP_CHECK_EXTRA = 2     # the clip check is cheap and each round teaches the next pick: more rounds before a
+                         # true pick is dropped (13 was dropped after 3 near-misses on 2026-11-16)
+
+
 def fix_or_reject(card, by, gate, to, problems, hint="", fixable=True):
     """A gate failed. Keep the pick and send it back to the step that can fix it, unless the gate says
     it can't be fixed (the main fact is false) or the fix rounds are used up. Returns 'fix' or 'rejected'."""
@@ -596,7 +600,7 @@ def fix_or_reject(card, by, gate, to, problems, hint="", fixable=True):
     rescue = card.get("rescue") or {"rounds": 0, "log": []}
     per_gate = rescue.setdefault("by_gate", {})      # each gate has its own rounds: two wording fixes in the
     used = per_gate.get(gate, 0)                     # fact check never use up the final look's pin fixes
-    limit = fix_rounds(card)
+    limit = fix_rounds(card) + (CLIP_CHECK_EXTRA if gate == "clip check" else 0)
     reason = "; ".join(problems[:3]) or f"{gate} failed"
     if not fixable or used >= limit:
         why = "can't be fixed" if not fixable else f"still failing after {used} {gate} fix round(s)"

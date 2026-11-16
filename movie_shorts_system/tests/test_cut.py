@@ -94,7 +94,7 @@ def test_the_cut_sheet_shows_every_half_second_with_the_pin(two_shots, tmp_path)
     out = callouts.sheet(two_shots, tmp_path / "check.jpg", calls=pin, cols=4, width=240)
     from PIL import Image
     img = Image.open(out)
-    assert img.size == (4 * 240 + 3 * 6, 3 * (160 + 28) + 2 * 6)      # 8 half-second frames + 2 inside the pin
+    assert img.size == (4 * 240 + 3 * 6, 3 * (160 + 28) + 2 * 6)      # 8 half-second frames + 3 inside the pin
     grid = callouts.sheet(two_shots, tmp_path / "grid.jpg", grid=True)
     assert grid and Path(grid).exists()
 
@@ -167,4 +167,4 @@ def test_a_pin_frame_is_on_the_sheet_however_short_the_pin(two_shots, tmp_path):
     pin = [{"emoji": "🚪", "label": "BOX", "at": [200, 300], "start": 1.1, "end": 1.4}]
     out = callouts.sheet(two_shots, tmp_path / "check.jpg", calls=pin, cols=4, width=240)
     from PIL import Image
-    assert Image.open(out).size[1] == 3 * (160 + 28) + 2 * 6          # 8 half-second frames + 2 inside the pin
+    assert Image.open(out).size[1] == 3 * (160 + 28) + 2 * 6          # 8 half-second frames + 3 inside the pin

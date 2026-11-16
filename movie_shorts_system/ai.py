@@ -1109,6 +1109,10 @@ How it was cut: {'; '.join(plan.get('notes') or []) or 'as picked'}. Shot change
         fields = {"callouts": _settle_pin(card, answer["pin"])}
     except (ValueError, KeyError, TypeError, OSError) as e:
         return False, f"the pin could not be placed: {e}"
+    try:
+        fields["callouts"] = _look_again(card, fields["callouts"], engine_fn)
+    except AIError as e:
+        return False, str(e)
     shown = min(float(c["end"]) - float(c["start"]) for c in json.loads(fields["callouts"]))
     if shown < MIN_PIN:                          # a flash nobody can read: place it again, told why
         return False, (f"{TOO_SHORT} {shown:.2f} s: its shot ends at the next shot change. Put it where the "
@@ -1117,6 +1121,40 @@ How it was cut: {'; '.join(plan.get('notes') or []) or 'as picked'}. Shot change
         if answer.get(k) and answer[k] != ct.get(k):
             fields[k] = answer[k]
     return True, (answer, fields)
+
+
+LOOK_SCHEMA = OBJ({"on_target": S("boolean"), "x": S("number"), "y": S("number"), "note": S()}, ["on_target"])
+
+
+def _look_again(card, raw, engine_fn=None):
+    """Place, look, adjust: the Maker sees its pin drawn at full size on three frames of its shot, with the grid,
+    and moves it onto the thing if it missed (a grid read off a small sheet landed 15% beside the target on 13).
+    Returns the callouts JSON, adjusted and settled again when moved."""
+    import callouts
+    import make_batch
+    calls = json.loads(raw)
+    pin = calls[0]
+    s, e = float(pin["start"]), float(pin["end"])
+    video = pl.resolve_file(card["content"]["clip_path"])
+    look = pl.PIPE / "clips" / card["id"] / "pin_look.jpg"
+    styled = make_batch.styled_pins({**card["content"], "callouts": raw})
+    if not callouts.close_look(video, look, styled, [s + (e - s) * k for k in (0.15, 0.5, 0.85)]):
+        return raw
+    prompt = f"""{role_text('maker')}
+
+## Task: look at your pin and move it onto the thing if it missed
+
+The card: {card['content'].get('fact')}
+Your pin {pin['emoji']} "{pin['label']}" drawn exactly as it will show, on three frames of its shot ({s:.2f}-{e:.2f} s),
+full size with the grid in tenths: `{look}`. Read it.
+`on_target`: is the emoji ON the thing the card is about in all three frames (not beside it, not on a face)?
+If not, give `x`, `y` (0-1, read off the grid) where the thing is in these frames; `note`: what you moved.
+"""
+    answer, _ = call("maker", "maker.pin", prompt, LOOK_SCHEMA, ["Read"], engine_fn=engine_fn)
+    if answer["on_target"] or "x" not in answer or "y" not in answer:
+        return raw
+    moved = {"emoji": pin["emoji"], "label": pin["label"], "x": answer["x"], "y": answer["y"], "start": s, "end": e}
+    return _settle_pin(card, moved)
 
 
 def redo_pin(card, engine_fn=None):
@@ -1274,8 +1312,9 @@ shows exactly what the card says, from any channel (official first when two are 
 - It plays as one small story: start a beat before the action (the set-up), end just after the payoff. Never
   start or end in the middle of the action or a line. The script moves the ends onto the nearest shot changes
   and lets a line finish.
-- `frame`: "auto" (measured: the window follows the faces), "wide" (the whole picture, when the people are
-  spread across it), or a number 0-1 to place the window across a wide picture yourself.
+- `frame`: how the clip window sits on a wide picture. "wide" shows (nearly) the whole picture: use it when
+  people who matter are spread across the picture, stand near either edge, or an earlier try cut someone off.
+  "auto" follows the faces it finds (it can miss a turned head); a number 0-1 places the window yourself.
 You will see the cut itself next and place the pin on it.
 If no candidate shows the moment, set `found` false and write in `scene` what to search for instead (the scene's
 place, the characters, a line said in it): the next search goes wider.

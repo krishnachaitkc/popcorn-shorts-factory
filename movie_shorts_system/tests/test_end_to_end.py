@@ -52,8 +52,11 @@ def test_a_video_goes_from_the_pick_through_the_cut_pin_and_check_to_the_render(
     def answer(prompt):
         if "## Task: pick the clip" in prompt:
             return {"found": True, "video_id": "v1", "start": 1.0, "duration": 7.0, "frame": "auto", "why": "box"}
+        if "look at your pin" in prompt:                              # place, look, adjust: moved onto the box
+            assert "pin_look.jpg" in prompt
+            return {"on_target": False, "x": 0.22, "y": 0.5, "note": "onto the box"}
         assert "pin_grid.jpg" in prompt
-        return {"pin": {"emoji": "📦", "label": "THE BOX", "x": 0.25, "y": 0.5, "start": 1.0, "end": 6.5}}
+        return {"pin": {"emoji": "📦", "label": "THE BOX", "x": 0.6, "y": 0.5, "start": 1.0, "end": 6.5}}
 
     out = ai.maker_clip(engine_fn=fake(answer))
     c = pl.load(card["id"])
@@ -65,6 +68,8 @@ def test_a_video_goes_from_the_pick_through_the_cut_pin_and_check_to_the_render(
     assert any(abs(t - 5.0) < 0.15 for t in plan["shots"])        # the film's cut, 5 s into the clip
     pin = json.loads(c["content"]["callouts"])[0]
     assert pin["end"] <= 5.0 and pin["label"] == "THE BOX"          # gone before the shot changes
+    assert abs(pin["at"][0] - 0.22 * 960) < 30                        # where the look-again moved it
+    assert (folder / "pin_look.jpg").exists()
 
     assert ai.checker_clip(engine_fn=fake({"shows_moment": True, "pin_true": True, "framing_ok": True,
                                            "cut_clean": True, "problems": []}))[0]["result"] == "clip passed"
