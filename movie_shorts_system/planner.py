@@ -193,10 +193,17 @@ def backing_for(lead, slot_type):
     return {k: v for k, v in b.items() if v not in (None, "")}
 
 
+def per_day_for(day):
+    """Videos a day for this US date: the launch ramp (config plan.ramp, the owner's call 2026-11-17: 4 a day for
+    a week, then 6, then 8), else plan.per_day."""
+    steps = sorted((r for r in PLAN.get("ramp", []) if r.get("from", "9999") <= day), key=lambda r: r["from"])
+    return int(steps[-1]["per_day"]) if steps else int(PLAN.get("per_day", 2))
+
+
 def plan(day, per_day=None, spares=None, dry_run=False):
     """Start the day's missing cards. Returns (created [(card or lead, slot, spare)], notes)."""
     Date.fromisoformat(day)
-    per_day = int(per_day or PLAN.get("per_day", 2))
+    per_day = int(per_day or per_day_for(day))
     spares = int(PLAN.get("spares", 2) if spares is None else spares)
     existing = day_cards(day)
     filled = {int(c["content"]["slot"]) for c in existing

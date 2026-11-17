@@ -717,20 +717,34 @@
     "kill_on_privacy_change": false
   },
   "plan": {
-    "_note": "planner.py. per_day follows the launch ramp (2, 4, 6, 8; keep upload.max_per_day in step). The best pick gets the first free slot in slot_priority (US evening first); re-check the order after 4 weeks of our own numbers. A film is not planned again within repeat_film_days of a card for it.",
+    "_note": "planner.py. Videos a day follow plan.ramp by US date (the owner's call 2026-11-17: Bond day 8, then 4 a day for a week, 6 the next, 8 from 2026-12-02); per_day is the fallback. Each step holds only if stayed-to-watch holds and there is no reach drop or policy notice (Friday review). The best pick gets the first free slot in slot_priority (US evening first). A film is not planned again within repeat_film_days of a card for it.",
     "per_day": 2,
     "spares": 2,
     "slot_priority": [
-      5,
-      6,
-      4,
+      8,
       7,
+      6,
+      5,
+      4,
       3,
       2,
-      8,
       1
     ],
-    "repeat_film_days": 14
+    "repeat_film_days": 14,
+    "ramp": [
+      {
+        "from": "2026-11-18",
+        "per_day": 4
+      },
+      {
+        "from": "2026-11-25",
+        "per_day": 6
+      },
+      {
+        "from": "2026-12-02",
+        "per_day": 8
+      }
+    ]
   },
   "layout_variants": {
     "_note": "make_batch.py --layout <name> uses one for a single run. The classic layout is the default (your choice, 2026-11-15).",
@@ -856,49 +870,49 @@
   },
   "schedule_tz": "America/New_York",
   "schedule_us": [
-    "08:00",
-    "10:00",
     "12:30",
-    "15:00",
+    "13:30",
+    "14:30",
+    "15:30",
+    "16:30",
     "17:30",
-    "19:30",
-    "21:30",
-    "23:00"
+    "18:30",
+    "19:30"
   ],
   "slot_plan": {
-    "note": "which schedule_us slots (1-based) to use for N videos a day; US afternoon/evening first. 08:00 and 23:00 were added 2026-11-14 for 8 a day; 23:00 Eastern is 20:00 on the West Coast.",
+    "note": "which schedule_us slots (1-based) to use for N videos a day; US evening first. All eight sit in the US afternoon/evening window (12:30-19:30 ET = 11:00 PM-6:00 AM IST), so none lands in India's evening prime.",
     "1": [
-      5
+      8
     ],
     "2": [
-      4,
-      6
+      7,
+      8
     ],
     "3": [
-      3,
-      5,
-      7
+      6,
+      7,
+      8
     ],
     "4": [
-      2,
-      4,
       5,
-      6
+      6,
+      7,
+      8
     ],
     "5": [
-      2,
-      3,
       4,
+      5,
       6,
-      7
+      7,
+      8
     ],
     "6": [
-      2,
       3,
       4,
       5,
       6,
-      7
+      7,
+      8
     ],
     "7": [
       2,
@@ -929,10 +943,11 @@
   "upload": {
     "channel_id": "UCavV9QUvx7-X375ROAIEZxA",
     "channel_title": "Popcorn Buddies",
-    "live_enabled": false,
+    "live_enabled": true,
     "default_privacy": "private",
     "ramp_note": "max_per_day is enforced by preflight.py. Target 8/day (set 2026-11-14): 2/day weeks 1-2, 4/day weeks 3-4, 6/day weeks 5-6, 8/day from week 7, each step only if stayed-to-watch holds and there is no reach drop or policy notice. 8 is a ceiling, not a quota: if 6 pass the gates, 6 go out. Uploads have their own API quota bucket (1 unit each, 100 a day since 2026), so 8/day needs no quota increase.",
-    "max_per_day": 3
+    "max_per_day": 8,
+    "launch_note": "2026-11-17: the owner's launch call (Bond day: 8 Shorts on the US date 2026-11-17)"
   },
   "content_mix": {
     "proven": 4,

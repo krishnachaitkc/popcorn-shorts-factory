@@ -587,6 +587,18 @@ def _version(card, task=""):
     return len(hist)
 
 
+def _back_to_clip(card, note):
+    """Send a clip_ready card back to the clip step, and log the status move.
+    (Setting the status alone left the card's history ending at clip_ready, which
+    pipeline.py check reads as corruption.)"""
+    if card["status"] != "clip_ready":
+        return False
+    pl.clear_after(card, "fact_checked")
+    card["status"] = "fact_checked"
+    pl.log(card, "maker", "sent back", note, **{"from": "clip_ready", "to": "fact_checked"})
+    return True
+
+
 def out_of_time(role):
     """One more call could outlast this run: the video waits for the next run and keeps its tries.
     (A call cut off half-way is lost work, and the videos behind it never get their turn.)"""
@@ -926,9 +938,7 @@ If the main fact itself is false and no provable angle on the same moment exists
                 card2 = pl.load(card["id"])
                 if fields:
                     pl.edit(card2, fields, "maker", note=f"fix: {answer.get('note', '')}"[:300])
-                if card2["status"] == "clip_ready":
-                    pl.clear_after(card2, "fact_checked")
-                    card2["status"] = "fact_checked"
+                _back_to_clip(card2, "a fix sent the cut back to the clip step")
                 why = "; ".join(r.get("problems", [])[:3])
                 if answer.get("new_search"):
                     pl.log(card2, "maker", "no clip", f"none of the found clips shows it: {answer['new_search'][:200]}")
@@ -1187,9 +1197,7 @@ def redo_pin(card, engine_fn=None):
         if out.startswith(TOO_SHORT) and tries_left("maker.fix", card) <= 1:
             with pl.lock():                        # the thing never stays on screen in this cut: pick again
                 card2 = pl.load(card["id"])
-                if card2["status"] == "clip_ready":
-                    pl.clear_after(card2, "fact_checked")
-                    card2["status"] = "fact_checked"
+                if _back_to_clip(card2, f"no pin fits this cut: {out}"[:300]):
                     pl.log(card2, "maker", "cut refused", f"no pin fits this cut: {out}"[:300])
                     pl.save(card2)
                     note_try("maker.fix", card, True)     # handed on, not given up: no alert

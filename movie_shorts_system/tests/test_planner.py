@@ -67,7 +67,7 @@ def test_plan_starts_a_full_day_with_spares(ws):
     for c in cards:                                                          # every pick shows its proof
         assert pl.backing_problems(c) == ([], [])
     best = max(picks, key=lambda c: c["backing"]["score"])
-    assert best["content"]["slot"] == "5"                                    # the best pick, the best slot
+    assert best["content"]["slot"] == str(pl.CFG["plan"]["slot_priority"][0])    # the best pick, the best slot
     hit = next(c for c in picks if c["backing"]["kind"] == "hit" and c["content"]["slot_type"] == "proven")
     assert hit["content"]["inspired_by"] == hit["backing"]["ref"]
 
@@ -165,3 +165,10 @@ def test_rising_leads_are_trends_with_a_youth_bonus():
     assert young["slot"] == "trend" and young["film"] == "Spy" and young["year"] == "2015"
     assert young["series"] == "unscripted" and young["demand"] - old["demand"] == pytest.approx(10)
     assert "still +250,000/day" in young["evidence"]
+
+
+def test_the_launch_ramp_sets_videos_a_day_by_date(monkeypatch):
+    monkeypatch.setitem(planner.PLAN, "ramp", [{"from": "2026-11-18", "per_day": 4}, {"from": "2026-11-25", "per_day": 6},
+                                               {"from": "2026-12-02", "per_day": 8}])
+    monkeypatch.setitem(planner.PLAN, "per_day", 2)
+    assert [planner.per_day_for(d) for d in ("2026-11-17", "2026-11-18", "2026-11-25", "2027-01-01")] == [2, 4, 6, 8]

@@ -5,13 +5,13 @@
     "effort": "high"
   },
   "checker": {
-    "engine": "claude",
-    "model": "claude-opus-5-5",
-    "effort": "high"
+    "engine": "commandcode",
+    "model": "z-ai/glm-5.3-flash",
+    "effort": "max"
   },
   "maker": {
-    "engine": "claude",
-    "model": "claude-opus-5-5",
-    "effort": "high"
+    "engine": "commandcode",
+    "model": "z-ai/glm-5.3-flash",
+    "effort": "max"
   }
 }
