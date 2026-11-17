@@ -115,6 +115,17 @@ def text_hash(statements):
     return hashlib.sha256(json.dumps([s["text"] for s in statements], ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
 
 
+def source_urls(card):
+    content = card["content"]
+    return [(content.get(f) or "").strip() for f in ("fact_source_url", "fact_source_2")]
+
+
+def sources_current(card, report):
+    """A report is only good for the two source URLs it was built from: the Maker may replace a source
+    that would not load, and the old report must not be used to bounce the card on that old source."""
+    return [(s.get("url") or "").strip() for s in report.get("sources", [])] == source_urls(card)
+
+
 def build(cid, refresh=False):
     card = pl.load(cid)
     content = card["content"]
@@ -283,6 +294,8 @@ def check(cid, answer_path=None):
     card = pl.load(cid)
     if text_hash(statements_of(card)) != report["text_hash"]:
         raise pl.CardError(f"{cid}'s text changed since the report was built; build it again")
+    if not sources_current(card, report):
+        raise pl.CardError(f"{cid}'s sources changed since the report was built; build it again")
     path = Path(answer_path) if answer_path else folder / "answer.json"
     if not path.exists():
         raise pl.CardError(f"no answer at {path}")

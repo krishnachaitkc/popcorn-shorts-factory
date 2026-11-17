@@ -47,7 +47,7 @@ def fake(answer, calls=None):
 
 
 FIELDS = {"year": "1980", "fact": "In The Shining (1980), Jack Nicholson improvised the line. It was not in the script.",
-          "highlight": "improvised", "title": "Nicholson Improvised the Line in The Shining",
+          "highlight": "improvised", "title": "Jack Nicholson Made Up This FAMOUS Line | The Shining (1980)",
           "comment": "Pure instinct, and it stuck.", "description": "The door scene took days.",
           "series": "unscripted", "fact_source_url": "https://a.example.com/x", "fact_source_2": "https://b.example.org/y",
           "top_emoji": "😱", "comment_emoji": "🪓"}
@@ -142,6 +142,31 @@ def test_a_failed_check_goes_to_the_maker_and_back(ws):
     card = pl.load(card["id"])
     assert out[0]["result"] == "fixed" and card["content"]["comment"] == "Pure instinct, and Kubrick kept it."
     assert not cd.waiting_for_fix(card) and "fix round 1" in calls[0]["prompt"]
+
+
+def test_a_replaced_source_is_read_again_before_the_check(ws, monkeypatch):
+    card, sts = drafted_card()
+    rebuilt = []
+
+    def rebuild(cid):
+        rebuilt.append(cid)
+        c = pl.load(cid)
+        folder = fact_report.FACTS / cid
+        report = {"id": cid, "built_at": pl.now(), "movie": "The Shining (1980)", "statements": sts,
+                  "text_hash": fact_report.text_hash(sts), "problems": [],
+                  "sources": [{"n": 1, "url": FIELDS["fact_source_url"], "file": "source1.txt", "site": "a.example.com"},
+                              {"n": 2, "url": c["content"]["fact_source_2"], "file": "source2.txt", "site": "b.example.org"}]}
+        (folder / "report.json").write_text(json.dumps(report), encoding="utf-8")
+        (folder / "task.md").write_text("# Fact check task", encoding="utf-8")
+        return report
+
+    monkeypatch.setattr(fact_report, "build", rebuild)
+    updated = pl.load(card["id"])
+    pl.edit(updated, {"fact_source_2": "https://c.example.net/another-source"}, "maker")
+    pl.save(updated)
+    out = ai.checker_facts(engine_fn=fake(proof(sts)))
+    assert rebuilt == [card["id"]]                       # the old report's source problem is not reused
+    assert out[0]["result"] == "passed" and pl.load(card["id"])["status"] == "fact_checked"
 
 
 def test_the_maker_writes_and_ai_wording_is_refused(ws):
@@ -285,17 +310,23 @@ def test_the_control_room_ai_endpoints(ws):
 
 
 def test_a_wall_of_text_is_refused_and_the_retry_is_told_why(ws):
-    """The card is full on purpose (it loops while read), but a wall of text is refused; the retry hears why."""
+    """A card is 20-28 words, like Memelogyz's; a wall of text is refused and the retry hears why."""
     card = idea_card()
     long_fact = "In The Shining (1980), " + " ".join(["Jack Nicholson improvised the famous line"] * 8) + "."
     calls = []
     out = ai.maker_write(engine_fn=fake({**FIELDS, "fact": long_fact, "scene": "door"}, calls))
-    assert out[0]["result"] == "error" and "keep it under 230" in out[0]["why"]
+    assert out[0]["result"] == "error" and "keep it to 20-28 words" in out[0]["why"]
     ai.maker_write(engine_fn=fake({**FIELDS, "scene": "Jack breaks the bathroom door"}, calls))
     assert "Your last answer for this video was refused" in calls[1]["prompt"]
     assert pl.load(card["id"])["status"] == "drafted"
     # a fix that keeps the card's words is not refused for its length
     assert ai.check_written({**FIELDS, "fact": long_fact}, new_fact=False) == []
+
+
+def test_the_title_is_hook_then_film_and_our_take_is_short():
+    assert ai.check_written(FIELDS) == []
+    assert any("Hook | Film (Year)" in p for p in ai.check_written({**FIELDS, "title": "Nicholson improvised it"}))
+    assert any("our take" in p for p in ai.check_written({**FIELDS, "comment": "word " * 30}))
 
 
 def test_a_parked_video_gets_fresh_tries_the_next_day(ws):
@@ -370,7 +401,7 @@ def clip_card(ws, status="clip_ready"):
     return card
 
 
-CLIP_PASS = {"shows_moment": True, "pin_true": True, "framing_ok": True, "cut_clean": True, "problems": []}
+CLIP_PASS = {"sound_ok": True, "shows_moment": True, "pin_true": True, "framing_ok": True, "cut_clean": True, "problems": []}
 PIN_OK = {"pin": {"emoji": "🚪", "label": "THE DOOR", "x": 0.4, "y": 0.5, "start": 1.0, "end": 4.0}}
 
 

@@ -155,22 +155,44 @@
     "skeptical",
     "secret"
   ],
+  "retired_emotes": [
+    "laughing_3"
+  ],
+  "emote_families": {
+    "laugh": [
+      "laughing",
+      "nervous_laugh"
+    ],
+    "wow": [
+      "surprise",
+      "shocked",
+      "mind_blown"
+    ]
+  },
+  "emote_spacing": 3,
+  "hearing": {
+    "model_cut": "small.en",
+    "model_long": "base.en"
+  },
   "emotion_map": {
     "neutral": [
       "neutral"
     ],
     "funny": [
-      "laughing",
+      "smiling",
       "thumbs_up",
-      "neutral"
+      "aha",
+      "laughing"
     ],
     "amused": [
-      "laughing",
+      "smiling",
       "thumbs_up",
-      "neutral"
+      "aha"
     ],
     "awkward": [
       "nervous_laugh",
+      "cringe",
+      "skeptical",
       "shocked",
       "neutral"
     ],
@@ -261,6 +283,11 @@
     "sad": [
       "sadness",
       "neutral"
+    ],
+    "blooper": [
+      "laughing",
+      "nervous_laugh",
+      "smiling"
     ]
   },
   "emote_play_until": {
@@ -717,31 +744,27 @@
     "kill_on_privacy_change": false
   },
   "plan": {
-    "_note": "planner.py. Videos a day follow plan.ramp by US date (the owner's call 2026-11-17: Bond day 8, then 4 a day for a week, 6 the next, 8 from 2026-12-02); per_day is the fallback. Each step holds only if stayed-to-watch holds and there is no reach drop or policy notice (Friday review). The best pick gets the first free slot in slot_priority (US evening first). A film is not planned again within repeat_film_days of a card for it.",
+    "_note": "planner.py. Videos a day follow plan.ramp by US date (the owner's call 2026-11-17: Bond day 8, then 6 a day from 2026-11-18 for three weeks, 8 a day from 2026-12-09 if the 6-a-day weeks hold); per_day is the fallback. Each step holds only if stayed-to-watch holds and there is no reach drop or policy notice (Friday review). The best pick gets the first free slot in slot_priority (US evening first). A film is not planned again within repeat_film_days of a card for it.",
     "per_day": 2,
     "spares": 2,
     "slot_priority": [
       8,
       7,
       6,
-      5,
-      4,
-      3,
+      1,
       2,
-      1
+      3,
+      5,
+      4
     ],
     "repeat_film_days": 14,
     "ramp": [
       {
         "from": "2026-11-18",
-        "per_day": 4
-      },
-      {
-        "from": "2026-11-25",
         "per_day": 6
       },
       {
-        "from": "2026-12-02",
+        "from": "2026-12-09",
         "per_day": 8
       }
     ]
@@ -870,68 +893,68 @@
   },
   "schedule_tz": "America/New_York",
   "schedule_us": [
-    "12:30",
-    "13:30",
-    "14:30",
-    "15:30",
-    "16:30",
-    "17:30",
-    "18:30",
-    "19:30"
+    "02:00",
+    "05:00",
+    "08:00",
+    "11:00",
+    "14:00",
+    "17:00",
+    "20:00",
+    "23:00"
   ],
   "slot_plan": {
-    "note": "which schedule_us slots (1-based) to use for N videos a day; US evening first. All eight sit in the US afternoon/evening window (12:30-19:30 ET = 11:00 PM-6:00 AM IST), so none lands in India's evening prime.",
+    "note": "which schedule_us slots (1-based) to use for N videos a day. Copied from Memelogyz (183 Shorts, 2026-10-15..11-17): he posts 6 a day every 3 hours around the US clock, at about 02, 05, 08, 17, 20 and 23 ET; his 21:00-24:00 ET uploads get twice the views (median 257K vs 103-135K). 23:00 always goes first.",
     "1": [
       8
     ],
     "2": [
-      7,
-      8
+      8,
+      6
     ],
     "3": [
+      8,
       6,
-      7,
-      8
+      2
     ],
     "4": [
-      5,
+      8,
       6,
-      7,
-      8
+      2,
+      4
     ],
     "5": [
-      4,
-      5,
-      6,
+      8,
       7,
-      8
+      6,
+      3,
+      1
     ],
     "6": [
-      3,
-      4,
-      5,
-      6,
+      8,
       7,
-      8
+      6,
+      3,
+      2,
+      1
     ],
     "7": [
-      2,
-      3,
-      4,
-      5,
-      6,
+      8,
       7,
-      8
+      6,
+      5,
+      3,
+      2,
+      1
     ],
     "8": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
+      8,
       7,
-      8
+      6,
+      5,
+      4,
+      3,
+      2,
+      1
     ]
   },
   "hashtags": [
@@ -1023,5 +1046,6 @@
     "model": "claude-opus-5-5",
     "effort": "low",
     "timeout_seconds": 600
-  }
+  },
+  "emotion_map_note": "Memelogyz's presenter keeps one calm reaction (a smirk, hand on chin) on his biggest Shorts; a big laugh only fits a real blooper or broken character (mood 'blooper'). Every other mood starts calm; emote_spacing keeps a family from repeating within 3 videos."
 }

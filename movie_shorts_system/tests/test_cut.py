@@ -32,10 +32,18 @@ def test_a_line_is_never_cut_in_half():
     assert start + dur <= 35.0 and dur >= 4
 
 
-def test_a_shot_change_never_cuts_a_line_and_the_cut_stays_4_to_10_s():
+def test_a_shot_change_never_cuts_a_line_and_the_cut_stays_4_to_14_s():
     start, dur, _ = scout.snap(0.0, 9.5, [9.9], [{"start": 9.0, "end": 10.6, "text": "x"}])
-    assert 4 <= dur <= 10
-    assert scout.snap(0.0, 3.0, [])[1] == 4.0 and scout.snap(0.0, 12.0, [])[1] == 10.0
+    assert 10.6 <= dur <= 14                                         # the line finishes; the shot change waits
+    assert scout.snap(0.0, 3.0, [])[1] == 4.0 and scout.snap(0.0, 16.0, [])[1] == 14.0
+
+
+def test_a_sung_line_may_hold_the_end_longer_than_a_spoken_one():
+    """Role Models: the cut ended on the song's first word. A card about singing waits up to 4 s for it."""
+    song = [{"start": 6.8, "end": 9.4, "text": "Love, take me down to the streets"}]
+    assert scout.snap(0.0, 7.4, [], song)[1] < 7.4                   # a spoken line: 1.5 s is too far, so before it
+    start, dur, notes = scout.snap(0.0, 7.4, [], song, wait=4.0)
+    assert dur >= 9.4 and "let the line finish" in notes[-1]
 
 
 def test_the_window_follows_the_people_across_a_wide_picture():

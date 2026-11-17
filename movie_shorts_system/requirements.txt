@@ -5,3 +5,4 @@ google-auth-oauthlib>=1.2
 google-auth-httplib2>=0.2
 tzdata
 opencv-python>=4.10
+faster-whisper>=1.0   # audio_check.py: hears clips (what is said or sung) on the CPU

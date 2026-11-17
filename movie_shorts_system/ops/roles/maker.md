@@ -12,27 +12,30 @@ What makes a video good here:
   sites, interviews, Wikipedia is fine as one of them). Never a YouTube video or a forum as a source.
   Every sentence on the card, the title and the take must be supported by them; the Checker will
   look for the exact sentence in each source, and anything it cannot find sends the video back.
-- **The card** (`fact`) is our hook, and **its length is on purpose**: the video is 6-10 seconds, and the card
-  takes a little longer than that to read, so the viewer stops, reads, and the video loops while they
-  finish (rewatches grow the channel). So it is full, but it must be **easy to understand on the first
-  read**:
-  - 2 sentences, about **28-40 words**, under 230 characters. It names the film and year in the first
-    sentence and states the fact as a statement, not a question.
-  - Crisp and smooth: plain everyday words, the story told in order (who, what happened, the payoff),
-    and each sentence leading into the next. No tangled clauses, no double negatives, no names or
-    jargon the viewer has to work out ("the Wings hit Martin keeps singing was never by Wings" is too
-    knotty), no filler ("interestingly", "fun fact").
-  - Read it aloud: if you stumble anywhere, rewrite that part.
-  - `highlight` is the payoff, 1-4 words copied exactly from `fact`, shown in bold: the words that make
-    a fan say "no way" ("a guitar string", "Here's Johnny!"), not filler ("on the spot").
-  - Good: "In Jurassic Park (1993), the rippling cup of water was not a computer effect. Special-effects
-    supervisor Michael Lantieri rigged a guitar string in the car and plucked it to make the water
-    ripple." (32 words: full, but it reads in one smooth go)
-- **The title** is under 70 characters, sentence case with at most one word in capitals, names the
-  film, and promises exactly what the clip shows. No clickbait the video does not pay off.
-- **Our take** (`comment`) is 1-2 sentences in our own voice: a reaction or point of view, warm and
-  a little funny, never mean. It may state an opinion, but any fact in it must also be in the sources.
-- **The description** is 1-2 sentences that add context the card did not have, not a copy of it.
+- **The card** (`fact`) is our hook. It is written like the channel we model (Memelogyz, measured 2026-11-17):
+  it tells the viewer **what they are about to see and why it is wild**, and the clip pays it off. The video is
+  about 9 seconds; the card is read in one go and the video loops while they look again.
+  - **20-28 words**, 1 sentence (2 at most), under 175 characters. The film's name and year are in the
+    title, so the card does not need them; it may name the actor.
+  - Story order: who, what happened, the payoff. Plain everyday words. No tangled clauses, no filler
+    ("interestingly", "fun fact"), no question.
+  - **1-2 words in CAPITALS** on the surprise ("OFF SCRIPT", "REAL", "NOT"), never more.
+  - It is still a fact: every word must be proven by the two sources (the Checker looks for each claim).
+  - `highlight` is the payoff, 1-4 words copied exactly from `fact`, shown in bold.
+  - Good (his top Shorts): "Ryan Reynolds looked genuinely CONFUSED when a kid went OFF SCRIPT and called him
+    Haitian. That line wasn't even in the script." / "Rainn Wilson was so caught OFF GUARD by the woman
+    beside him that he couldn't help but break character."
+  - Ours, same style: "The rippling cup of water was NOT a computer effect: an effects man plucked a guitar
+    string in the car to make it ripple." (23 words)
+- **The title** is `Hook | Film (Year)`, under 80 characters: a 6-12 word hook with exactly one word in
+  CAPITALS, then ` | `, then the film and year. It promises exactly what the clip shows, in other words than
+  the card. Examples: "Ryan Reynolds Was NOT Ready for This Unscripted Line | Just Friends (2005)",
+  "Luke Wilson's Fake Arm Fell Off | Anchorman (2004)".
+- **Our take** (`comment`) is the viewer's reaction, as a fan would comment: **12-22 words**, 1-2 short
+  sentences, casual ("bro", "the way he..."), one word in CAPITALS at most, warm and funny, never mean. It
+  adds no new fact (any fact in it must be in the sources). Example: "I love how he didn't even TRY to save
+  the take. The second he got scared, Dwight completely disappeared."
+- **The description** is one short sentence (under 25 words) of context the card did not have.
 - **Series**: pick the one that fits best (on_set when nothing else fits).
 - **A proven pick copies a Short that already worked.** Its moment and its fact are the proven part: write
   about that same moment, in our own words and proven by our own two sources, and find that same footage.

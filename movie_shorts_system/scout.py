@@ -170,8 +170,10 @@ def shots(video, start, end, threshold=0.2):
     return out
 
 
-def snap(start, duration, cuts, cues=(), lo=4.0, hi=10.0):
-    """Clean ends for a cut, keeping it 4-10 s. cuts: shot-change times; cues: [{"start", "end"}] spoken lines.
+def snap(start, duration, cuts, cues=(), lo=4.0, hi=14.0, wait=1.5):
+    """Clean ends for a cut, keeping it lo-hi s. cuts: shot-change times; cues: [{"start", "end"}] lines said or
+    sung (heard by audio_check, else the subtitles). wait: how far the end may move to let a line finish (longer
+    for a card about singing or a line: the viewer must hear it whole).
     - The start goes onto a nearby shot change, and out of the middle of a line: back to the line's start when
       that is close and in the same shot, else just after the line when that is close; a long speech is joined
       mid-way rather than moving far from the picked moment.
@@ -207,7 +209,7 @@ def snap(start, duration, cuts, cues=(), lo=4.0, hi=10.0):
     end = start + duration
     q = mid_line(end)
     if q:
-        if q["end"] + 0.15 - start <= hi and q["end"] - end <= 1.5:
+        if q["end"] + 0.15 - start <= hi and q["end"] - end <= wait:
             notes.append(f"end moved {q['end'] + 0.15 - end:+.2f}s to let the line finish")
             end = q["end"] + 0.15
         elif q["start"] - 0.1 - start >= lo:

@@ -64,6 +64,7 @@ class Stage:
     need: str = None            # "live": only once uploads are live; "uploads": only once something is uploaded
     timeout: int = 900
     tries: int = 3
+    repeat: bool = False        # runs again after it worked, whenever it has pending work (the upload)
 
 
 DAILY = [
@@ -83,7 +84,7 @@ DAILY = [
           ("fact_report.py", "build", "{id}"), per_card="drafted", timeout=600),
     Stage("fact_check", "05:30", "Checker: prove every statement by quote", ai="checker.facts"),
     Stage("clips", "05:30", "Clip finder: official clips + frame sheets",
-          ("clip_finder.py", "find", "{id}"), per_card="fact_checked", timeout=1200),
+          ("clip_finder.py", "find", "{id}"), per_card="fact_checked", timeout=2400),   # (it hears them too)
     Stage("clip_pick", "05:30", "Maker: the moment, the emoji pin and its label", ai="maker.clip"),
     Stage("clip_check", "05:30", "Checker: the cut shows the moment and the pin is true", ai="checker.clip"),
     Stage("render", "05:30", "Render + preflight", ("renderer.py", "{id}"), per_card="clip_ready", timeout=2400),
@@ -94,7 +95,7 @@ DAILY = [
     Stage("midday", "13:30", "Commentator: the midday note", ai="commentator.midday"),
     Stage("reslot", "14:20", "Spares cover slots whose video is not ready", fn="reslot"),
     Stage("upload", "14:30", "Schedule every passed video for tomorrow's US slots",
-          ("publisher.py", "publish", "--live"), need="live", timeout=3600),
+          ("publisher.py", "publish", "--live"), need="live", timeout=3600, repeat=True),
     Stage("wrap", "15:00", "Commentator: the day wrap", ai="commentator.wrap"),
     Stage("pages", "15:30", "YouTube's policy pages compared with their last snapshot", ("library_miner.py", "pages")),
     Stage("cleanup", "15:45", "Self-cleaning: old downloads, previews, logs", fn="cleanup"),
@@ -320,6 +321,7 @@ def _has_uploads():
 
 def run(kind, now=None, runner=run_cmd, dry_run=False, health_check=True):
     """One pass over the stages that are due. Safe to call again at any time."""
+    clock = (lambda: now) if now else now_ist          # (a test fixes the time; a real run reads the clock)
     now = now or now_ist()
     today = now.date().isoformat()
     day = (now.date() + timedelta(days=1)).isoformat()                # videos are made one day ahead
@@ -327,7 +329,7 @@ def run(kind, now=None, runner=run_cmd, dry_run=False, health_check=True):
         with pl.lock(timeout=0, path=LOCK):
             keep_awake(True)
             try:
-                result = _run(kind, now, today, day, runner, dry_run)
+                result = _run(kind, now, today, day, runner, dry_run, clock)
             finally:
                 keep_awake(False)
     except pl.CardError as e:
@@ -347,7 +349,14 @@ def run(kind, now=None, runner=run_cmd, dry_run=False, health_check=True):
     return result
 
 
-def _run(kind, now, today, day, runner, dry_run):
+def _pending_uploads():
+    """Approved queue rows not on YouTube yet."""
+    rows, _ = pl.read_csv(pl.QUEUE)
+    return any((r.get("status") or "").strip().lower() == "approved" for r in rows)
+
+
+def _run(kind, now, today, day, runner, dry_run, clock=None):
+    clock = clock or (lambda: now)
     path = run_path(kind, today)
     state = _json(path, {}) or {"kind": kind, "date": today, "day": day, "stages": {}}
     done = _json(CARD_DONE, {})
@@ -360,9 +369,21 @@ def _run(kind, now, today, day, runner, dry_run):
         st = state["stages"].setdefault(stage.name, {"status": "not yet", "tries": 0})
         if st["status"] == "not yet" and hhmm >= stage.at:
             st.update(status="in line", detail="runs after the stages above, in this run")
-    for stage in _stages(kind, today, dry_run):
+    def due():
+        """A timed stage after the production loop is due now: the loop steps aside for it (2026-11-17: a run
+        that started at 12:00 looped production into the night and the 14:30 upload never ran)."""
+        t = clock().strftime("%H:%M")
+        for stage in KINDS[kind][[x.name for x in KINDS[kind]].index("qc_check") + 1:] if kind == "daily" else ():
+            st = state["stages"].get(stage.name, {})
+            if stage.at <= t and (st.get("status") in (None, "not yet", "in line")
+                                  or (stage.repeat and st.get("status") == "ok" and _pending_uploads())):
+                return True
+        return False
+
+    for stage in _stages(kind, today, dry_run, due):
         st = state["stages"].setdefault(stage.name, {"status": "not yet", "tries": 0})
-        if st["status"] in ("ok", "skipped") and not (stage.per_card or stage.ai):
+        hhmm = clock().strftime("%H:%M")                       # the time now, not when the run started
+        if st["status"] in ("ok", "skipped") and not (stage.per_card or stage.ai) and                 not (stage.repeat and st["status"] == "ok" and _pending_uploads()):
             continue                                           # AI stages act only on pending work, so they repeat
         if hhmm < stage.at:
             st.update(status="not yet", detail=f"starts at {stage.at}")
@@ -428,21 +449,30 @@ def _unfinished(today):
             and (c.get("content", {}).get("date") or today) >= today]
 
 
-def _stages(kind, today, dry_run):
+def _stages(kind, today, dry_run, due=lambda: False):
     """Every stage once in order; on a daily run the production steps then repeat, round after round, until
     every video is finished or a round moves nothing. A day that is started is finished in that run, never
-    left for the next hourly run or tomorrow (2026-11-16: a fix waited from 05:30 to the next day)."""
-    for stage in KINDS[kind]:
-        yield stage
-        if kind == "daily" and stage.name == "qc_check" and not dry_run:
-            prod = [s for s in KINDS[kind] if s.name in PRODUCTION]
-            for _ in range(MAX_ROUNDS):
-                if not _unfinished(today):
-                    break
-                before = _snapshot()
-                yield from prod
-                if _snapshot() == before:
-                    break                       # stuck (a video waits for T3): the alerts already say which
+    left for the next hourly run or tomorrow (2026-11-16: a fix waited from 05:30 to the next day). Between
+    rounds, the afternoon's timed stages (reslot, upload, wrap...) run as soon as they are due: they never wait
+    for the loop."""
+    stages = KINDS[kind]
+    if kind != "daily" or dry_run:
+        yield from stages
+        return
+    cut = [s.name for s in stages].index("qc_check") + 1
+    head, tail = stages[:cut], stages[cut:]
+    yield from head
+    prod = [s for s in stages if s.name in PRODUCTION]
+    for _ in range(MAX_ROUNDS):
+        if due():
+            yield from tail                     # each runs only if its time has come (the run loop checks)
+        if not _unfinished(today):
+            break
+        before = _snapshot()
+        yield from prod
+        if _snapshot() == before:
+            break                               # stuck (a video waits for T3): the alerts already say which
+    yield from tail
 
 
 def _clip_checked(card):

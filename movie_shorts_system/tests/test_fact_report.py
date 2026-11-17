@@ -82,6 +82,15 @@ def test_an_honest_full_answer_passes_and_advances_the_card(ws):
     assert card["status"] == "fact_checked" and card["checks"]["facts"]["method"] == "quote proof"
 
 
+def test_a_replaced_source_needs_a_fresh_report(ws):
+    fr.build(ws)
+    card = pl.load(ws)
+    pl.edit(card, {"fact_source_2": "https://c.example.net/another-source"}, "maker")
+    pl.save(card)
+    with pytest.raises(pl.CardError, match="sources changed"):
+        fr.check(ws)
+
+
 def test_a_made_up_quote_fails_even_when_the_checker_says_pass(ws):
     fr.build(ws)
     bad = json.loads(json.dumps(GOOD))

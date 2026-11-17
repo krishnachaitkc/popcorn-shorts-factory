@@ -260,3 +260,31 @@ def test_a_cut_the_checker_has_not_passed_is_not_rendered(ws, monkeypatch):
     cd.run("daily", now=at("06:05"), runner=fake, health_check=False)
     assert not any(c.startswith("renderer.py") for c in fake.calls)
     assert any("ai.py checker.clip" in c for c in fake.calls)
+
+
+def test_the_afternoon_upload_never_waits_for_the_production_loop(ws, monkeypatch):
+    """2026-11-17: a run that started at 12:00 looped production into the night and the 14:30 upload never ran.
+    Now the clock is read at every stage and the loop steps aside for a due timed stage."""
+    monkeypatch.setattr(cd, "ai_ready", lambda: True)
+    monkeypatch.setattr(cd, "_clip_checked", lambda card: True)
+    monkeypatch.setitem(pl.CFG["upload"], "live_enabled", True)
+    card = make_card("Jaws", status="clip_ready")
+    times = iter(["12:00"] * 17 + ["14:35"] * 400)          # the clock passes 14:30 during the first round
+    clock_now = {"t": at("12:00")}
+    order = []
+
+    def runner(args, timeout):
+        line = " ".join(args)
+        order.append(line.split()[0] + (" " + args[1] if len(args) > 1 else ""))
+        c = pl.load(card["id"])
+        if "checker.qc" in line:                               # the video moves each round but never finishes
+            pl.log(c, "checker", "sent back again")
+            pl.save(c)
+        clock_now["t"] = at(next(times))
+        return 0, "fine"
+    monkeypatch.setattr(cd, "now_ist", lambda: clock_now["t"])
+    cd.run("daily", runner=runner, health_check=False)
+    st = json.loads(cd.run_path("daily", "2026-11-17").read_text(encoding="utf-8"))["stages"]
+    up = order.index("publisher.py publish")
+    assert up < len(order) - 1 and st["upload"]["status"] == "ok"
+    assert order.index("ai.py checker.qc") < up                 # after the first round, not after the whole loop

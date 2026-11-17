@@ -35,7 +35,15 @@ MIN_LEN, MAX_LEN = 20, 900  # seconds: shorter is usually a Short re-upload, lon
 BAD = re.compile(r"\b(reaction|reacts?|reactors?|review|explained|explain|breakdown|analysis|essay|edit|amv|"
                  r"compilation|ranking|ranked|top \d+|what[- ]if|fan ?made|parody|recap|theory|vs\.? the|"
                  r"behind the scenes|bts|interview|trailer|teaser|#shorts|tiktok|meme|full movie|4k archives|"
-                 r"recreat\w*|remake|making|tutorial|diy|baby edition|how .{0,40}\b(?:made|shot|done|filmed))\b", re.I)
+                 r"recreat\w*|remake|making|tutorial|diy|baby edition|how .{0,40}\b(?:made|shot|done|filmed)|"
+                 r"discuss\w*|revisit\w*|retrospective|podcast|junket|premiere|red carpet|everything you|"
+                 r"things you|did you know|facts?|trivia|easter eggs?|cast (?:&|and) release|news|updates?|"
+                 r"talks|reveals?)\b", re.I)
+# (a review, interview or explainer: its sound is someone talking ABOUT the film, which never goes out)
+MIN_CUT, MAX_CUT = 6.0, 14.0  # a cut: target 9 s (8-10), Memelogyz's length: 341 of his Shorts measured on
+                              # 2026-11-17, median 9 s, middle half 8-10 s, 10% under 6-7 s, longest recent 14 s
+                              # (only so a song line or joke plays out); never under 6 s. His last 30 days (183
+                              # Shorts): 8 s 39%, 9 s 24%; 9-10 s got the most views per day, 11-14 s the fewest
 STOP = set("""a an and are as at be been but by for from had has have he her his how i in into is it its of on or
 our she so than that the their them then there they this to was were what when where which who why will with
 would you your about after again also because before being both could did does doing down during each few just
@@ -324,12 +332,25 @@ def find(cid, top_n=TOP_N, scene=""):
     # The official clips first, plus the 2 best other uploads of the film: when no official clip shows the
     # moment, a re-upload often does, and a video is never stuck for want of a clip (the owner's call).
     picks = ranked[:top_n] + [c for c in ranked[top_n:] if not c["official"] and c["score"] > 0][:3 if wide else 2]
+    import audio_check
     for c in picks:
-        c["moments"] = moments(subtitles(c["id"], folder), keys)
+        cues = subtitles(c["id"], folder)
         video = download_low(c["id"], folder)
         c["sheets"] = []
         if not video:
             c["note"] = "could not be downloaded (unavailable, age-restricted or blocked); skipped"
+        # What is said or sung in it, and when, heard from its own sound (a song is often only [Music] in the
+        # subtitles); a review or interview is marked here, before anyone picks it.
+        heard = audio_check.heard_candidate(c["id"], folder, content) if video else None
+        if heard:
+            c["heard"] = f"{c['id']}.heard.json"
+            cues = [{"start": q["start"], "end": q["end"], "text": q["text"]} for q in heard["lines"]] or cues
+            if heard.get("commentary"):
+                c["commentary"] = heard["commentary"]
+                c["score"] = round(c["score"] - 80, 1)
+                c["note"] = (c.get("note", "") + f" SOUND: {heard['commentary']} (a review, interview or "
+                             "explainer): its sound never goes out").strip()
+        c["moments"] = moments(cues, keys)
         if video:
             length = media_length(video) or c["duration"]
             overview = sheet(video, folder, f"{c['id']}_all", 0, max(0.0, length - 0.5), 2.0)
@@ -340,6 +361,7 @@ def find(cid, top_n=TOP_N, scene=""):
                 if close:
                     c["sheets"].append({"name": close, "what": f"{m['start']}-{m['end']} s, every 0.5 s: "
                                                                 f"{', '.join(m['words'])}"})
+    picks.sort(key=lambda c: -c["score"])            # (a commentary upload sinks below the film's own)
     result = {"id": cid, "found_at": pl.now(), "queries": queries(content, scene, wide, ref_title), "scene": scene,
               "keywords": keys, "candidates": (picks + [c for c in ranked if c not in picks])[:12], "wide": wide,
               "has_official": any(c["official"] for c in picks), "reference": ref}
@@ -392,8 +414,14 @@ def plan_cut(cid, vid, start, duration, frame=None):
     if not low:
         plan["notes"].append("the footage could not be measured (download failed): cut as asked, centred")
         return plan
-    cuts = scout.shots(low, max(0.0, start - 1.5), start + duration + 2.5)
-    plan["start"], plan["duration"], notes = scout.snap(float(start), float(duration), cuts, cues_for(folder, vid))
+    import audio_check
+    content = pl.load(cid)["content"]
+    heard = audio_check.heard_candidate(vid, folder, content)
+    cues = audio_check.cues(heard) or cues_for(folder, vid)      # real audio times; sung lines count
+    sound = audio_check.sound_need(content)[0] in ("singing", "line")
+    cuts = scout.shots(low, max(0.0, start - 1.5), start + duration + 4.5)
+    plan["start"], plan["duration"], notes = scout.snap(float(start), float(duration), cuts, cues,
+                                                        lo=MIN_CUT, hi=MAX_CUT, wait=4.0 if sound else 1.5)
     plan["notes"] += notes
     plan["shots"] = [round(c - plan["start"], 2) for c in cuts if plan["start"] + 0.2 < c < plan["start"] + plan["duration"]]
     box = scout.picture_box(low, plan["start"], plan["duration"])
@@ -443,8 +471,8 @@ def cut(cid, vid, start, duration, by="maker", preview=False, frame=None):
     cand = next((c for c in data["candidates"] if c["id"] == vid), None)
     if not cand:
         raise pl.CardError(f"{vid} is not among {cid}'s candidates; run find first")
-    if not 4 <= duration <= 10:
-        raise pl.CardError("a clip is 4 to 10 seconds")
+    if not MIN_CUT <= duration <= MAX_CUT:
+        raise pl.CardError(f"a clip is {MIN_CUT:g} to {MAX_CUT:g} seconds (target 9)")
     plan = plan_cut(cid, vid, start, duration, frame)
     start, duration = plan["start"], plan["duration"]
     out = Path("clips") / ("_preview" if preview else "") / f"{cid}.mp4"

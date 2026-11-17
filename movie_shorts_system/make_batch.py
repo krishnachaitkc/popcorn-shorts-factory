@@ -449,10 +449,21 @@ def load_cutout_meta(emote):
 
 
 def available_emotes():
-    """Emotes with a finished cutout from persona_cutout.py."""
+    """Emotes with a finished cutout from persona_cutout.py, minus the retired takes (config retired_emotes:
+    laughing_3 was on too many videos and the owner was fed up with it)."""
     if not CUTOUT_DIR.exists():
         return []
-    return sorted(p.stem for p in CUTOUT_DIR.glob("*.json") if load_cutout_meta(p.stem))
+    retired = set(CFG.get("retired_emotes") or [])
+    return sorted(p.stem for p in CUTOUT_DIR.glob("*.json") if p.stem not in retired and load_cutout_meta(p.stem))
+
+
+def emote_family(name):
+    """Reactions that read the same on a phone: every laugh is one family (laughing, its takes, nervous_laugh)."""
+    base = emote_base(name or "")
+    for family, members in (CFG.get("emote_families") or {}).items():
+        if base in members:
+            return family
+    return base
 
 
 def persona_face(emote, available):
@@ -499,7 +510,11 @@ def resolve_emote(row, available, last_emotes):
         # so a missing emote falls back to one that cannot clash with the scene.
         prefs = CFG["emotion_map"].get(emotion) or CFG["emotion_map"].get("neutral") or ["neutral"]
         prefs = [prefs] if isinstance(prefs, str) else list(prefs)
-        base = next((e for e in prefs if e in bases), None)
+        # Variety: a reaction family seen in the last few videos is skipped for the next one that fits the
+        # scene (12 of 20 queued videos laughed, 6 of them the same laugh).
+        recent = {emote_family(e) for e in (last_emotes or [])[-int(CFG.get("emote_spacing", 3)):]}
+        have = [e for e in prefs if e in bases]
+        base = next((e for e in have if emote_family(e) not in recent), None) or             next((e for e in have if emote_family(e) != emote_family((last_emotes or [""])[-1])), None) or             next(iter(have), None)
         if base is None:
             base = "neutral" if "neutral" in bases else next(iter(bases), None)
             if base is None:
@@ -1135,7 +1150,7 @@ def make_contact_sheet(rendered):
 
 
 def previous_looks(rows):
-    """(emotes, backgrounds) of the last two videos in out/upload_queue.csv that publish
+    """(emotes, backgrounds) of the last four videos in out/upload_queue.csv that publish
     before this batch does."""
     queue_path = OUT / "upload_queue.csv"
     if not queue_path.exists():
@@ -1154,7 +1169,7 @@ def previous_looks(rows):
     with queue_path.open(newline="", encoding="utf-8") as f:
         prior = [q for q in csv.DictReader(f)
                  if q["id"] not in ids and (q.get("publish_at_utc") or "") < first]
-    prior = sorted(prior, key=lambda q: q.get("publish_at_utc") or "")[-2:]
+    prior = sorted(prior, key=lambda q: q.get("publish_at_utc") or "")[-4:]
     return ([q["emote"] for q in prior if q.get("emote")],
             [q["background"] for q in prior if q.get("background")])
 

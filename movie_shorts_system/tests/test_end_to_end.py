@@ -71,7 +71,7 @@ def test_a_video_goes_from_the_pick_through_the_cut_pin_and_check_to_the_render(
     assert abs(pin["at"][0] - 0.22 * 960) < 30                        # where the look-again moved it
     assert (folder / "pin_look.jpg").exists()
 
-    assert ai.checker_clip(engine_fn=fake({"shows_moment": True, "pin_true": True, "framing_ok": True,
+    assert ai.checker_clip(engine_fn=fake({"sound_ok": True, "shows_moment": True, "pin_true": True, "framing_ok": True,
                                            "cut_clean": True, "problems": []}))[0]["result"] == "clip passed"
     assert (folder / "cut_check.jpg").exists() and ai.clip_ok(pl.load(card["id"]))
 

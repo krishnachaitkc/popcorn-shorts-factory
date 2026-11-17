@@ -15,10 +15,14 @@ from pathlib import Path
 
 # mood -> (emojis, phrases). Phrases are matched as whole words, case-insensitive.
 LEXICON = {
-    "funny": ("😂🤣😆😄😁😹",
-              ["hilarious", "funny", "joke", "laugh", "laughing", "prank", "ad-lib", "ad-libbed", "improvised",
-               "blooper", "bloopers", "broke character", "break character", "cracked up", "gag", "goofy",
-               "couldn't stop laughing", "cheap answer", "comedy"]),
+    "funny": ("😂😆😄😁😹",
+              ["hilarious", "funny", "joke", "laugh", "prank", "ad-lib", "ad-libbed", "improvised", "gag",
+               "goofy", "cheap answer", "comedy", "off script", "unscripted"]),
+    # A real blooper earns the big laugh; any other funny card gets a calm smile (Memelogyz's presenter smirks).
+    "blooper": ("🤣",
+                ["blooper", "bloopers", "broke character", "break character", "breaks character", "breaking character",
+                 "cracked up", "couldn't stop laughing", "burst out laughing", "laughing", "corpsed",
+                 "ruined the take"]),
     "awkward": ("😅😬🫣",
                 ["awkward", "unhinged", "uncomfortable", "close call", "nervous", "yikes", "oops", "barely"]),
     "amazed": ("🤯😳😮😲😯",
@@ -64,7 +68,7 @@ LEXICON = {
 # Detected mood -> `emotion` word (the words content.csv uses; config emotion_map turns
 # each into a preference list of emote clips).
 MOOD_EMOTION = {
-    "funny": "funny", "awkward": "awkward", "amazed": "amazed", "reveal": "reveal", "secret": "secret",
+    "funny": "funny", "blooper": "blooper", "awkward": "awkward", "amazed": "amazed", "reveal": "reveal", "secret": "secret",
     "curious": "curious", "skeptical": "skeptical", "impressed": "impressed", "epic": "epic",
     "tense": "shocked", "painful": "painful", "goof": "goof", "angry": "angry", "wholesome": "wholesome",
     "touched": "touched", "triumphant": "win", "sad": "sad", "neutral": "neutral",
@@ -75,7 +79,7 @@ STRONG_UP = {"amazed": ("mindblown", 8)}
 # Every emotion word, by feeling. Positive vs negative is a hard clash (a laugh on a
 # death); other mismatches only warn.
 EMOTION_GROUP = {
-    "funny": "positive", "amused": "positive", "impressed": "positive", "like": "positive", "win": "positive",
+    "funny": "positive", "blooper": "positive", "amused": "positive", "impressed": "positive", "like": "positive", "win": "positive",
     "love": "positive", "wholesome": "positive", "touched": "positive", "epic": "positive",
     "amazed": "wonder", "mindblown": "wonder", "surprise": "wonder", "curious": "wonder", "thinking": "wonder",
     "reveal": "wonder", "secret": "wonder", "skeptical": "wonder",
@@ -84,7 +88,7 @@ EMOTION_GROUP = {
     "neutral": "neutral",
 }
 EMOTION_MOOD = {
-    "funny": "funny", "amused": "funny", "awkward": "awkward", "amazed": "amazed", "mindblown": "amazed",
+    "funny": "funny", "blooper": "blooper", "amused": "funny", "awkward": "awkward", "amazed": "amazed", "mindblown": "amazed",
     "surprise": "amazed", "reveal": "reveal", "secret": "secret", "curious": "curious", "thinking": "curious",
     "skeptical": "skeptical", "impressed": "impressed", "like": "impressed", "epic": "epic",
     "shocked": "tense", "painful": "painful", "goof": "goof", "angry": "angry", "wholesome": "wholesome",
