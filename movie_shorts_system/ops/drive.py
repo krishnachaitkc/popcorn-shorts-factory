@@ -70,7 +70,8 @@ def step(card):
     if st == "clip_ready":
         if not ai.clip_ok(card):
             return run(cid, "ai.py", "--only", cid, "checker.clip")
-        return run(cid, "renderer.py", cid)
+        with pl.lock(timeout=3600, path=ROOT / "ops" / "state" / "render.lock"):   # one render at a time: two
+            return run(cid, "renderer.py", cid)                                      # at once ran out of memory
     if st == "rendered":
         return run(cid, "qc_sheet.py", "build", cid) + run(cid, "ai.py", "--only", cid, "checker.qc")
     return ""

@@ -411,6 +411,32 @@ def plan_cut(cid, vid, start, duration, frame=None):
     return plan
 
 
+def trim_flashes(path, duration, plan, head=0.4, tail=0.6):
+    """The finished cut never opens or ends on a split-second of another shot: snapping is measured on the small
+    download, whose times are ~0.2 s off the real cut, and the Checker kept catching the flash (Batman,
+    Twilight). Measured on the cut itself and trimmed off. Returns the new duration."""
+    import scout
+    found = scout.shots(path, 0, duration + 0.5)
+    a = max([t for t in found if 0 < t < head], default=0.0)
+    b = min([t for t in found if duration - tail < t < duration], default=None)
+    end = (b - 0.04) if b else duration
+    if (not a and not b) or end - a < 4.0:
+        return duration
+    tmp = path.with_suffix(".trim.mp4")
+    run = subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a + 0.02:.2f}", "-i", str(path), "-t",
+                          f"{end - a - 0.02:.2f}", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+                          "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", str(tmp)],
+                         capture_output=True, timeout=300)
+    if run.returncode != 0 or not tmp.exists():
+        return duration
+    tmp.replace(path)
+    plan["start"] = round(plan["start"] + a, 2)
+    plan["duration"] = round(end - a - 0.02, 2)
+    plan["notes"].append(f"trimmed a split-second of another shot ({'start' if a else ''}"
+                         f"{' and ' if a and b else ''}{'end' if b else ''}) off the cut")
+    return plan["duration"]
+
+
 def cut(cid, vid, start, duration, by="maker", preview=False, frame=None):
     card = pl.load(cid)
     data = json.loads((CLIPS / cid / "candidates.json").read_text(encoding="utf-8"))         if (CLIPS / cid / "candidates.json").exists() else {"candidates": []}
@@ -447,8 +473,8 @@ def cut(cid, vid, start, duration, by="maker", preview=False, frame=None):
     if preview:
         return dest
     import scout                                    # the pin's shot changes, measured on the cut itself (the
-    plan["shots"] = [t for t in scout.shots(dest, 0, duration + 0.5) if 0.2 < t < duration]   # (the download's
-    # times were 0.2 s off the real cut)
+    duration = trim_flashes(dest, duration, plan)   # download's times were 0.2 s off the real cut)
+    plan["shots"] = [t for t in scout.shots(dest, 0, duration + 0.5) if 0.2 < t < duration]
     (CLIPS / cid / "cut.json").write_text(json.dumps({"video": vid, **plan}, indent=2), encoding="utf-8")
     with pl.lock():                                 # (the card may have changed during the minutes of cutting)
         card = pl.load(cid)

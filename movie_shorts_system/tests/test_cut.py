@@ -168,3 +168,14 @@ def test_a_pin_frame_is_on_the_sheet_however_short_the_pin(two_shots, tmp_path):
     out = callouts.sheet(two_shots, tmp_path / "check.jpg", calls=pin, cols=4, width=240)
     from PIL import Image
     assert Image.open(out).size[1] == 3 * (160 + 28) + 2 * 6          # 8 half-second frames + 3 inside the pin
+
+
+def test_a_split_second_of_the_next_shot_is_trimmed_off_the_finished_cut(tmp_path):
+    out = tmp_path / "cut.mp4"                                       # 6 s of red, then 0.3 s of blue
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=red:s=960x640:d=6:r=30",
+                    "-f", "lavfi", "-i", "color=c=blue:s=960x640:d=0.3:r=30", "-f", "lavfi", "-i",
+                    "sine=frequency=440:duration=6.3", "-filter_complex", "[0:v][1:v]concat=n=2:v=1[v]",
+                    "-map", "[v]", "-map", "2:a", "-pix_fmt", "yuv420p", "-shortest", str(out)], check=True)
+    plan = {"start": 10.0, "duration": 6.3, "notes": []}
+    new = cf.trim_flashes(out, 6.3, plan)
+    assert 5.8 < new < 6.05 and scout.shots(out, 0, 6.5) == [] and "end" in plan["notes"][-1]

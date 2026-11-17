@@ -615,7 +615,12 @@ def tries_left(task, card):
     return MAX_TRIES - (rec["tries"] if _current(rec, card, task) else 0)
 
 
+PLAN_LIMIT = ("hit your", "usage limit", "rate limit")   # the plan's own limit: not the model's fault
+
+
 def note_try(task, card, ok, why=""):
+    if not ok and any(x in why.lower() for x in PLAN_LIMIT):
+        return                                   # a refused call is retried after the limit resets, not counted
     tries = 0
     with pl.lock(timeout=60, path=ATTEMPTS.with_suffix(".lock")):    # two ai.py runs at once lost a count
         data = _json(ATTEMPTS, {})
@@ -1074,7 +1079,7 @@ def _settle_pin(card, pin):
     return json.dumps(calls, ensure_ascii=False)
 
 
-MIN_PIN = 0.6          # seconds a pin must show (it ends at its shot's change; shorter is a flash)
+MIN_PIN = 1.0          # seconds a pin must show: under a second reads as a glitch on a phone (Tenet, final look)
 TOO_SHORT = "the pin would show for only"
 
 
