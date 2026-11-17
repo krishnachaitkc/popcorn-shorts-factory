@@ -200,3 +200,52 @@ def test_a_quoted_line_is_not_a_name():
     shining = {"movie": "The Shining", "fact": "In The Shining (1980), Jack Nicholson ad-libbed the line Here's "
                "Johnny! while breaking down the bathroom door. Kubrick kept it."}
     assert audio_check.names_on_card(shining) == {"Jack", "Nicholson"}
+
+
+# ---------------------------------------------------------------- the proven Short's own moment
+
+WINGS = [(133.9, 136.2, "I can always spot a newbie."), (137.2, 138.2, "It's my fifth year with wings."),
+         (138.8, 140.6, "I guess Paul McCartney's got nothing on me, huh?"),
+         (140.9, 143.1, "Love, take me down to the streets."), (144.8, 145.7, "It's not a wings song.")]
+
+
+def test_the_proven_shorts_own_lines_find_its_moment_in_a_full_scene_upload():
+    """Real case (Role Models): the Short's sound located the scene at 134.9-143.1 s of the official upload."""
+    short = heard([(0.2, 2.5, "I can always spot a newbie."), (3.3, 4.5, "It's my fifth year with wings."),
+                   (5.0, 6.8, "I guess Paul McCartney's got nothing on me, huh?"),
+                   (7.2, 9.4, "Love takes me down to the streets.")], 10)
+    m = audio_check.locate(short, heard(WINGS, 210))
+    assert m and 133.5 <= m["start"] <= 135.0 and 142.5 <= m["end"] <= 143.2 and m["share"] >= 0.8
+    assert audio_check.locate(short, heard([(10, 14, "Some kids are allergic to their own sweat.")], 60)) is None
+    generic = heard([(0, 1, "You want some of this?")], 2)       # everyday words alone never place a moment
+    assert audio_check.locate(generic, heard([(18, 19, "you want some of this")], 60)) is None
+    assert audio_check.quote_line(short).startswith("I guess Paul McCartney")
+
+
+def test_a_proven_pick_is_held_to_its_moment(ws, monkeypatch):
+    card = clip_card(ws, status="fact_checked")
+    monkeypatch.setattr(pl, "uses_reference", lambda c: True)
+    data = {"candidates": [{"id": "v1", "ref_match": {"start": 134.9, "end": 143.1}}]}
+    start, length, why = ai.fit_reference(card, data, {"video_id": "v1"}, 147.0, 7.5)
+    assert why and "134.9-143.1" in why                              # the stretch after the moment: refused
+    start, length, why = ai.fit_reference(card, data, {"video_id": "v1"}, 136.0, 6.0)
+    assert not why and start <= 134.3 and start + length >= 143.9   # moved out to hold all of it
+    assert ai.fit_reference(card, data, {"video_id": "v2"}, 10.0, 9.0) == (10.0, 9.0, "")
+
+
+def test_the_search_asks_for_the_proven_shorts_own_words():
+    import clip_finder
+    qs = clip_finder.queries({"movie": "Role Models", "year": "2008"}, ref_quote="I guess Paul McCartney's got")
+    assert qs[0] == 'Role Models "I guess Paul McCartney\'s got"'
+
+
+def test_a_clip_shows_the_whole_picture_unless_the_maker_crops_on_purpose(ws, no_media):
+    card = clip_card(ws, status="fact_checked")
+    folder = pl.PIPE / "clips" / card["id"]
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "candidates.json").write_text(json.dumps({"candidates": [{"id": "v1", "title": "x"}]}),
+                                            encoding="utf-8")
+    pin = {"pin": {"emoji": "x", "label": "DOOR", "x": 0.4, "y": 0.5, "start": 1.0, "end": 4.0}}
+    ai.maker_clip(engine_fn=fake(lambda p: {"found": True, "video_id": "v1", "start": 3, "duration": 9, "why": "x"}
+                                 if "## Task: pick the clip" in p else pin))
+    assert no_media[-1][3] == "wide"                                 # no frame given: the whole picture

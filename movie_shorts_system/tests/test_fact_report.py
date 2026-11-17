@@ -192,3 +192,35 @@ def test_same_site_sources_are_not_independent(ws, monkeypatch):
 def test_sentence_split_keeps_t_rex_and_exclamations_whole():
     assert fr.sentences("No CGI for the T. rex moment. It worked!") == ["No CGI for the T. rex moment.", "It worked!"]
     assert len(fr.sentences("He ad-libbed Here's Johnny! while breaking the door. Kubrick kept it.")) == 2
+
+
+def test_a_blocked_site_is_read_from_its_archive_snapshot(monkeypatch):
+    """Twilight's USA Today page answered 402 to our reader seven times; an archived copy proves the same words."""
+    import requests
+    import fact_report
+
+    def blocked(url):
+        raise requests.HTTPError("402 Client Error: Payment Required")
+    article = "<html><title>Pattinson</title><body><p>" + "Robert Pattison was cast as Bond. " * 20 + "</p></body></html>"
+    monkeypatch.setattr(fact_report, "fetch", blocked)
+    monkeypatch.setattr(fact_report, "archived", lambda url: (article, "20261116120000"))
+    title, text, via = fact_report.read_source("https://ftw.usatoday.com/story/x")
+    assert "Robert Pattison was cast as Bond" in text and via == "web.archive.org snapshot 20261116120000"
+    monkeypatch.setattr(fact_report, "archived", lambda url: None)
+    with pytest.raises(requests.HTTPError):                   # no snapshot: the original error stands
+        fact_report.read_source("https://ftw.usatoday.com/story/x")
+
+
+def test_an_unreadable_source_is_refused_while_the_maker_writes(monkeypatch):
+    import ai
+    import requests
+    import fact_report
+    monkeypatch.undo()                                        # (the suite fakes the reader; this test is about it)
+
+    def read(url):
+        if "usatoday" in url:
+            raise requests.HTTPError("402 Client Error: Payment Required")
+        return "t", "x" * 400, ""
+    monkeypatch.setattr(fact_report, "read_source", read)
+    out = ai.unreadable_sources({"fact_source_url": "https://ok.example.com/a", "fact_source_2": "https://ftw.usatoday.com/b"})
+    assert len(out) == 1 and out[0].startswith("source 2 cannot be read") and "402" in out[0]

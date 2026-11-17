@@ -65,7 +65,9 @@ D:\Projects\youtubeTextShortsSystem\
     rising_now.py               competitor Shorts breaking out right now
     fact_report.py              fact report + quote proof for the Checker
     clip_finder.py              official clip search, moment finder, frame sheets, cut
-    audio_check.py              hearing: what is said or sung in a clip, and when; refuses narrated or chopped cuts
+    audio_check.py              hearing: what is said or sung in a clip, and when; refuses narrated or chopped cuts;
+                                finds a proven Short's own lines (its exact moment) inside each candidate upload
+    logo_check.py               a channel logo burned into an upload's picture (it sinks that upload)
     qc_sheet.py                 the final look: phone-view sheet, the Checker's 8 questions
     pipeline\facts\<id>\       sources' text, statements, the Checker's task and answer
     pipeline\videos\<id>.json   one job card per video (the source of truth)

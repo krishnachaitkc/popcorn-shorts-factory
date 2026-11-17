@@ -84,6 +84,9 @@ def hear(path, start=0.0, duration=None, model=None):
     """What is heard in a media file: {"seconds", "lines": [{"start", "end", "text"}], "words": [[w, s, e]],
     "voice": [[s, e]], "voice_seconds"}. Times are seconds of the file. None when it cannot be heard (no
     sound track, no speech model): callers say "not measured" and never treat that as a pass or a fail."""
+    model = _whisper(model or MODEL_CUT)
+    if model is None:
+        return None                                 # (no speech model: nothing to wait for, no lock taken)
     audio = pcm(path, start, duration)
     if audio is None or len(audio) < RATE // 2:
         return None
@@ -91,9 +94,6 @@ def hear(path, start=0.0, duration=None, model=None):
     # the CPU out of memory ("mkl_malloc: failed to allocate memory").
     try:
         with pl.lock(timeout=900, path=pl.ROOT / "ops" / "state" / "hearing.lock"):
-            model = _whisper(model or MODEL_CUT)
-            if model is None:
-                return None
             segs, _ = model.transcribe(audio, word_timestamps=True, vad_filter=True,
                                        condition_on_previous_text=False, language="en")
             segs = list(segs)
@@ -117,6 +117,20 @@ def hear(path, start=0.0, duration=None, model=None):
 
 
 # ---------------------------------------------------------------- candidates
+
+def heard_file(path, cache, model=None):
+    """A file's sound heard once and kept in `cache` (a JSON file); None when it cannot be heard."""
+    cache = Path(cache)
+    if cache.exists():
+        try:
+            return json.loads(cache.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            pass
+    heard = hear(path, model=model)
+    if heard is not None:
+        cache.write_text(json.dumps(heard, ensure_ascii=False, indent=1), encoding="utf-8")
+    return heard
+
 
 def download_audio(vid, folder):
     """The sound of a candidate (the frame-sheet download has none)."""
@@ -153,6 +167,17 @@ def heard_candidate(vid, folder, content=None):
     return heard
 
 
+def snap_cues(heard, before=0.1, after=0.3):
+    """Heard phrases with a margin, for placing a cut's ends: the speech model clocks a word's end 0.1-0.3 s
+    early, and a cut placed just after a heard line still caught the tail of "newbie" (Role Models, 2026-11-17:
+    the Checker heard the clip open mid-word)."""
+    # The model's own sentences, not pause-joined words: quick back-and-forth dialogue has no pause, and joined
+    # it read as one 10 s line, so the end skipped the payoff ("It's not a Wings song").
+    phrases = [{"start": q["start"], "end": q["end"], "text": q["text"]} for q in (heard or {}).get("lines") or []]
+    return [{**q, "start": round(max(0.0, q["start"] - before), 2), "end": round(q["end"] + after, 2)}
+            for q in phrases or cues(heard)]
+
+
 def cues(heard, gap=0.45):
     """Phrases as heard (words joined while the gaps stay under `gap` s), for snapping a cut's ends: a cut never
     ends inside one. Sung lines count: YouTube's subtitles often only say [Music] there."""
@@ -173,6 +198,58 @@ def timeline(heard, a=None, b=None, limit=40, width=90):
     if len(rows) > limit:
         rows = rows[:limit]
     return "\n".join(f'    {ln["start"]:.1f}-{ln["end"]:.1f} "{ln["text"][:width]}"' for ln in rows)
+
+
+def _norm(w):
+    return re.sub(r"[^a-z0-9']", "", w.lower())
+
+
+def _same(x, y):
+    return x == y or (len(x) > 4 and len(y) > 4 and x[:5] == y[:5])
+
+
+COMMON = set("""you your yours want some this that these those what with have has had they them their there here
+just like know yeah okay come going gonna right well yes the and for are but not all can get got was were one out
+about don't it's i'm you're that's what's let's look see now then when how who why its our hey his her him she he
+will would could should did does doing been being from into over too very really think thing""".split())
+
+
+def locate(ref, cand, min_share=0.4, min_words=4):
+    """Where a proven Short's own spoken words are heard in a candidate upload: {"start", "end", "share",
+    "words"} or None. The proven Short carries the film's sound, so its lines find the exact moment in a full
+    scene upload (the Maker once picked the stretch after the song, or another scene of the same film). Only
+    distinctive words count: "You want some of this?" matched a different scene on everyday words."""
+    rw = [w for w in (_norm(x[0]) for x in (ref or {}).get("words") or []) if len(w) >= 3 and w not in COMMON]
+    if len(rw) < min_words:
+        return None                                   # a Short with no lines (music, effects): nothing to match
+    cw = [(_norm(w), float(s), float(e)) for w, s, e in (cand or {}).get("words") or []]
+    cw = [x for x in cw if len(x[0]) >= 3 and x[0] not in COMMON]
+    span = float((ref or {}).get("seconds") or 10) + 6.0
+    best = None
+    for i, (w0, s0, e0) in enumerate(cw):
+        k = next((n for n, r in enumerate(rw) if _same(w0, r)), None)
+        if k is None:
+            continue
+        got, last, k = 1, e0, k + 1
+        for w, s, e in cw[i + 1:]:
+            if s - s0 > span or k >= len(rw):
+                break
+            hit = next((n for n in range(k, min(len(rw), k + 4)) if _same(w, rw[n])), None)
+            if hit is not None:
+                got, last, k = got + 1, e, hit + 1
+        if got >= min_words and (best is None or got > best["words"]):
+            best = {"start": round(s0, 2), "end": round(last, 2), "share": round(got / len(rw), 2), "words": got}
+    return best if best and best["share"] >= min_share else None
+
+
+def quote_line(heard, n=7):
+    """A distinctive spoken line of a proven Short, for a search ("Movie "exact words""): its longest line,
+    cut to n words."""
+    lines = sorted(((ln["text"] or "").strip() for ln in (heard or {}).get("lines") or []),
+                   key=lambda t: -len([w for w in t.split() if len(w) >= 3]))
+    if not lines or len([w for w in lines[0].split() if len(w) >= 3]) < 3:
+        return ""
+    return " ".join(re.sub(r"[^\w' ]", "", lines[0]).split()[:n])
 
 
 def find_words(heard, said, a=None, b=None):

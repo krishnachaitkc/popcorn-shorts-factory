@@ -28,9 +28,11 @@ What makes a video good here:
   - Ours, same style: "The rippling cup of water was NOT a computer effect: an effects man plucked a guitar
     string in the car to make it ripple." (23 words)
 - **The title** is `Hook | Film (Year)`, under 80 characters: a 6-12 word hook with exactly one word in
-  CAPITALS, then ` | `, then the film and year. It promises exactly what the clip shows, in other words than
-  the card. Examples: "Ryan Reynolds Was NOT Ready for This Unscripted Line | Just Friends (2005)",
-  "Luke Wilson's Fake Arm Fell Off | Anchorman (2004)".
+  CAPITALS, then ` | `, then the film and year (Memelogyz's shape). The Checker proves the title like the card,
+  quote by quote, so the hook states only what the sources say: no pure hype ("was NOT ready", "lost it") unless
+  a source says exactly that. It promises what the clip shows, in other words than the card. Examples:
+  "Jack Nicholson Made Up 'Here's Johnny' on the SPOT | The Shining (1980)", "The Rippling Water Was a REAL
+  Guitar String | Jurassic Park (1993)".
 - **Our take** (`comment`) is the viewer's reaction, as a fan would comment: **12-22 words**, 1-2 short
   sentences, casual ("bro", "the way he..."), one word in CAPITALS at most, warm and funny, never mean. It
   adds no new fact (any fact in it must be in the sources). Example: "I love how he didn't even TRY to save

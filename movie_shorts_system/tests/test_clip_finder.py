@@ -101,3 +101,20 @@ def test_the_scene_on_screen_beats_the_making_of_and_the_sequel():
     top = ranked[0]["score"]
     assert all(next(c for c in ranked if c["id"] == k)["score"] < top - 60 for k in ("diy", "how"))  # making-of sinks
     assert cf.queries(JP, "water glass T-Rex")[0] == "Jurassic Park 1993 movie clip water glass T-Rex"
+
+
+def test_a_logo_in_every_shot_is_found_and_bars_are_not(tmp_path):
+    """A KineMaster badge stays put while the film moves: found in its corner. A clean moving picture is not."""
+    import subprocess
+    import logo_check
+    clean, badged = tmp_path / "clean.mp4", tmp_path / "badged.mp4"
+    src = "color=c=gray:s=640x360:r=10:d=12"     # a picture that changes every frame (moving grain)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", src, "-vf", "noise=alls=90:allf=t",
+                    "-pix_fmt", "yuv420p", str(clean)], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", src, "-vf",
+                    "noise=alls=90:allf=t,drawbox=x=540:y=20:w=80:h=40:color=black:t=fill,"
+                    "drawbox=x=548:y=28:w=64:h=24:color=white:t=4", "-pix_fmt", "yuv420p", str(badged)], check=True)
+    assert logo_check.find_logo(clean) is None
+    got = logo_check.find_logo(badged)
+    assert got and got["corner"] == "top-right"
+    assert logo_check.find_logo(badged, skip_bottom=True)["corner"] == "top-right"

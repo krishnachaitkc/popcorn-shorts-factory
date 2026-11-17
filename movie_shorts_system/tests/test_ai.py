@@ -454,17 +454,35 @@ def test_a_re_cut_to_the_same_file_is_checked_again(ws, no_media):
     assert not ai.clip_ok(pl.load(card["id"]))
 
 
-def test_only_a_wrong_pin_is_placed_again_on_the_same_cut(ws, no_media):
+def test_a_wrong_pin_is_dropped_and_the_clip_passes(ws, no_media):
+    """Pins were the most common reason a video went round again (85 send-backs in two days). A clip that is
+    right in every other way passes, shown without the pin, like every Memelogyz Short."""
     card = clip_card(ws)
-    ai.checker_clip(engine_fn=fake({**CLIP_PASS, "pin_true": False, "problems": ["the emoji is on the wall"]}))
+    out = ai.checker_clip(engine_fn=fake({**CLIP_PASS, "pin_true": False, "problems": ["the emoji is on the wall"]}))
     c = pl.load(card["id"])
-    assert c["status"] == "clip_ready" and c["rescue"]["gate"] == "clip check"
-    calls = []
-    out = ai.maker_fix(engine_fn=fake(PIN_OK, calls))
+    assert out[0]["result"] == "clip passed, pin dropped" and c["status"] == "clip_ready"
+    assert c["content"]["callouts"] == pl.NO_PIN and ai.clip_ok(c) and not ai.waiting_for_fix(c)
+    assert ai.maker_fix(engine_fn=fake(PIN_OK)) == []                 # nothing left to fix
+
+
+def test_a_final_look_failing_only_the_pin_renders_again_without_it(ws):
+    import qc_sheet
+    card = clip_card(ws)
+    ai.stamp_clip_ok(pl.load(card["id"]))
     c = pl.load(card["id"])
-    assert out[0]["result"] == "pin placed again" and "THE DOOR" in c["content"]["callouts"]
-    assert "the emoji is on the wall" in calls[0]["prompt"] and "grid" in calls[0]["prompt"]
-    assert not ai.waiting_for_fix(c) and not ai.clip_ok(c)          # the new pin goes through the clip check again
+    c["status"] = "rendered"
+    pl.save(c)
+    folder = pl.PIPE / "qc" / card["id"]
+    folder.mkdir(parents=True)
+    (folder / "report.json").write_text(json.dumps({"built_at": pl.now()}), encoding="utf-8")
+    (folder / "sheet.jpg").write_bytes(b"jpg")
+    (folder / "task.md").write_text("# Final look", encoding="utf-8")
+    answer = {"verdict": "fail", "answers": {**{k: True for k in qc_sheet.QUESTIONS}, "pin_ok": False},
+              "problems": ["the emoji sits on his face"], "fix": "look", "fix_hint": "", "fixable": True}
+    out = ai.checker_qc(engine_fn=fake(answer))
+    c = pl.load(card["id"])
+    assert out[0]["result"] == "pin dropped: render again" and c["status"] == "clip_ready"
+    assert c["content"]["callouts"] == pl.NO_PIN and ai.clip_ok(c) and not c.get("rescue", {}).get("open")
 
 
 def test_the_clip_step_picks_cuts_then_pins_on_the_cut(ws, no_media):
@@ -570,7 +588,8 @@ def test_a_re_angled_card_no_longer_follows_its_proven_short(ws):
     assert not pl.uses_reference(card) and ai.reference_text(card, "clip") == ""
 
 
-def test_a_pin_too_short_to_read_is_retried_with_the_reason_then_the_clip_is_picked_again(ws, no_media, monkeypatch):
+def test_a_pin_too_short_to_read_is_retried_with_the_reason_then_the_video_shows_without_one(ws, no_media,
+                                                                                                 monkeypatch):
     card = clip_card(ws)
     c = pl.load(card["id"])
     pl.fix_or_reject(c, "checker", "clip check", "clip_ready", ["the emoji sits on the wall"])
@@ -583,8 +602,8 @@ def test_a_pin_too_short_to_read_is_retried_with_the_reason_then_the_clip_is_pic
     second = ai.maker_fix(engine_fn=fake(PIN_OK, calls))
     assert ai.TOO_SHORT in calls[1]["prompt"]                        # the retry is told why
     c = pl.load(card["id"])
-    assert second[0]["result"] == "pick again" and c["status"] == "fact_checked"
-    assert "no pin fits this cut" in ai.clip_lessons(c)
+    assert second[0]["result"] == "pin placed again" and c["status"] == "clip_ready"   # the cut stays
+    assert c["content"]["callouts"] == pl.NO_PIN
 
 
 def test_the_clip_check_gets_two_more_rounds_than_other_gates(ws):

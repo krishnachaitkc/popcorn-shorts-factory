@@ -14,6 +14,13 @@ def _alerts_stay_in_the_test(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _sources_read_fine(monkeypatch):
+    """No test reaches the web to read a card's sources at writing time, unless it fakes the reader itself."""
+    import ai
+    monkeypatch.setattr(ai, "unreadable_sources", lambda fields: [])
+
+
+@pytest.fixture(autouse=True)
 def _no_hearing(monkeypatch):
     """No test loads the speech model or downloads sound: hearing reports "not measured" unless a test fakes it."""
     import audio_check

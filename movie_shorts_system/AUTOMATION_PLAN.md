@@ -191,7 +191,8 @@ Buffer: keep 3-7 days of passed videos. A bad day then never breaks the posting 
 |---|---|---|
 | Backing | Every pick links its evidence: a competitor hit (3x+ median), a rising trend, or a written experiment hypothesis | planner, Maker |
 | Facts | Two independent sources; every claim proven by a quote the script finds in a source; any doubt rejects | fact report, Checker |
-| Clip | Official source only; 4-14 s; the clip visibly shows what the card claims; the emoji pin sits at that moment | clip finder, Maker, Checker |
+| Clip | Official source only; 8-10 s (up to 14 s to finish a line); the whole picture, like Memelogyz; the clip visibly shows what the card claims; a proven pick is held to the proven Short's own moment (located by its dialogue); an upload with a burned-in logo sinks | clip finder, Maker, Checker |
+| Pin | The emoji pin sits at that moment when one fits; a wrong pin is dropped and the video ships without it (a pin never costs a video a round) | Maker, Checker |
 | Sound | What is HEARD is the film's own sound and matches the card: never a narrator, reviewer or interview over the picture; a card about singing or a line has it heard in the clip, whole, never cut off mid-word (`audio_check.py`, a local speech model: refused with no AI call when wrong beyond doubt) | clip finder, Maker, Checker |
 | Originality (no voice) | Two sources in the description. Every video carries one series tab (ON SET when nothing else fits) and one emoji pin: a small emoji at the spot plus a 1-3 word label that pops in separately in a calm corner, both kept off faces; preflight blocks a video missing either. These never block a pick: a viral fact still goes out. The film clip's own sound is the soundtrack, levelled to -16 LUFS; no added music, bed or whoosh | preflight, Checker |
 | Render | Preflight (variety, copy guard, mix, cadence), cutout audit, text fit, nothing under YouTube's buttons | scripts |

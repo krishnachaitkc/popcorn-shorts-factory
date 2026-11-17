@@ -147,10 +147,11 @@ def test_pin_and_clip_are_required(ws):
     pl.advance(card, "drafted", "maker")
     pl.record(card, "facts", {"verdict": "pass"}, "checker")
     pl.advance(card, "fact_checked", "checker")
-    pl.edit(card, {**CLIP, "callouts": "[]", "clip_path": "clips/missing.mp4"}, "maker")
+    pl.edit(card, {**CLIP, "callouts": "", "clip_path": "clips/missing.mp4"}, "maker")
     with pytest.raises(pl.CardError) as err:
         pl.advance(card, "clip_ready", "maker")
     assert "no emoji pin" in str(err.value) and "clip file not found" in str(err.value)
+    assert pl.pin_problems(pl.NO_PIN) == []          # no pin on purpose (a wrong one was dropped) is allowed
 
 
 def test_render_needs_a_day_and_slot(ws):

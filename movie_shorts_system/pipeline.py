@@ -386,7 +386,13 @@ def uses_reference(card):
         not any(x.get("gate") == "clip search" for x in rescue.get("log", []))
 
 
+NO_PIN = "[]"   # a video shown with no pin, on purpose: a wrong pin is dropped, never worth the video (Memelogyz
+                # uses no pin at all); an empty field still means the pin was never placed
+
+
 def pin_problems(raw):
+    if str(raw or "").strip() == NO_PIN:
+        return []
     try:
         calls = json.loads(raw) if str(raw or "").strip() else []
     except ValueError:
@@ -923,6 +929,7 @@ def summary():
             continue
         days.setdefault(content["date"], []).append(
             {"id": card["id"], "slot": int(content["slot"]), "status": card["status"],
+             "public_at": (card.get("upload") or {}).get("publish_at_utc", ""),
              "series": content.get("series", ""), "slot_type": content.get("slot_type", "")})
     for entries in days.values():
         entries.sort(key=lambda e: e["slot"])
@@ -948,7 +955,9 @@ def print_summary(s):
     print(f"Job cards: {s['cards']} ({counts or 'none'})")
     times = CFG.get("schedule_us", [])
     for day, entries in s["days"].items():
-        print(f"  {day}: " + "; ".join(f"{e['id']} {e['status']} at {times[e['slot'] - 1]} ET" for e in entries))
+        print(f"  {day}: " + "; ".join(f"{e['id']} {e['status']} at "
+                                       + (f"{e['public_at'][11:16]} UTC" if e.get("public_at") else
+                                          f"{times[e['slot'] - 1]} ET") for e in entries))
     if s["spares"]:
         print(f"  spares: {', '.join(s['spares'])}")
     print(f"Days banked on YouTube: {s['days_banked']}")

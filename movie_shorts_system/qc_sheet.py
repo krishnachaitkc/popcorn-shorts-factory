@@ -42,6 +42,7 @@ QUESTIONS = {
     "worth_sharing": "Would a movie fan send this to a friend?",
 }
 FIX_TO = {"clip": "clip_ready", "look": "clip_ready", "text": "drafted"}
+NO_PIN_NOTE = "This video has no emoji pin, on purpose (a wrong one was dropped): answer `pin_ok` true."
 
 
 def run(cmd, timeout=120):
@@ -227,6 +228,7 @@ Look at `{folder / 'sheet.jpg'}` the way a viewer on a phone would. Each frame s
 and text drawn on top, with the zones they cover outlined in red. Time and size: {facts['duration']} s,
 {facts['width']}x{facts['height']}, {facts['fps']} fps, loudness {facts.get('loudness_lufs')} LUFS.
 Script warnings: {'; '.join(report['warnings']) or 'none'}.
+{NO_PIN_NOTE if str(report['content'].get('callouts') or '').strip() == pl.NO_PIN else ''}
 
 What is on each frame:
 - Drawn on the sheet for this check, NOT in the video, so never report them: the red dashed zone outlines;

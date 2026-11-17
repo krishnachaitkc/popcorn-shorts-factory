@@ -288,3 +288,22 @@ def test_the_afternoon_upload_never_waits_for_the_production_loop(ws, monkeypatc
     up = order.index("publisher.py publish")
     assert up < len(order) - 1 and st["upload"]["status"] == "ok"
     assert order.index("ai.py checker.qc") < up                 # after the first round, not after the whole loop
+
+
+def test_a_run_ends_itself_before_the_task_limit_kills_it(ws, monkeypatch):
+    """2026-11-17: Windows killed a run at its 10-hour limit and a Maker step ran on with nobody to read it.
+    Near its own limit a run starts nothing new; the next hourly run picks the work up."""
+    from datetime import timedelta
+    monkeypatch.setattr(cd, "ai_ready", lambda: True)
+    clock_now = {"t": at("06:00")}
+    ran = []
+
+    def runner(args, timeout):
+        ran.append(args[0])
+        clock_now["t"] += timedelta(hours=2)                  # every stage takes two hours
+        return 0, "fine"
+    monkeypatch.setattr(cd, "now_ist", lambda: clock_now["t"])
+    cd.run("daily", runner=runner, health_check=False)
+    st = json.loads(cd.run_path("daily", "2026-11-17").read_text(encoding="utf-8"))["stages"]
+    assert len(ran) == 5                                      # 06:00 + 5 x 2 h: past 9.5 h, nothing more starts
+    assert any(v.get("detail", "").startswith("the next hourly run starts it") for v in st.values())

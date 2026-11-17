@@ -89,8 +89,14 @@ def read_csv(path, limit=None):
     return rows[:limit] if limit else rows, round((time.time() - path.stat().st_mtime) / 3600, 1)
 
 
-def slot_times(content):
+def slot_times(content, upload=None):
+    """(ET, IST) clock times a video goes public: the time it was scheduled on YouTube once it is uploaded (the
+    slot clock changed on 2026-11-17; an uploaded video keeps the time it was given), else its slot's time."""
     try:
+        when = (upload or {}).get("publish_at_utc")
+        if when:
+            et = datetime.strptime(when, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).astimezone(ET)
+            return et.strftime("%I:%M %p").lstrip("0"), et.astimezone(IST).strftime("%a %H:%M")
         d = datetime.strptime(content["date"], "%Y-%m-%d").date()
         hh, mm = map(int, pl.CFG["schedule_us"][int(content["slot"]) - 1].split(":"))
         et = datetime(d.year, d.month, d.day, hh, mm, tzinfo=ET)
@@ -110,7 +116,7 @@ def series_info(key):
 
 def compact(card):
     c, b = card.get("content") or {}, card.get("backing") or {}
-    et, ist = slot_times(c)
+    et, ist = slot_times(c, card.get("upload"))
     last = (card.get("history") or [{}])[-1]
     facts = (card.get("checks") or {}).get("facts") or {}
     return {"id": card["id"], "num": card["id"].split("_")[0], "status": _cls(card["status"], STATUSES),

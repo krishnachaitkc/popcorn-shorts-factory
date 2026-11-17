@@ -49,6 +49,9 @@ TASK_FOLDER = "Popcorn Buddies"
 # An AI stage's limit: only a guard against a hung run. Every video of a stage is worked in the same run (a clip
 # pick is about 5 minutes on Opus 5.5), and ai.py starts no call that could outlast it, so none is cut off.
 AI_STAGE_SECONDS = 6 * 3600
+RUN_SECONDS = 9 * 3600 + 1800    # a run ends itself before the Daily task's 10-hour limit kills it (2026-11-17: the
+                                 # kill left a Maker step running on with nobody to read its answer)
+STAGE_MIN_SECONDS = 15 * 60      # a stage is not started with less time than this left: the next run starts it
 
 
 @dataclass
@@ -369,6 +372,12 @@ def _run(kind, now, today, day, runner, dry_run, clock=None):
         st = state["stages"].setdefault(stage.name, {"status": "not yet", "tries": 0})
         if st["status"] == "not yet" and hhmm >= stage.at:
             st.update(status="in line", detail="runs after the stages above, in this run")
+    started = clock()
+
+    def left():
+        """Seconds this run may still work."""
+        return RUN_SECONDS - (clock() - started).total_seconds()
+
     def due():
         """A timed stage after the production loop is due now: the loop steps aside for it (2026-11-17: a run
         that started at 12:00 looped production into the night and the 14:30 upload never ran)."""
@@ -406,6 +415,10 @@ def _run(kind, now, today, day, runner, dry_run, clock=None):
             targets = [c["id"] for c in cards_in(stage.per_card, today)] if stage.per_card else []
             plan.append({"stage": stage.name, "what": stage.what, "cards": targets, "per_card": bool(stage.per_card)})
             continue
+        need = STAGE_MIN_SECONDS if (stage.ai or not stage.per_card) else max(STAGE_MIN_SECONDS, stage.timeout)
+        if left() < need:
+            st.update(status="in line", detail="the next hourly run starts it (this run is near its time limit)")
+            continue
         st["started"] = pl.now()
         st.update(status="running", detail=f"working since {now_ist():%H:%M}")   # the page shows it live
         _save(path, state)
@@ -415,6 +428,7 @@ def _run(kind, now, today, day, runner, dry_run, clock=None):
             _in_process(stage, st, today, day)
         else:
             limit = max(stage.timeout, AI_STAGE_SECONDS) if stage.ai else stage.timeout
+            limit = int(min(limit, max(STAGE_MIN_SECONDS, left() - 120)))    # never past the run's own end
             cmd = ("ai.py", stage.ai, "--budget", str(limit - 300)) if stage.ai else stage.cmd
             args = _expand(cmd, day=day)
             code, out = runner(args, limit)

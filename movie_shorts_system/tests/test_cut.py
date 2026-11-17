@@ -187,3 +187,28 @@ def test_a_split_second_of_the_next_shot_is_trimmed_off_the_finished_cut(tmp_pat
     plan = {"start": 10.0, "duration": 6.3, "notes": []}
     new = cf.trim_flashes(out, 6.3, plan)
     assert 5.8 < new < 6.05 and scout.shots(out, 0, 6.5) == [] and "end" in plan["notes"][-1]
+
+
+def test_a_cut_never_opens_on_the_tail_of_a_heard_word():
+    """Role Models, 2026-11-17: the cut started at 136.17 s, just after the heard end of "newbie" (136.19 s), and
+    the Checker heard the clip open mid-word. Heard phrases get a margin before the cut's ends are placed."""
+    import audio_check
+    words = [["I", 133.91, 134.1], ["can", 134.1, 134.4], ["always", 134.4, 134.9], ["spot", 134.9, 135.3],
+             ["a", 135.3, 135.4], ["newbie.", 135.4, 136.19], ["It's", 137.2, 137.4], ["my", 137.4, 137.5],
+             ["fifth", 137.5, 137.7], ["year", 137.7, 137.9], ["with", 137.9, 138.0], ["wings.", 138.0, 138.2]]
+    heard = {"words": words, "lines": []}
+    start, dur, notes = scout.snap(136.17, 8.5, [], audio_check.snap_cues(heard), hi=14.0)
+    assert start >= 136.45 and "out of the middle of a line" in notes[0]
+
+
+def test_quick_dialogue_is_split_at_sentences_so_the_cut_keeps_the_payoff():
+    """Role Models: joined on pauses, the back-and-forth after the song read as one 10 s line and the cut ended
+    before "It's not a Wings song." The model's sentences keep the payoff in (real heard times)."""
+    import audio_check
+    lines = [(133.91, 136.19, "I can always spot a newbie."), (137.17, 138.17, "It's my fifth year with wings."),
+             (138.81, 140.55, "I guess Paul McCartney's got nothing on me, huh?"),
+             (140.93, 143.07, "Love, take me down to the streets."), (144.75, 145.67, "It's not a wings song."),
+             (145.97, 148.03, "Yeah, it's one of their hits from the 70s.")]
+    heard = {"lines": [{"start": a, "end": b, "text": t} for a, b, t in lines], "words": []}
+    start, dur, _ = scout.snap(136.17, 8.48, [], audio_check.snap_cues(heard), hi=14.0, wait=4.0)
+    assert 136.45 <= start and start + dur >= 145.9 and dur <= 10.5          # song and payoff, about 9.5 s

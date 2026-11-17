@@ -762,6 +762,17 @@ def checker_qc(only=None, engine_fn=None):
             done.append({"id": card["id"], "result": "error", "why": str(e)})
             continue
         _save(folder / "answer.json", answer)
+        fails = sorted(k for k, v in (answer.get("answers") or {}).items() if v is False)
+        if answer.get("verdict") == "fail" and fails == ["pin_ok"]:
+            with pl.lock():                    # only the pin wrong: dropped and rendered again, no fix round
+                card2 = pl.load(card["id"])
+                if card2["status"] == "rendered":
+                    drop_pin(card2, "the final look: " + "; ".join(answer.get("problems") or [])[:200],
+                             passed=clip_ok(card2))
+                    pl.save(card2)
+            note_try("checker.qc", card, True)
+            done.append({"id": card["id"], "result": "pin dropped: render again"})
+            continue
         with pl.lock():
             card2, result = qc_sheet.apply(card["id"], by="checker")
             pl.save(card2)
@@ -820,6 +831,27 @@ def check_written(fields, new_fact=True):
     return problems
 
 
+def unreadable_sources(fields):
+    """Sources our Checker cannot read (a bot wall, a paywall, a script page), found the moment the Maker names
+    them, so it picks another page in the same step: "source could not be read" cost a Checker round and a fix
+    round 11 times on 2026-11-16/17 (Twilight's USA Today page answered 402 seven times)."""
+    import fact_report
+    out = []
+    for n, key in ((1, "fact_source_url"), (2, "fact_source_2")):
+        url = (fields.get(key) or "").strip()
+        if not url.startswith("http"):
+            continue
+        try:
+            _, text, _ = fact_report.read_source(url)
+        except Exception as e:  # noqa: BLE001 - every failure is a reason to pick another page
+            out.append(f"source {n} cannot be read by our checker ({type(e).__name__}: {str(e)[:90]}): pick "
+                       "another page on another site that states it")
+            continue
+        if len(text) < fact_report.MIN_TEXT:
+            out.append(f"source {n} has almost no readable text (a paywall or a script page): pick another page")
+    return out
+
+
 def maker_write(only=None, engine_fn=None):
     done = []
     for card in cards_for("idea", only):
@@ -859,7 +891,7 @@ can use (for example "Indy shoots the swordsman in the Cairo market").
         try:
             answer, meta = call("maker", "maker.write", prompt, write_schema(), ["WebSearch", "WebFetch", "Read"],
                                 engine_fn=engine_fn)
-            problems = check_written(answer)
+            problems = check_written(answer) or unreadable_sources(answer)
             if problems:
                 raise AIError("; ".join(problems))
         except AIError as e:
@@ -937,6 +969,8 @@ If the main fact itself is false and no provable angle on the same moment exists
             fields = {k: v for k, v in fields.items() if v != card["content"].get(k, "")}
             if fields:
                 problems = check_written({**card["content"], **fields}, new_fact="fact" in fields)
+                if not problems and {"fact_source_url", "fact_source_2"} & set(fields):
+                    problems = unreadable_sources({**card["content"], **fields})
                 if problems:
                     raise AIError("; ".join(problems))
         except AIError as e:
@@ -1054,6 +1088,25 @@ The clip plays with its own sound, so what is heard must be the film itself and 
 """
 
 
+def stamp_clip_ok(card):
+    """Record that the cut, as it is now, passed the clip check."""
+    with pl.lock(timeout=60, path=STATE_DIR / "clip_checks.lock"):   # (checks run side by side)
+        data = _json(STATE_DIR / "clip_checks.json", {})
+        data[card["id"]] = _clip_key(card)
+        _save(STATE_DIR / "clip_checks.json", data)
+
+
+def drop_pin(card, why, passed=False):
+    """A wrong pin is dropped, never worth the video: it shows without one, like every Memelogyz Short. Pins were
+    the most common reason a video went round again (85 send-backs on 2026-11-16/17). `card` is held under the
+    pipeline lock by the caller; `passed`: the clip itself passed its check, so it is not checked again.
+    Returns the status the card dropped back to (a rendered video is rendered again), or None."""
+    drop = pl.edit(card, {"callouts": pl.NO_PIN}, "maker", note=f"pin dropped, the video shows without one: {why}"[:300])
+    if passed:
+        stamp_clip_ok(card)
+    return drop
+
+
 def clip_ok(card):
     """The cut clip and its pin passed the clip check, as they are now (a new cut or pin is checked again)."""
     return _json(STATE_DIR / "clip_checks.json", {}).get(card["id"]) == _clip_key(card)
@@ -1144,6 +1197,7 @@ def _settle_pin(card, pin):
 
 MIN_PIN = 1.0          # seconds a pin must show: under a second reads as a glitch on a phone (Tenet, final look)
 TOO_SHORT = "the pin would show for only"
+PIN_FAILS = (TOO_SHORT, "the pin could not be placed")    # a cut no pin fits: shown without one
 
 
 def place_pin(card, engine_fn=None, lessons="", task="maker.clip"):
@@ -1246,15 +1300,10 @@ def redo_pin(card, engine_fn=None):
         ok, out = place_pin(card, engine_fn, clip_lessons(card), task="maker.fix")
     except Exception as e:                         # (one video's broken media never stops the stage)
         ok, out = False, f"the pin step failed: {e}"
+    if not ok and out.startswith(PIN_FAILS) and (tries_left("maker.fix", card) <= 1 or
+                                                 out.startswith(PIN_FAILS[1])):
+        ok, out = True, ({"pin": {"label": f"none ({out[:120]})"}}, {"callouts": pl.NO_PIN})   # shown without one
     if not ok:
-        if out.startswith(TOO_SHORT) and tries_left("maker.fix", card) <= 1:
-            with pl.lock():                        # the thing never stays on screen in this cut: pick again
-                card2 = pl.load(card["id"])
-                if _back_to_clip(card2, f"no pin fits this cut: {out}"[:300]):
-                    pl.log(card2, "maker", "cut refused", f"no pin fits this cut: {out}"[:300])
-                    pl.save(card2)
-                    note_try("maker.fix", card, True)     # handed on, not given up: no alert
-                    return {"id": card["id"], "result": "pick again", "why": out}
         note_try("maker.fix", card, False, out)
         return {"id": card["id"], "result": "error", "why": out}
     answer, fields = out
@@ -1306,7 +1355,7 @@ def checker_clip(only=None, engine_fn=None):
             done.append({"id": card["id"], "result": out, "redo": "clip", "problems": sound["hard"][:3]})
             continue
         pins = "; ".join(f"{p.get('emoji', '')} \"{p.get('label', '')}\" from {p.get('start')} to {p.get('end')} s"
-                         for p in calls) or "none"
+                         for p in calls) or "none: this video has no pin on purpose, so answer `pin_true` true"
         scene = pl.scene_of(ct)
         ref = _json(folder / "reference.json", None) if pl.uses_reference(card) else None
         ref_line = (f"The proven Short this video copies, a frame every 0.5 s: `{folder / ref['sheet']}`: the cut "
@@ -1348,21 +1397,22 @@ The moment it is about: {scene.strip() or 'see the card'}
         note_try("checker.clip", card, True)
         verdict = [answer[k] for k in ("sound_ok", "shows_moment", "pin_true", "framing_ok", "cut_clean")]
         if all(verdict):
-            with pl.lock(timeout=60, path=STATE_DIR / "clip_checks.lock"):   # (checks run side by side)
-                data = _json(STATE_DIR / "clip_checks.json", {})
-                data[card["id"]] = _clip_key(card)
-                _save(STATE_DIR / "clip_checks.json", data)
+            stamp_clip_ok(card)
             done.append({"id": card["id"], "result": "clip passed"})
             continue
         problems = list(answer.get("problems") or []) or ["the cut or its pin is not right"]
-        pin_only = answer["sound_ok"] and answer["shows_moment"] and answer["framing_ok"] and answer["cut_clean"]
+        if answer["sound_ok"] and answer["shows_moment"] and answer["framing_ok"] and answer["cut_clean"]:
+            with pl.lock():                    # only the pin wrong: the clip passed, the pin goes
+                card2 = pl.load(card["id"])
+                drop_pin(card2, "the clip check: " + "; ".join(problems)[:200], passed=True)
+                pl.save(card2)
+            done.append({"id": card["id"], "result": "clip passed, pin dropped", "problems": problems[:3]})
+            continue
         with pl.lock():
             card2 = pl.load(card["id"])
-            # only the pin wrong: place it again on this cut; anything else: pick the clip again
-            out = pl.fix_or_reject(card2, "checker", "clip check", "clip_ready" if pin_only else "fact_checked",
-                                   problems, answer.get("hint", ""))
+            out = pl.fix_or_reject(card2, "checker", "clip check", "fact_checked", problems, answer.get("hint", ""))
             pl.save(card2)
-        done.append({"id": card["id"], "result": out, "redo": "pin" if pin_only else "clip", "problems": problems[:3]})
+        done.append({"id": card["id"], "result": out, "redo": "clip", "problems": problems[:3]})
     return done
 
 
@@ -1412,9 +1462,9 @@ shows exactly what the card says, from any channel (official first when two are 
 - It plays as one small story: start a beat before the action (the set-up), end just after the payoff. Never
   start or end in the middle of the action or a line. The script moves the ends onto the nearest shot changes
   and lets a line finish.
-- `frame`: how the clip window sits on a wide picture. "wide" shows (nearly) the whole picture: use it when
-  people who matter are spread across the picture, stand near either edge, or an earlier try cut someone off.
-  "auto" follows the faces it finds (it can miss a turned head); a number 0-1 places the window yourself.
+- `frame`: leave it out: the clip shows the whole picture, like Memelogyz, so nobody is cut off. Give a number
+  0-1 only to crop to a narrower 3:2 window on purpose (the sides are empty and the thing is small): it places
+  the window across the picture.
 You will see the cut itself next and place the pin on it.
 If no candidate shows the moment, set `found` false and write in `scene` what to search for instead (the scene's
 place, the characters, a line said in it): the next search goes wider.
@@ -1431,10 +1481,14 @@ place, the characters, a line said in it): the next search goes wider.
         if not answer["found"]:
             done.append(_no_clip(card, answer.get("scene", ""), "no candidate shows the moment: a new search"))
             continue
-        frame = str(answer.get("frame") or "auto").strip().lower()
-        frame = float(frame) if re.fullmatch(r"0?\.\d+|[01](\.0*)?", frame) else ("wide" if frame == "wide" else None)
+        # The whole picture unless the Maker places a 3:2 window on purpose: cropping a wide film cut heads off
+        # (framing was named in 30 send-backs on 2026-11-16/17), and Memelogyz always shows the whole picture.
+        frame = str(answer.get("frame") or "wide").strip().lower()
+        frame = float(frame) if re.fullmatch(r"0?\.\d+|[01](\.0*)?", frame) else "wide"
         start, length, why_not = fit_heard(card, answer)
-        if why_not:                                    # the words it names are not in its stretch: pick again
+        if not why_not:
+            start, length, why_not = fit_reference(card, data, answer, start, length)
+        if why_not:                                    # it misses the words or the proven moment: pick again
             done.append(_refuse_cut(card, why_not))
             continue
         try:
@@ -1451,19 +1505,11 @@ place, the characters, a line said in it): the next search goes wider.
         except Exception as e:                         # (one video's broken media never stops the stage)
             ok, out = False, f"the cut was refused: {e}" if isinstance(e, (pl.CardError, ValueError)) else \
                 f"the cut or pin step failed: {type(e).__name__}: {e}"
-        if not ok and out.startswith(TOO_SHORT) and tries_left("maker.clip", card) <= 1:
-            # a second pin too short for its shot: a lesson for a new pick in the next round, then a wider
-            # search (bounded by the clip searches), never a video parked for a day
-            with pl.lock():
-                card2 = pl.load(card["id"])
-                pl.log(card2, "maker", "cut refused", f"no pin fits this cut: {out}"[:300])
-                pl.save(card2)
-            note_try("maker.clip", card, True)
-            refused = sum(1 for h in card2.get("history") or [] if h.get("event") == "cut refused"
-                          and "no pin fits" in h.get("note", ""))
-            done.append(_no_clip(card, "", "no pin fits the found cuts: a new search") if refused >= 2 else
-                        {"id": card["id"], "result": "pick again", "why": out})
-            continue
+        if not ok and out.startswith(PIN_FAILS) and (tries_left("maker.clip", card) <= 1 or
+                                                     out.startswith(PIN_FAILS[1])):
+            # a good cut no pin fits (tried twice): shown without a pin, never a new pick (a pin is ours, not
+            # the video's point; Memelogyz uses none)
+            ok, out = True, ({"pin": {"label": f"none ({out[:120]})"}}, {"callouts": pl.NO_PIN})
         if not ok:
             note_try("maker.clip", card, False, out)
             done.append({"id": card["id"], "result": "error", "why": out})
@@ -1523,6 +1569,26 @@ def fit_heard(card, answer):
     return start, length, (f"the words you said the viewer hears (\"{answer['heard'][:80]}\") are at "
                            f"{span[0]:.1f}-{span[1]:.1f} s of that upload, outside your stretch "
                            f"{start:.1f}-{start + length:.1f} s: pick a stretch that holds them")
+
+
+def fit_reference(card, data, answer, start, length):
+    """A proven pick's stretch holds the proven Short's own moment, where the clip finder heard its lines in that
+    upload (`ref_match`): moved out to hold all of it (up to 14 s), refused when it misses it. Measured, not
+    judged: the moment is where the same words are said. Returns (start, duration, why_not)."""
+    import audio_check
+    cand = next((c for c in (data or {}).get("candidates", []) if c.get("id") == answer.get("video_id")), {})
+    m = cand.get("ref_match")
+    if not m or not pl.uses_reference(card):
+        return start, length, ""
+    end = start + length
+    if end <= m["start"] or start >= m["end"]:
+        return start, length, (f"the proven Short's own lines are heard at {m['start']:.1f}-{m['end']:.1f} s of that "
+                               f"upload; your stretch {start:.1f}-{end:.1f} s misses them: cut around them")
+    a, b = min(start, m["start"] - 0.6), max(end, m["end"] + 0.8)
+    if b - a > audio_check.MAX_CUT:                  # hold the moment itself, trimmed to the longest clip
+        a, b = m["start"] - 0.6, min(b, m["start"] - 0.6 + audio_check.MAX_CUT)
+    a = max(0.0, a)
+    return round(a, 2), round(b - a, 2), ""
 
 
 def _refuse_cut(card, why):

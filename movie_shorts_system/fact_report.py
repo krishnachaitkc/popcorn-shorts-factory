@@ -92,6 +92,46 @@ def fetch(url):
     return r.text
 
 
+ARCHIVE_API = "https://archive.org/wayback/available"
+
+
+def archived(url):
+    """The Internet Archive's newest snapshot of a page: (raw html, timestamp) or None."""
+    import requests
+    try:
+        r = requests.get(ARCHIVE_API, params={"url": url}, headers={"User-Agent": UA}, timeout=30)
+        snap = (r.json().get("archived_snapshots") or {}).get("closest") or {}
+        if not snap.get("available") or not snap.get("url"):
+            return None
+        raw = re.sub(r"/web/(\d+)/", r"/web/\1id_/", snap["url"].replace("http://", "https://", 1), count=1)
+        page = requests.get(raw, headers={"User-Agent": UA}, timeout=45)   # (id_: the page as archived)
+        page.raise_for_status()
+        return page.text, snap.get("timestamp", "")
+    except Exception:  # noqa: BLE001 - no snapshot is an answer, not a crash
+        return None
+
+
+def read_source(url):
+    """(title, text, via) of a source page: the site itself, or its Internet Archive snapshot when the site blocks
+    readers or serves almost no text (Twilight's USA Today page answered 402 seven times; Inquisitr 403). The
+    card keeps the original link; `via` says where the text was read."""
+    error, title, text = None, "", ""
+    try:
+        title, text = page_text(fetch(url))
+        if len(text) >= MIN_TEXT:
+            return title, text, ""
+    except Exception as e:  # noqa: BLE001 - tried again from the archive below
+        error = e
+    snap = archived(url)
+    if snap:
+        t2, x2 = page_text(snap[0])
+        if len(x2) >= MIN_TEXT and len(x2) > len(text):
+            return t2 or title, x2, f"web.archive.org snapshot {snap[1]}"
+    if error:
+        raise error
+    return title, text, ""
+
+
 def site(url):
     host = (urlparse(url).hostname or "").lower()
     parts = host.split(".")
@@ -144,10 +184,10 @@ def build(cid, refresh=False):
             entry.update({k: old_sources[n][k] for k in ("title", "fetched_at", "chars", "sha256") if k in old_sources[n]})
         else:
             try:
-                title, text = page_text(fetch(url))
+                title, text, via = read_source(url)
                 path.write_text(text, encoding="utf-8")
                 entry.update(title=title, fetched_at=pl.now(), chars=len(text),
-                             sha256=hashlib.sha256(text.encode("utf-8")).hexdigest()[:16])
+                             sha256=hashlib.sha256(text.encode("utf-8")).hexdigest()[:16], **({"via": via} if via else {}))
             except Exception as e:
                 path.unlink(missing_ok=True)
                 problems.append(f"source {n} could not be read ({type(e).__name__}: {str(e)[:120]})")

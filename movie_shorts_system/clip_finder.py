@@ -88,7 +88,7 @@ def ref_words(title, movie=""):
     return " ".join(kept[:8])
 
 
-def queries(content, scene="", wide=False, ref_title=""):
+def queries(content, scene="", wide=False, ref_title="", ref_quote=""):
     """The scene as seen on screen (the Maker's words) first, then the fact's words, then the film's
     official clips in general: a 'how they did it' fact often uses words the scene's title never has.
     After a miss (`wide`), more angles: the lines said in it, plain 'scene' searches, extended and
@@ -99,6 +99,8 @@ def queries(content, scene="", wide=False, ref_title=""):
     rw = ref_words(ref_title, movie)
     if rw:                              # the proven Short names its moment: search for that first
         out += [f"{movie} {rw} scene", f"{movie} {year} {rw}"]
+    if ref_quote:                       # the proven Short's own words: the scene's uploads say them too
+        out.insert(0, f'{movie} "{ref_quote}"')
     out += [f"{movie} {year} {hl} scene".strip(), f"{movie} {year} movie clip {key}".strip(),
             f"{movie} {year} movie clip", f"{movie} official clip {key}".strip()]
     if wide:
@@ -119,9 +121,9 @@ def official(channel, channel_id, verified):
     return (channel or "").strip().lower() in names and str(verified) == "True"
 
 
-def search(content, per_query=12, scene="", wide=False, ref_title=""):
+def search(content, per_query=12, scene="", wide=False, ref_title="", ref_quote=""):
     seen, found = set(), []
-    for q in queries(content, scene, wide, ref_title):
+    for q in queries(content, scene, wide, ref_title, ref_quote):
         for line in ytdlp(["--flat-playlist", "--print",
                            "%(id)s\t%(channel)s\t%(channel_id)s\t%(channel_is_verified)s\t%(duration)s\t"
                            "%(view_count)s\t%(title)s", f"ytsearch{per_query}:{q}"], timeout=90):
@@ -326,7 +328,14 @@ def find(cid, top_n=TOP_N, scene=""):
     except (OSError, ValueError, subprocess.SubprocessError) as e:   # (a bad link must not cost the search)
         ref = {"error": str(e)[:200]}
     ref_title = (ref or {}).get("title", "")
-    ranked = rank(search(content, scene=scene, wide=wide, ref_title=ref_title), content, scene)
+    import audio_check
+    # The proven Short carries the film's own sound: what is said in it finds the scene (a search for its
+    # words) and the exact moment in each upload (audio_check.locate), so the pick starts at the right second.
+    ref_heard = None
+    if ref and ref.get("video") and (folder / ref["video"]).exists():
+        ref_heard = audio_check.heard_file(folder / ref["video"], folder / f"ref_{ref['id']}.heard.json")
+    ref_quote = audio_check.quote_line(ref_heard)
+    ranked = rank(search(content, scene=scene, wide=wide, ref_title=ref_title, ref_quote=ref_quote), content, scene)
     keys = keywords(content)
     top_n = top_n + 2 if wide else top_n
     # The official clips first, plus the 2 best other uploads of the film: when no official clip shows the
@@ -351,6 +360,21 @@ def find(cid, top_n=TOP_N, scene=""):
                 c["note"] = (c.get("note", "") + f" SOUND: {heard['commentary']} (a review, interview or "
                              "explainer): its sound never goes out").strip()
         c["moments"] = moments(cues, keys)
+        if video:                       # a channel logo burned into the picture (logo_check.py): sinks, and says so
+            import logo_check
+            logo = logo_check.find_logo(video, skip_bottom=c["channel"] in CFG.get("official_clip_channels", {})
+                                        .get("trim_bottom", {}))
+            if logo:
+                c["logo"] = logo
+                c["score"] = round(c["score"] - 40, 1)
+                c["note"] = (c.get("note", "") + f" LOGO: a channel logo sits {logo['corner']} in every shot, so its "
+                             "picture is not clean: use another upload when one shows the moment").strip()
+        match = audio_check.locate(ref_heard, heard) if heard and ref_heard else None
+        if match:
+            c["ref_match"] = match
+            c["score"] = round(c["score"] + 60, 1)
+            c["note"] = (c.get("note", "") + f" PROVEN MOMENT: the proven Short's own lines are heard here at "
+                         f"{match['start']:.1f}-{match['end']:.1f} s; cut around them").strip()
         if video:
             length = media_length(video) or c["duration"]
             overview = sheet(video, folder, f"{c['id']}_all", 0, max(0.0, length - 0.5), 2.0)
@@ -362,7 +386,8 @@ def find(cid, top_n=TOP_N, scene=""):
                     c["sheets"].append({"name": close, "what": f"{m['start']}-{m['end']} s, every 0.5 s: "
                                                                 f"{', '.join(m['words'])}"})
     picks.sort(key=lambda c: -c["score"])            # (a commentary upload sinks below the film's own)
-    result = {"id": cid, "found_at": pl.now(), "queries": queries(content, scene, wide, ref_title), "scene": scene,
+    result = {"id": cid, "found_at": pl.now(), "queries": queries(content, scene, wide, ref_title, ref_quote),
+              "scene": scene, "ref_heard": " / ".join(ln["text"] for ln in (ref_heard or {}).get("lines") or []),
               "keywords": keys, "candidates": (picks + [c for c in ranked if c not in picks])[:12], "wide": wide,
               "has_official": any(c["official"] for c in picks), "reference": ref}
     (folder / "candidates.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -417,7 +442,7 @@ def plan_cut(cid, vid, start, duration, frame=None):
     import audio_check
     content = pl.load(cid)["content"]
     heard = audio_check.heard_candidate(vid, folder, content)
-    cues = audio_check.cues(heard) or cues_for(folder, vid)      # real audio times; sung lines count
+    cues = audio_check.snap_cues(heard) or cues_for(folder, vid)  # real audio times; sung lines count
     sound = audio_check.sound_need(content)[0] in ("singing", "line")
     cuts = scout.shots(low, max(0.0, start - 1.5), start + duration + 4.5)
     plan["start"], plan["duration"], notes = scout.snap(float(start), float(duration), cuts, cues,

@@ -271,6 +271,8 @@ def check_batch(batch, history):
     for row in active:
         raw = (row.get("callouts") or "").strip()
         e = report[row["id"]]["errors"]
+        if raw == pipeline.NO_PIN:
+            continue                       # no pin on purpose: a wrong one was dropped (the clip itself passed)
         try:
             items = json.loads(raw) if raw and raw.lower() not in {"none", "null"} else []
         except json.JSONDecodeError as err:
