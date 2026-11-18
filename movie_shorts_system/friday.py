@@ -6,7 +6,7 @@
     py friday.py --date 2026-11-20    # review as if it were that Friday
 
 Reads the cards' d7 snapshots (metrics_pull.py keeps them), never YouTube. A video's score is its d7
-views; only videos published in the last 28 days are compared (the same window as the channel
+engaged views (plays where people kept watching; raw d7 views when a snapshot lacks them); only videos published in the last 28 days are compared (the same window as the channel
 median), and the On Set share looks at the last 7 days.
 
 The rules (AUTOMATION_PLAN.md section 7):
@@ -139,7 +139,10 @@ def load_videos(cards=None, notes=None):
                 "series": content.get("series") or "none",
                 "slot_type": content.get("slot_type") or "unknown",
                 "source": family(card.get("backing")),
-                "views": _int(snap.get("views")),
+                "views": _int(snap.get("views")),           # the score (engaged views when all have them)
+                "plays": _int(snap.get("views")),
+                "engaged": None if snap.get("engaged_views") is None else _int(snap.get("engaged_views")),
+                "basis": "views",
                 "us_share": share,
                 "avg_view_percentage": snap.get("avg_view_percentage"),
                 "published": published.isoformat() if published else "",
@@ -149,6 +152,12 @@ def load_videos(cards=None, notes=None):
             if notes is not None:
                 cid = str(card.get("id") or "?") if isinstance(card, dict) else "?"
                 notes.append(f"{cid}: skipped in the review ({type(e).__name__}: {e})")
+    # Scored on engaged views (plays where people kept watching) once every video has them: raw plays count every
+    # swipe, so on 2026-11-18 Casino Royale (2,015 plays, 3% stayed) outscored Pattinson (1,358 plays, 39% stayed).
+    # Mixed snapshots are never compared: then all are scored on plays.
+    if out and all(v["engaged"] is not None for v in out):
+        for v in out:
+            v["views"], v["basis"] = v["engaged"], "engaged views"
     return sorted(out, key=lambda v: (v["published"] or "9999", v["id"]))
 
 
@@ -162,6 +171,7 @@ def channel_stats(videos, day):
     """The median d7 views (and US share) of the videos published in the last 28 days."""
     used = window(videos, day, WINDOW_DAYS)
     return {"median_d7_views": median([v["views"] for v in used]),
+            "basis": videos[0].get("basis", "views") if videos else "views",
             "us_share": mean([v["us_share"] for v in used]),
             "videos": len(used), "window_days": WINDOW_DAYS,
             "window": f"the last {WINDOW_DAYS} days",
@@ -452,11 +462,12 @@ def review(day=None, apply=False):
 
 def rule_lines(channel):
     return [
-        f"Channel median: {_num(channel['median_d7_views'])} d7 views "
+        f"Channel median: {_num(channel['median_d7_views'])} d7 {channel.get('basis', 'views')} "
         f"({channel['videos']} video(s) from {channel['window']}).",
         "Only videos published in the last 28 days are compared: experiments, series and lead "
         "sources all use that same window.",
-        "An experiment beats when its d7 views are above the median; two beats promote it to proven, "
+        f"An experiment beats when its d7 {channel.get('basis', 'views')} are above the median; two beats "
+        "promote it to proven, "
         "three misses drop it, and a decision is not proposed again.",
         f"A series under {RETIRE_RATIO:g}x the channel median over {RETIRE_MIN}+ videos is flagged retire?.",
         f"On Set above 1 in 5 of the last {SHORT_WINDOW_DAYS} days asks for a new series split out of it.",
@@ -521,13 +532,14 @@ def render_md(report):
         return "\n".join(md)
     channel = report["channel"]
     md += [f"{report['videos']} video(s) with d7 numbers · channel median "
-           f"**{_num(channel['median_d7_views'])}** d7 views ({channel['videos']} from "
+           f"**{_num(channel['median_d7_views'])}** d7 {channel.get('basis', 'views')} ({channel['videos']} from "
            f"{channel['window']})", ""]
     if report.get("notes"):
         md += [f"- {line}" for line in report["notes"]] + [""]
     for title, rows in (("Best 3", report["best"]), ("Worst 3", report["worst"])):
         md += [f"## {title}", "",
-               "| Video | Series | d7 views | Avg % viewed | US share |", "|---|---|---|---|---|"]
+               f"| Video | Series | d7 {channel.get('basis', 'views')} | Avg % viewed | US share |",
+               "|---|---|---|---|---|"]
         md += [_video_row(v) for v in rows]
         md.append("")
     md += ["## Rules applied", ""] + [f"- {line}" for line in report["rules"]] + [""]
@@ -576,14 +588,15 @@ def render_strategy(report):
     up = [s for s in sources if s["move"] == "up"]
     down = [s for s in sources if s["move"] == "down"]
     lines = [f"# Strategy (Friday {report['date']})", "",
-             f"Channel median: {_num(channel['median_d7_views'])} d7 views "
+             f"Channel median: {_num(channel['median_d7_views'])} d7 {channel.get('basis', 'views')} "
              f"({channel['window']}).", "",
              "## This week's mix", ""]
     for key in ("proven", "experiment", "trend"):
         val = mix.get(key)
         goal = f" (config {target[key]})" if key in target else ""
         lines.append(f"- {key}: {val['videos'] if val else 0} video(s)"
-                     + (f", median {_num(val['median_d7_views'])} d7 views" if val else "") + goal + ".")
+                     + (f", median {_num(val['median_d7_views'])} d7 {channel.get('basis', 'views')}" if val else "")
+                     + goal + ".")
     lines += ["", "## Series", ""]
     lines.append(f"- Push: {', '.join(push)}." if push else "- Push: none clear yet.")
     lines.append("- Retire: " + "; ".join(
@@ -611,7 +624,7 @@ def render_strategy(report):
 def print_review(report):
     print(report.get("message") or
           f"{report['videos']} video(s); channel median "
-          f"{_num(report['channel']['median_d7_views'])} d7 views")
+          f"{_num(report['channel']['median_d7_views'])} d7 {report['channel'].get('basis', 'views')}")
     if report.get("enough_data"):
         for line in report["proposals"]:
             print(f"  {line}")

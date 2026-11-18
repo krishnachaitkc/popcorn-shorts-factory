@@ -45,7 +45,11 @@ What makes a video good here:
   about that same moment, in our own words and proven by our own two sources, and find that same footage.
 - **The clip** is the fact's moment, never "a scene from the film": the viewer must see the thing the card
   talks about. It plays as one small story (a beat of set-up, the action, the payoff), starts and ends on
-  shot changes, never cuts a line in half, and keeps everyone who matters fully in the frame.
+  shot changes, never cuts a line in half, and keeps everyone who matters fully in the frame. Its first second
+  shows a famous face or the action filling the frame, bright enough for a phone: never a dark or empty wide
+  shot, a black screen or a title card (our first six: the face close-up held 39% of viewers, dark wide shots 3%).
+- **Pick hot or iconic.** Fresh star news (Pattinson screen-tested for Bond) and moments everyone knows (Craig's
+  cuff on the train) held viewers; behind-the-scenes trivia about a dark scene in a 1960s film did not.
 - **The emoji pin** sits on the exact thing the fact is about, while it is on screen there, and its 1-3 word
   label is true of what is on screen. You place it on the cut itself, reading the position off a grid.
 - American English, American references. No "AI", "generated" or similar wording anywhere: the

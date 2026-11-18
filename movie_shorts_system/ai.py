@@ -1473,7 +1473,11 @@ of Memelogyz's Shorts and his best performers; 6 s at the least; over 10 s (up t
 line needs it to finish: his 11-14 s Shorts get the fewest views) that
 shows exactly what the card says, from any channel (official first when two are equally good):
 - It must be the moment itself, or the scene it happens in: another scene of the same film does not count.
-- It plays as one small story: start a beat before the action (the set-up), end just after the payoff. Never
+- Its first second decides stay or swipe: open on a shot where a famous face or the action fills the frame,
+  bright enough to see on a phone. A close-up of Pattinson held 39% of viewers and Craig mid-leap on the train
+  11%; the dark wide shots of Goldfinger and Casino Royale held 3%, and Dr. No's black opening was never shown.
+  Never open on a dark or empty wide shot, a black screen or a title card: start on the shot after it.
+- It plays as one small story: at most a beat of set-up, then the action, ending just after the payoff. Never
   start or end in the middle of the action or a line. The script moves the ends onto the nearest shot changes
   and lets a line finish.
 - `frame`: leave it out: the clip shows the whole picture, like Memelogyz, so nobody is cut off. Give a number

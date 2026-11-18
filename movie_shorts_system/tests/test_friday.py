@@ -379,3 +379,22 @@ def test_my_review_fixes(monkeypatch, tmp_path):
     card["metrics"]["d7"]["views"] = 500
     assert fr.publish_date(card) == mp.publish_date(card)                  # one day for both modules
     assert fr.publish_date(card).isoformat() == "2026-11-09"               # 02:30Z is the previous PT day
+
+
+def test_videos_are_scored_on_engaged_views_when_all_have_them(ws):
+    """Raw plays count every swipe: on 2026-11-18 Casino Royale (2,015 plays, 3% stayed) outscored Pattinson
+    (1,358 plays, 39% stayed). With engaged views on every snapshot, the review ranks by them."""
+    for cid, plays, engaged in (("01_casino", 2015, 56), ("02_bond", 1358, 532), ("03_skyfall", 2396, 258),
+                                ("04_goldfinger", 1293, 35), ("05_tenet", 46, 7)):
+        make(cid, plays)
+        card = pl.load(cid)
+        card["metrics"]["d7"]["engaged_views"] = engaged
+        pl.save(card)
+    out = fr.review(FRIDAY)
+    assert [v["id"] for v in out["best"]] == ["02_bond", "03_skyfall", "01_casino"]
+    assert out["channel"]["basis"] == "engaged views" and out["channel"]["median_d7_views"] == 56
+    assert "d7 engaged views" in (ws / "research" / "friday" / f"{FRIDAY}.md").read_text(encoding="utf-8")
+    card = pl.load("05_tenet")
+    del card["metrics"]["d7"]["engaged_views"]                       # one without: all scored on plays
+    pl.save(card)
+    assert fr.review(FRIDAY)["channel"]["basis"] == "views"
