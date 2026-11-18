@@ -197,3 +197,41 @@ def test_a_day_planned_on_the_old_clock_is_never_overfilled(ws, monkeypatch):
                    date="2026-12-01", spare=True))
     moved, still_free = planner.promote("2026-12-01")
     assert moved == [] and still_free == []
+    made, _ = planner.plan("2026-12-01", spares=1)
+    assert made == []                                                 # nor does the plan add a seventh
+
+
+# ---------------------------------------------------------------- a day in two halves
+
+def mix_of(rows):
+    return sorted(c["content"]["slot_type"] for c, _, spare in rows if not spare)
+
+
+def test_proven_and_experiment_picks_start_two_days_ahead_and_trends_the_day_before(ws):
+    """The owner's call, 2026-11-18: the proven and experiment videos and the spares are planned two days ahead,
+    so each gets a whole extra day of tries; the day's trend slots stay open until the morning before it, so a
+    trend is picked while it is fresh."""
+    early, _ = planner.plan("2026-12-01", per_day=6, spares=2, kinds=("proven", "experiment"))
+    assert mix_of(early) == ["experiment", "proven", "proven", "proven"]
+    assert sum(1 for _, _, spare in early if spare) == 2 and all(c["content"]["slot_type"] != "trend"
+                                                                 for c, _, _ in early)
+    late, _ = planner.plan("2026-12-01", per_day=6, spares=2)
+    assert mix_of(late) == ["trend", "trend"] and not [c for c, _, spare in late if spare]
+    slots = [int(c["content"]["slot"]) for c in pl.all_cards() if not c["spare"]]
+    assert sorted(slots) == sorted(planner.slots_for(6))              # six videos, one in every slot
+    assert planner.plan("2026-12-01", per_day=6, spares=2)[0] == []   # planned: nothing more to add
+
+
+def test_with_no_trend_the_morning_before_experiments_take_the_open_slots(ws):
+    write_pool(ws, [row for row in POOL if row["slot"] != "trend"])
+    planner.plan("2026-12-01", per_day=6, spares=0, kinds=("proven", "experiment"))
+    late, _ = planner.plan("2026-12-01", per_day=6, spares=0)
+    assert mix_of(late) == ["experiment", "experiment"]
+
+
+def test_the_command_line_takes_only_the_three_kinds(ws, capsys):
+    assert planner.main(["plan", "--date", "2026-12-01", "--kinds", "hits"]) == 1
+    assert "--kinds takes" in capsys.readouterr().out
+    assert planner.main(["plan", "--date", "2026-12-01", "--per-day", "6", "--kinds", "proven,experiment",
+                         "--dry-run"]) == 0
+    assert pl.all_cards() == []

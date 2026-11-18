@@ -75,7 +75,8 @@ def test_a_day_resumes_without_doing_anything_twice(ws):
     assert st["hits"] == "skipped"                       # 2026-11-17 is a Tuesday
     assert st["trends"] == "ok" and st["plan"] == "ok" and st["reddit"] == "failed"
     assert st["pick_review"] == "waiting" and st["upload"] == "not yet"   # the morning runs back to back from 05:30
-    assert "planner.py plan --date 2026-11-18" in fake.calls
+    assert "planner.py plan --date 2026-11-18" in fake.calls          # tomorrow: its trends and any open slot
+    assert "planner.py plan --date 2026-11-19 --kinds proven,experiment" in fake.calls   # a day more for these
     first = len(fake.calls)
     out = cd.run("daily", now=at("07:05"), runner=fake, health_check=False)
     assert out["stages"]["pick_review"] == "waiting"     # the AI roles come with step 12

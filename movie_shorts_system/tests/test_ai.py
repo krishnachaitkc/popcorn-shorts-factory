@@ -630,3 +630,28 @@ def test_an_old_long_card_is_rewritten_short_when_it_comes_back(ws, monkeypatch)
     short = "Jack Nicholson improvised the line on the SPOT while breaking down the door, and it was not in the script."
     out = ai.maker_fix(engine_fn=fake({"fields": {"fact": short}, "note": "shortened"}))
     assert out[0]["result"] == "fixed" and pl.load(card["id"])["content"]["fact"] == short
+
+
+def test_the_pick_review_takes_each_new_pick_of_tomorrow_and_the_day_after_once(ws, monkeypatch):
+    """A day's picks come in two halves since 2026-11-18: proven and experiment two days ahead, trends the morning
+    before. One review a day by date would skip the trends, so each pick is reviewed once, whichever day it is."""
+    import planner
+    monkeypatch.setattr(planner, "read_pool", lambda: ([], 0))
+    tomorrow, after, later = "2026-11-17", "2026-11-18", "2026-11-19"   # (today is 2026-11-16 in these tests)
+
+    def pick(movie, day, kind="proven"):
+        card = pl.new(movie, kind, {"kind": "lead", "ref": f"https://x/{movie}", "note": "n"}, "planner", year="2000",
+                      date=day, slot="1")
+        pl.save(card)
+        return card["id"]
+
+    early = [pick("Heat", after), pick("Up", tomorrow, "trend")]
+    pick("Jaws", later)                                               # three days out: not yet
+    calls = []
+    out = ai.maker_pick_review(engine_fn=fake({"swaps": [], "note": "fine"}, calls))
+    assert out[0]["result"] == "kept every pick" and len(calls) == 1
+    assert all(f"`{cid}`" in calls[0]["prompt"] for cid in early) and "Jaws" not in calls[0]["prompt"]
+    assert ai.maker_pick_review(engine_fn=fake({"swaps": []}, calls))[0]["result"] == "no new picks to review"
+    trend = pick("Speed", after, "trend")                            # the day after's trend, picked the next morning
+    ai.maker_pick_review(engine_fn=fake({"swaps": []}, calls))
+    assert len(calls) == 2 and f"`{trend}`" in calls[1]["prompt"] and "Heat" not in calls[1]["prompt"]

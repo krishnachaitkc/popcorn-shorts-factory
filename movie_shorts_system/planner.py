@@ -1,13 +1,18 @@
 # -*- coding: utf-8 -*-
 """Planner: turns the ranked idea pool into the day's job cards.
 
-    py planner.py plan --date 2026-12-01 [--per-day 8] [--spares 2] [--dry-run]
+    py planner.py plan --date 2026-12-01 [--per-day 8] [--spares 2] [--kinds proven,experiment] [--dry-run]
     py planner.py promote --date 2026-12-01      # a spare takes the slot of a rejected video
     py planner.py day --date 2026-12-01          # the day's cards, slots and backing
 
 `plan` reads research/lead_pool.csv (lead_pool.py) and starts one job card per pick, each with its
 backing: the competitor hit, trend, lead or hypothesis it stands on. It never touches a card that
 already exists: run it again and it only fills free slots and missing spares.
+
+A day is planned in two halves (the owner's call, 2026-11-18). Two days ahead, `--kinds proven,experiment`
+starts the proven and experiment picks and the spares, and leaves the day's trend slots open: each of
+those videos gets a whole extra day of tries before its slot. The day before, a plain `plan` fills the
+open slots with what the day's mix still lacks, the trends, so a trend is picked while it is fresh.
 
 How picks are chosen (lead_pool.suggest_slate): the content mix (4 proven / 2 experiment / 2 trend
 per 8, scaled to the day), one film per day, at most 2 of one series. On top of that the planner
@@ -200,15 +205,31 @@ def per_day_for(day):
     return int(steps[-1]["per_day"]) if steps else int(PLAN.get("per_day", 2))
 
 
-def plan(day, per_day=None, spares=None, dry_run=False):
-    """Start the day's missing cards. Returns (created [(card or lead, slot, spare)], notes)."""
+def trend_share(per_day):
+    """The slots of a day kept for trend picks, which are chosen the day before (the content mix, scaled)."""
+    mix = {k: v for k, v in CFG.get("content_mix", {}).items() if k in KINDS}
+    total = sum(mix.values())
+    return round(mix.get("trend", 0) * per_day / total) if total else 0
+
+
+def plan(day, per_day=None, spares=None, dry_run=False, kinds=None):
+    """Start the day's missing cards. Returns (created [(card or lead, slot, spare)], notes).
+
+    kinds: only these kinds of pick, e.g. ("proven", "experiment") two days ahead, which leaves the day's trend
+    share of slots open. The open slots take what the day's whole mix still lacks, so the trends follow the
+    next morning (or, with no real trend, experiments)."""
     Date.fromisoformat(day)
     per_day = int(per_day or per_day_for(day))
     spares = int(PLAN.get("spares", 2) if spares is None else spares)
+    kinds = tuple(k for k in KINDS if k in (kinds or KINDS))
     existing = day_cards(day)
-    filled = {int(c["content"]["slot"]) for c in existing
-              if not c.get("spare") and str(c["content"].get("slot", "")).isdigit()}
-    open_slots = [s for s in slots_for(per_day) if s not in filled]
+    slotted = [c for c in existing if not c.get("spare") and str(c["content"].get("slot", "")).isdigit()]
+    filled = {int(c["content"]["slot"]) for c in slotted}
+    open_slots = [s for s in slots_for(per_day) if s not in filled][:max(0, per_day - len(slotted))]
+    # (never more than the day's videos: a day planned on an older clock holds other slots than slots_for gives)
+    have = {k: sum(1 for c in slotted if c["content"].get("slot_type") == k) for k in KINDS}
+    if "trend" not in kinds:                 # the day's trend slots wait for the morning before it
+        open_slots = open_slots[:max(0, len(open_slots) - max(0, trend_share(per_day) - have["trend"]))]
     need_spares = max(0, spares - sum(1 for c in existing if c.get("spare")))
     notes = []
     if not open_slots and not need_spares:
@@ -218,10 +239,11 @@ def plan(day, per_day=None, spares=None, dry_run=False):
         notes.append(f"the lead pool is {age:.0f} hours old; run the idea finders and lead_pool.py first")
     pool, skipped = candidates(leads, day)
     notes += [f"left out {n} leads: {why}" for why, n in skipped.items() if n]
+    want = {k: max(0, n - have.get(k, 0)) for k, n in lp.slate_mix(pool, per_day).items()}   # what the day lacks
     # Movies only: check the slate's titles on Wikipedia; a TV show drops out and the slate is redone.
     tv, unsure = [], []
     for _ in range(10):
-        slate = lp.suggest_slate(pool, per_day=max(1, len(open_slots)), spares=need_spares)
+        slate = lp.suggest_slate(pool, per_day=max(1, len(open_slots)), spares=need_spares, want=want, kinds=kinds)
         shows = [l for l in slate if is_film(l["film"], l.get("year", "")) is False]
         if not shows:
             break
@@ -304,11 +326,16 @@ def main(argv=None):
             p.add_argument("--per-day", type=int)
         if name == "plan":
             p.add_argument("--spares", type=int)
+            p.add_argument("--kinds", default="", help="only these kinds, e.g. proven,experiment (two days ahead)")
             p.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
     try:
         if args.cmd == "plan":
-            rows, notes = plan(args.date, args.per_day, args.spares, args.dry_run)
+            kinds = [k.strip() for k in args.kinds.split(",") if k.strip()]
+            wrong = [k for k in kinds if k not in KINDS]
+            if wrong:
+                raise pl.CardError(f"--kinds takes {', '.join(KINDS)}; not {', '.join(wrong)}")
+            rows, notes = plan(args.date, args.per_day, args.spares, args.dry_run, kinds=kinds or None)
             for n in notes:
                 print(f"note: {n}")
             times = CFG.get("schedule_us", [])

@@ -59,7 +59,7 @@ class Stage:
     name: str
     at: str                     # India time it may start, HH:MM
     what: str
-    cmd: tuple = None           # a script; "{id}" is the card, "{day}" the production day
+    cmd: tuple = None           # a script; "{id}" is the card, "{day}" the production day, "{ahead}" the day after it
     per_card: str = None        # run once per job card in this status
     ai: str = None              # an AI role's task (step 12)
     fn: str = None              # a step done here: reslot, cleanup
@@ -79,7 +79,9 @@ DAILY = [
     Stage("rising", "05:30", "Competitor Shorts breaking out now", ("rising_now.py",)),
     Stage("hits", "05:30", "Every competitor Short re-read (Mondays)", ("hit_miner.py",), days=(0,), timeout=1800),
     Stage("pool", "05:30", "Score every idea into the lead pool", ("lead_pool.py",)),
-    Stage("plan", "05:30", "Tomorrow's picks + 2 spares as job cards", ("planner.py", "plan", "--date", "{day}")),
+    Stage("plan", "05:30", "Tomorrow's trend picks, and any slot still open", ("planner.py", "plan", "--date", "{day}")),
+    Stage("plan_ahead", "05:30", "The day after tomorrow's proven and experiment picks + 2 spares: a day more to make them",
+          ("planner.py", "plan", "--date", "{ahead}", "--kinds", "proven,experiment")),
     Stage("pick_review", "05:30", "Maker: morning pick review", ai="maker.pick_review"),
     Stage("write", "05:30", "Maker: fact card, title, take, series, two sources", ai="maker.write"),
     Stage("brief", "05:30", "Commentator: the morning brief", ai="commentator.brief"),
@@ -435,7 +437,8 @@ def cleanup(today=None, apply=False):
 # ---------------------------------------------------------------- the run
 
 def _expand(cmd, cid="", day=""):
-    return [part.replace("{id}", cid).replace("{day}", day) for part in cmd]
+    ahead = (date.fromisoformat(day) + timedelta(days=1)).isoformat() if day else ""
+    return [part.replace("{id}", cid).replace("{day}", day).replace("{ahead}", ahead) for part in cmd]
 
 
 def _has_uploads():
@@ -447,7 +450,8 @@ def run(kind, now=None, runner=run_cmd, dry_run=False, health_check=True):
     clock = (lambda: now) if now else now_ist          # (a test fixes the time; a real run reads the clock)
     now = now or now_ist()
     today = now.date().isoformat()
-    day = (now.date() + timedelta(days=1)).isoformat()                # videos are made one day ahead
+    day = (now.date() + timedelta(days=1)).isoformat()   # videos are made one day ahead (proven and experiment two:
+    #                                                      plan_ahead starts them on the day after `day`)
     try:
         with pl.lock(timeout=0, path=LOCK):
             keep_awake(True)

@@ -273,11 +273,10 @@ def per_day_target():
     return sum(v for k, v in mix.items() if k in ("proven", "experiment", "trend")) or 8
 
 
-def suggest_slate(leads, per_day=None, spares=2):
-    """Proven keeps its share (4 of 8); experiment + trend share the rest: 2+2 normally, one
-    more trend when there are more strong rising trends than trend slots, all experiments
-    without a real trend. One film per day; no more than 2 of one series."""
-    per_day = per_day or per_day_target()
+def slate_mix(leads, per_day):
+    """How many of each kind a day of `per_day` videos runs. Proven keeps its share (4 of 8); experiment + trend
+    share the rest: 2+2 normally, one more trend when there are more strong rising trends than trend slots, all
+    experiments without a real trend."""
     mix = {k: v for k, v in CFG.get("content_mix", {}).items() if k in ("proven", "experiment", "trend")}
     strong_trends = [l for l in leads if l["slot"] == "trend" and l["score"] >= 75 and l["film"]]
     want = dict(mix)
@@ -288,7 +287,15 @@ def suggest_slate(leads, per_day=None, spares=2):
         want["trend"] = 0
     total = sum(want.values()) or per_day
     scale = per_day / total
-    want = {k: round(v * scale) for k, v in want.items()}
+    return {k: round(v * scale) for k, v in want.items()}
+
+
+def suggest_slate(leads, per_day=None, spares=2, want=None, kinds=("proven", "trend", "experiment")):
+    """The day's mix (slate_mix), or `want`: what a day still lacks, from the planner. `kinds` limits the picks:
+    proven and experiment picks are planned a day before the trends. One film per day; no more than 2 of one
+    series."""
+    per_day = per_day or per_day_target()
+    want = slate_mix(leads, per_day) if want is None else want
 
     chosen, films, series_n = [], set(), defaultdict(int)
 
@@ -306,8 +313,9 @@ def suggest_slate(leads, per_day=None, spares=2):
             n -= 1
 
     for slot in ("proven", "trend", "experiment"):
-        take([l for l in leads if l["slot"] == slot], want.get(slot, 0))
-    take([l for l in leads if l["slot"] in ("proven", "trend", "experiment")], per_day + spares - len(chosen))
+        if slot in kinds:
+            take([l for l in leads if l["slot"] == slot], want.get(slot, 0))
+    take([l for l in leads if l["slot"] in kinds], per_day + spares - len(chosen))
     return chosen
 
 

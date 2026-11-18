@@ -1645,28 +1645,30 @@ def _no_clip(card, scene, note):
 
 
 def maker_pick_review(only=None, engine_fn=None, day=None):
+    """Every new pick of tomorrow and the day after, once: the day after's proven and experiment picks are planned
+    two days ahead and its trends the morning before, so a day's picks come in two halves (2026-11-18)."""
     import planner
     day = day or (datetime.fromisoformat(today_ist()) + timedelta(days=1)).date().isoformat()
+    days = [day, (datetime.fromisoformat(day) + timedelta(days=1)).date().isoformat()]
     marker = STATE_DIR / "pick_review.json"
-    if _json(marker, {}).get("day") == day:
-        return [{"result": "already reviewed", "day": day}]
-    picks = [c for c in planner.day_cards(day) if c["status"] == "idea"]
+    seen = set(_json(marker, {}).get("reviewed") or [])
+    picks = [c for d in days for c in planner.day_cards(d) if c["status"] == "idea" and c["id"] not in seen]
     if not picks:
-        return [{"result": "no picks to review", "day": day}]
+        return [{"result": "no new picks to review", "days": days}]
     used = planner.used_links()
     taken = {planner.clean_film(c["content"].get("movie", "")).lower() for c in planner.live_cards()}
     leads = [ld for ld in planner.read_pool()[0] if ld.get("film") and ld.get("link") not in used
              and planner.clean_film(ld["film"]).lower() not in taken][:15]
-    pick_rows = "\n".join(f"- `{c['id']}` {c['content']['slot_type']}: {c['content']['movie']} - "
+    pick_rows = "\n".join(f"- `{c['id']}` {c['content']['date']} {c['content']['slot_type']}: {c['content']['movie']} - "
                           f"{(c.get('backing') or {}).get('note', '')[:160]} (score {(c.get('backing') or {}).get('score')})"
                           for c in picks)
     lead_rows = "\n".join(f"- {ld['link']} | {ld['slot']} | {ld['film']} | score {ld['score']} | {ld.get('evidence', '')[:140]}"
                           for ld in leads)
     prompt = f"""{role_text('maker')}
 
-## Task: the morning pick review for {day}
+## Task: the morning pick review for {' and '.join(sorted({c['content']['date'] for c in picks}))}
 
-Today's picks:
+The new picks (card id, US day, kind, film):
 {pick_rows}
 
 Other ideas in the pool:
@@ -1692,13 +1694,16 @@ At most 2 swaps; usually none. Give the pick's card id and the idea's link.
             card = pl.load(card["id"])
             new = pl.new(planner.clean_film(lead["film"]), card["content"]["slot_type"],
                          planner.backing_for(lead, card["content"]["slot_type"]), "maker", year=lead.get("year", ""),
-                         spare=card.get("spare", False), date=day, slot=card["content"].get("slot", ""),
+                         spare=card.get("spare", False), date=card["content"]["date"],
+                         slot=card["content"].get("slot", ""),
                          note=f"pick review: replaces {card['id']}: {swap['why']}"[:300])
             pl.reject(card, "maker", f"pick review: swapped for {new['id']}: {swap['why']}"[:300])
             pl.save(card)
             pl.save(new)
+            seen.add(new["id"])                              # the Maker's own choice: not reviewed again
             done.append({"result": "swapped", "old": card["id"], "new": new["id"], "why": swap["why"]})
-    _save(marker, {"day": day, "at": pl.now(), "note": answer.get("note", "")})
+    reviewed = sorted(seen | {c["id"] for c in picks}, key=lambda cid: pl._order({"id": cid}))[-300:]   # the newest
+    _save(marker, {"reviewed": reviewed, "days": days, "at": pl.now(), "note": answer.get("note", "")})
     return done or [{"result": "kept every pick", "note": answer.get("note", "")}]
 
 
