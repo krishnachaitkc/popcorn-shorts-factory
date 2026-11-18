@@ -146,3 +146,30 @@ def test_a_search_that_finds_nothing_is_tried_again(monkeypatch, capsys):
     monkeypatch.setattr(cf.pl, "resolve", lambda ref: "01_x")
     monkeypatch.setattr(cf, "find", lambda cid, scene="": {"candidates": [], "has_official": False})
     assert cf.main(["find", "01_x"]) == 1 and "tried again" in capsys.readouterr().out
+
+
+def test_a_cut_that_ends_or_starts_inside_a_word_is_moved_to_the_gap(tmp_path, monkeypatch):
+    """Review N5: 12_spy's cut was refused twice for the same "I" still being said at its end, then searched again
+    for a card that was right. The cut moves in to the gap before that word (and past a word it opens inside)."""
+    import json
+    import subprocess
+    monkeypatch.setattr(cf, "CLIPS", tmp_path)
+    (tmp_path / "01_spy").mkdir()
+    words = [["Not", 101.8, 102.1], ["the", 102.1, 102.3], ["car", 102.3, 102.8], ["air", 99.8, 100.3],
+             ["I", 109.7, 110.6]]                                     # "air" runs over the start, "I" over the end
+    (tmp_path / "01_spy" / "v1.heard.json").write_text(json.dumps({"words": words, "lines": []}), encoding="utf-8")
+    clip = tmp_path / "cut.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=gray:s=160x90:d=10:r=10",
+                    "-f", "lavfi", "-i", "sine=f=440:d=10", "-shortest", "-pix_fmt", "yuv420p", str(clip)], check=True)
+    plan = {"start": 100.0, "duration": 10.0, "notes": []}
+    got = cf.mend_words("01_spy", "v1", clip, 10.0, plan)
+    assert plan["start"] == 100.35 and got == plan["duration"] == 9.3            # 100.35 .. 109.65
+    assert "past a word" in plan["notes"][0] and "before a word" in plan["notes"][0]
+    import audio_check
+    heard = {"words": words}
+    assert not audio_check.running_over(heard, plan["start"] + got)
+    assert not audio_check.running_over(heard, plan["start"], 0.1, 0.0)
+    far = {"start": 100.0, "duration": 10.0, "notes": []}
+    (tmp_path / "01_spy" / "v2.heard.json").write_text(json.dumps({"words": [["long", 107.0, 111.0]]}),
+                                                       encoding="utf-8")
+    assert cf.mend_words("01_spy", "v2", clip, 10.0, far) == 10.0 and far["start"] == 100.0   # too far: as it is

@@ -266,3 +266,13 @@ def test_a_chopped_word_is_refused_whatever_the_card_is_about():
     rep = audio_check.cut_report({"id": "x", "content": seen}, heard=h, cand_heard=cand,
                                  plan={"start": 10.0, "duration": 6.0})   # ends inside "Chief" (15.8-16.2 s)
     assert any("cut off at the end" in p for p in rep["hard"])
+
+
+def test_a_quoted_line_or_a_speech_verb_makes_the_card_about_something_said():
+    """Review N5: 12_spy "answers, 'Jesus...'" counted as a seen moment, so its cut waited only 1.5 s for the line."""
+    assert audio_check.sound_need({"fact": "In Spy (2015), Ford answers, 'Jesus, not the car' and walks off."})[0] \
+        == "line"
+    assert audio_check.sound_need({"fact": "Buddy looks up: \"Santa, I know him\" fills the store."}) == \
+        ("line", "Santa, I know him")
+    assert audio_check.sound_need({"fact": "The shark in Jaws (1975) was called 'Bruce' on set."}) == ("", "")
+    assert audio_check.sound_need({"fact": "She sees the \"Welcome Home\" banner fall."}) == ("", "")

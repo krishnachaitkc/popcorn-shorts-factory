@@ -492,6 +492,50 @@ def trim_flashes(path, duration, plan, head=0.4, tail=0.6):
     return plan["duration"]
 
 
+def mend_words(cid, vid, path, duration, plan, most=1.5):
+    """A cut never starts or ends inside a word. After the trims, an end that lands inside a word heard in the
+    upload moves in to the gap before that word, and a start to the gap after it: at most `most` s, never under
+    MIN_CUT, measured on the same word times the sound check uses (review, 2026-11-18: 12_spy's cut was refused
+    twice for the same "I" at 127.1 s, then searched again for a card that was right). It only shrinks, so no new
+    footage is needed. Returns the new duration."""
+    import audio_check
+    try:                                                # heard once when the cut was planned: only read here
+        heard = json.loads((CLIPS / cid / f"{vid}.heard.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return duration                                 # nothing heard: the sound check judges the cut as it is
+    if not heard or not heard.get("words"):
+        return duration
+    a = float(plan["start"])
+    b = a + float(duration)
+    new_a, new_b = a, b
+    for _ in range(6):                                  # past each word still running, while speech runs on
+        w = audio_check.running_over(heard, new_b)
+        if not w:
+            break
+        new_b = float(w[1]) - 0.05
+    for _ in range(6):
+        w = audio_check.running_over(heard, new_a, 0.1, 0.0)
+        if not w:
+            break
+        new_a = float(w[2]) + 0.05
+    if (new_a, new_b) == (a, b) or new_b - new_a < MIN_CUT or b - new_b > most or new_a - a > most:
+        return duration
+    tmp = path.with_suffix(".words.mp4")
+    run = subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{new_a - a:.3f}", "-i", str(path), "-t",
+                          f"{new_b - new_a:.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+                          "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", str(tmp)],
+                         capture_output=True, timeout=300)
+    if run.returncode != 0 or not tmp.exists():
+        return duration
+    tmp.replace(path)
+    plan["start"] = round(new_a, 2)
+    plan["duration"] = round(new_b - new_a, 2)
+    plan["notes"].append("moved " + " and ".join(x for x in (
+        f"the start {new_a - a:.2f} s later, past a word it began inside" if new_a != a else "",
+        f"the end {b - new_b:.2f} s earlier, before a word it cut off" if new_b != b else "") if x))
+    return plan["duration"]
+
+
 BLACK_LEVEL = 16      # a frame whose brightest tenth is darker than this shows nothing (luma 0-255)
 
 
@@ -574,6 +618,7 @@ def cut(cid, vid, start, duration, by="maker", preview=False, frame=None):
     import scout                                    # the pin's shot changes, measured on the cut itself (the
     duration = trim_black(dest, duration, plan)     # download's times were 0.2 s off the real cut)
     duration = trim_flashes(dest, duration, plan)
+    duration = mend_words(cid, vid, dest, duration, plan)   # (the trims can land an end inside a word)
     plan["shots"] = [t for t in scout.shots(dest, 0, duration + 0.5) if 0.2 < t < duration]
     (CLIPS / cid / "cut.json").write_text(json.dumps({"video": vid, **plan}, indent=2), encoding="utf-8")
     with pl.lock():                                 # (the card may have changed during the minutes of cutting)

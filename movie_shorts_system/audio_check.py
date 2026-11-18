@@ -283,7 +283,12 @@ def find_words(heard, said, a=None, b=None):
 SINGING = re.compile(r"\b(sings?|sang|sung|singing|vocals?|lyrics?|duet|raps?|rapping|hums?|humming|chant\w*|"
                      r"prayer|prays?|recites?|reciting|serenad\w+|karaoke|yodel\w*|whistl\w+)\b", re.I)
 LINE = re.compile(r"\b(says?|said|saying|line|lines|ad-?lib\w*|improvis\w*|shouts?|shouted|yell\w*|scream\w*|"
-                  r"quote[sd]?|catchphrase|whisper\w*|dialogue|monologue|speech|joke|insult\w*|swear\w*)\b", re.I)
+                  r"quote[sd]?|catchphrase|whisper\w*|dialogue|monologue|speech|joke|insult\w*|swear\w*|"
+                  r"answers?|answered|repl(?:y|ies|ied)|asks?|asked|tells?|told|mutter\w*|mumbl\w*|exclaim\w*|"
+                  r"blurts?|blurted|retorts?|retorted|brags?|bragged|boasts?|boasted)\b", re.I)
+# A line in quotes on the card is something said (review: 12_spy "answers, 'Jesus...'" counted as a seen moment,
+# so its cut waited only 1.5 s for a line to finish). Three words at least: a quoted name ("Bruce") is not a line.
+QUOTED = re.compile(r"[\"“]([^\"”]{3,120})[\"”]|(?:^|(?<=[\s,:(]))['‘]([^'’]{3,120})['’](?=[\s.,!?;:)…]|$)")
 MUSIC = re.compile(r"\b(songs?|tune|music|theme|score|soundtrack|melody|band|plays? the|piano|guitar)\b", re.I)
 
 
@@ -297,6 +302,10 @@ def sound_need(content):
         m = rx.search(text)
         if m:
             return kind, m.group(0)
+    for m in QUOTED.finditer(text):
+        said = (m.group(1) or m.group(2) or "").strip()
+        if len(re.findall(r"[A-Za-z']+", said)) >= 3:      # (a sign or a nickname is shorter: "Welcome Home")
+            return "line", said
     return "", ""
 
 
