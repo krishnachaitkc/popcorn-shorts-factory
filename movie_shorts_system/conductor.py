@@ -577,7 +577,7 @@ def _run(kind, now, today, day, runner, dry_run, clock=None):
                 return True
         return False
 
-    for stage in _stages(kind, today, dry_run, due):
+    for stage in _stages(kind, today, dry_run, due, tick=lambda: clock().timestamp()):
         st = state["stages"].setdefault(stage.name, {"status": "not yet", "tries": 0})
         hhmm = _hhmm(clock(), now)                             # the time now, not when the run started
         if st["status"] in ("ok", "skipped") and not (stage.per_card or stage.ai or stage.every_round) and \
@@ -644,6 +644,8 @@ def _run(kind, now, today, day, runner, dry_run, clock=None):
 PRODUCTION = ("clips_first", "write", "fixes", "fact_report", "fact_check", "clips", "clip_pick", "clip_check", "render", "qc_sheet",
               "qc_check")
 MAX_ROUNDS = 12          # production rounds in one run; a round in which no video moves ends the loop
+TAIL_EVERY_SECONDS = 600  # between production steps, the cover and any due timed stage (an urgent upload) are looked
+                          # at this often: a finished video waits minutes for its upload, not a whole pass
 
 
 def _snapshot():
@@ -657,30 +659,47 @@ def _unfinished(today):
             and pl.in_play(c, today)]
 
 
-def _stages(kind, today, dry_run, due=lambda: False):
+def _stages(kind, today, dry_run, due=lambda: False, tick=time.monotonic):
     """Every stage once in order; on a daily run the production steps then repeat, round after round, until
     every video is finished or a round moves nothing. A day that is started is finished in that run, never
     left for the next hourly run or tomorrow (2026-11-16: a fix waited from 05:30 to the next day). Between
-    rounds, the afternoon's timed stages (reslot, upload, wrap...) run as soon as they are due: they never wait
-    for the loop."""
+    rounds, and between production steps at most every TAIL_EVERY_SECONDS, the cover runs and the timed stages
+    (reslot, upload, wrap...) run as soon as they are due: they never wait for the loop (2026-11-18: Kiss Kiss
+    Bang Bang passed its final look and waited about an hour for the pass to end before it was uploaded)."""
     stages = KINDS[kind]
     if kind != "daily" or dry_run:
         yield from stages
         return
     cut = [s.name for s in stages].index("qc_check") + 1
     head, tail = stages[:cut], stages[cut:]
-    yield from head
     prod = [s for s in stages if s.name in PRODUCTION]
     rounds = [s for s in tail if s.every_round]
+    looked = [float("-inf")]                    # at the first production step too: a run that was stopped never
+    #                                             reached its tail, and what it finished uploads now
+
+    def aside(every=TAIL_EVERY_SECONDS):
+        """Each runs only if its time has come (the run loop checks); a finished spare covers a dropped or late
+        video. Throttled: the check merges the queue, and a pending upload would otherwise repeat at every step."""
+        if tick() - looked[0] < every:
+            return
+        looked[0] = tick()
+        yield from (tail if due() else rounds)
+
+    for stage in head:
+        if stage.name in PRODUCTION:
+            yield from aside()
+        yield stage
     for _ in range(MAX_ROUNDS):
-        if due():
-            yield from tail                     # each runs only if its time has come (the run loop checks)
-        yield from rounds                       # a finished spare covers a dropped or late video, every round
+        yield from aside(every=0)               # between rounds: always
         if not _unfinished(today):
             break
-        before = _snapshot()
-        yield from prod
-        if _snapshot() == before:
+        moved = False
+        for stage in prod:
+            yield from aside()
+            before = _snapshot()                # (what the cover or an upload changes is not production moving)
+            yield stage
+            moved = moved or _snapshot() != before
+        if not moved:
             break                               # stuck (a video waits for T3): the alerts already say which
     yield from tail
 

@@ -4,6 +4,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -23,14 +24,44 @@ def run(cmd):
     subprocess.run(cmd, check=True)
 
 
-def download(url, cookies_from_browser=None):
+KEEP_FILES = 12          # downloads kept for a recut of the same upload (a fix round recuts it minutes later)
+KEEP_HOURS = 6
+TRIES = 3                # yt-dlp fails now and then for a minute (2026-11-18: 13_kiss and 30_iron each lost their
+WAIT_SECONDS = 20        # clip-pick tries to one failed download that worked again on a second go)
+
+
+def video_id(url):
+    """A YouTube upload's id, or "" for any other link."""
+    m = re.search(r"(?:[?&]v=|youtu\.be/|/shorts/|/embed/)([A-Za-z0-9_-]{11})", url)
+    return m.group(1) if m else ""
+
+
+def _tidy(now=None):
+    """Old downloads go: anything past KEEP_HOURS, and all but the newest KEEP_FILES."""
+    now = now or time.time()
+    files = sorted((p for p in TMP.glob("*") if p.is_file()), key=lambda p: p.stat().st_mtime, reverse=True)
+    for i, old in enumerate(files):
+        if i >= KEEP_FILES or now - old.stat().st_mtime > KEEP_HOURS * 3600:
+            try:
+                old.unlink()
+            except OSError:
+                pass                          # (in use: the next tidy takes it)
+
+
+def download(url, cookies_from_browser=None, tries=TRIES, wait=WAIT_SECONDS):
     TMP.mkdir(parents=True, exist_ok=True)
-    for old in TMP.glob("*.mp4"):
-        old.unlink()
+    _tidy()
+    vid = video_id(url)
+    have = TMP / f"{vid}.mp4" if vid else None
+    if have and have.exists() and have.stat().st_size > 0:
+        have.touch()                          # (kept as the newest)
+        print(f"reusing the download {have.name}", flush=True)
+        return have
     outtmpl = TMP / "%(id)s.%(ext)s"
     cmd = [
         "yt-dlp",
         "--no-playlist",
+        "--no-mtime",                         # (the file's time is when it was downloaded: the tidy reads it)
         "-f", "bv*[height<=1080]+ba/b[height<=1080]",
         "--merge-output-format", "mp4",
         "-o", str(outtmpl),
@@ -38,8 +69,20 @@ def download(url, cookies_from_browser=None):
     if cookies_from_browser:
         cmd += ["--cookies-from-browser", cookies_from_browser]
     cmd.append(url)
-    run(cmd)
-    files = sorted(TMP.glob("*.mp4"), key=lambda p: p.stat().st_mtime, reverse=True)
+    started = time.time()
+    for attempt in range(1, tries + 1):
+        try:
+            run(cmd)
+            break
+        except subprocess.CalledProcessError:
+            if attempt == tries:
+                raise
+            print(f"yt-dlp failed (try {attempt} of {tries}): trying again in {wait * attempt} s", flush=True)
+            time.sleep(wait * attempt)
+    if have and have.exists():
+        return have
+    files = sorted((p for p in TMP.glob("*.mp4") if p.stat().st_mtime >= started - 1),
+                   key=lambda p: p.stat().st_mtime, reverse=True)
     if not files:
         raise FileNotFoundError(f"yt-dlp produced no mp4 for {url}")
     return files[0]

@@ -59,6 +59,24 @@ GOOD = {"verdict": "pass", "statements": [
     {"id": "S4", "verdict": "opinion"}]}
 
 
+def test_what_the_clip_shows_needs_no_source_but_the_card_still_needs_one_quote(ws):
+    """2026-11-18: 31_end, written about the moment its own clip shows, was sent back because no article says
+    when the f-word lands. The clip check proves what is on screen; the sources prove the rest."""
+    report = fr.build(ws)
+    shown = json.loads(json.dumps(GOOD))
+    shown["statements"][0] = {"id": "S1", "verdict": "shown", "note": "Indy shoots the swordsman on screen"}
+    assert fr.verify(report, shown, fr.FACTS / ws)["verdict"] == "pass"           # S2 is proven by a quote
+    numbers = json.loads(json.dumps(GOOD))
+    numbers["statements"][1] = {"id": "S2", "verdict": "shown"}                    # "ran 3 pages": not on screen
+    out = fr.verify(report, numbers, fr.FACTS / ws)
+    assert out["verdict"] == "fail" and any("never just shown" in p for p in out["problems"])
+    nothing = json.loads(json.dumps(GOOD))
+    nothing["statements"][0] = {"id": "S1", "verdict": "shown"}
+    nothing["statements"][1] = {"id": "S2", "verdict": "unsupported"}
+    out = fr.verify(report, nothing, fr.FACTS / ws)
+    assert out["verdict"] == "fail" and "the fact card is not proven by a quote from any source" in out["problems"]
+
+
 def answer(cid, data):
     path = fr.FACTS / cid / "answer.json"
     path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")

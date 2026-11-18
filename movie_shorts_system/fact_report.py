@@ -5,18 +5,19 @@
     py fact_report.py check <id> [answer.json] # verify an answer without touching the card
     py fact_report.py apply <id> [answer.json] # verify, record it on the card, then pass or reject (drafted cards)
 
-`build` saves each source's readable text in pipeline/facts/<id>/source1.txt and source2.txt and splits
-everything the viewer reads into statements: the fact card and the title must be proven; our take and
-the description may also hold opinion, but any fact in them must be proven too.
+`build` saves each source's readable text in pipeline/facts/<id>/source1.txt (and source2.txt, a bonus)
+and splits everything the viewer reads into statements: the fact card must be proven; the title, our take
+and the description may restate it or hold opinion, but a fact or number in them must be proven too.
 
 The Checker answers in pipeline/facts/<id>/answer.json. For every statement it copies the exact
-sentence(s) from a source that prove it. The script then confirms each quote really is in that source.
+sentence(s) from a source that prove it, or calls it "shown" when it only says what the clip shows (the clip
+check proves that against the cut). The script then confirms each quote really is in that source.
 A video passes only when:
-  - every statement is answered, the card and title are "supported", nothing is "unsupported",
-  - every quote is found word for word in the source it names,
-  - the fact card is backed by quotes from both sources (two independent sources, different sites),
+  - every statement is answered and nothing is "unsupported"; a card statement is "supported" or "shown",
+  - at least one card statement is proven by a quote found word for word in one readable source,
+  - every number on the card is in its quotes, and the title adds no number the card or a quote lacks,
   - the Checker's own verdict is pass.
-Anything else is a fail: any doubt rejects.
+A light check, on purpose (the owner, 2026-11-18): it stops false claims, never good clips over wording.
 """
 import argparse
 import hashlib
@@ -43,7 +44,11 @@ MIN_PIECE = 12            # each part of a quote split by "..."
 # good videos): it is never quote-proven word by word, but a claim in it that a source contradicts still fails.
 PARTS = (("card", "fact", True), ("title", "title", False), ("take", "comment", False),
          ("description", "description", False))
-VERDICTS = ("supported", "opinion", "unsupported")
+VERDICTS = ("supported", "opinion", "unsupported", "shown")
+# "shown": the statement only says what the viewer sees and hears in the clip (who is there, what they do, the line
+# said). The clip check proves it against the cut, so no source must describe it (2026-11-18: 31_end, written about
+# the moment its own clip shows, was sent back because no article says when the f-word lands; the owner: the fact
+# check must not cost good clips). A number is never "shown", and the card still needs one quote-proven statement.
 
 
 # ---------------------------------------------------------------- text
@@ -228,6 +233,7 @@ def task_text(report, folder):
     srcs = "\n".join(f"- Source {s['n']}: {s['url']} -> `{folder / s['file']}`" for s in report["sources"])
     example = {"verdict": "pass", "reason": "", "fixable": True, "fix_hint": "", "statements": [
         {"id": "S1", "verdict": "supported", "quotes": [{"source": 1, "text": "exact sentence copied from the source"}]},
+        {"id": "S2", "verdict": "shown", "note": "says only what the clip shows: who is there and what they do"},
         {"id": "S3", "verdict": "opinion", "note": "the title's hook words restate the card"},
         {"id": "S5", "verdict": "opinion", "note": "our reaction, states no fact"}]}
     return f"""# Fact check: {report['movie']} ({report['id']})
@@ -239,12 +245,19 @@ job is only to make sure we say nothing false. For every statement decide:
 - **supported**: copy one or more sentences from a source that prove it, word for word. Copy exactly;
   do not fix spelling or paraphrase. To skip words inside a sentence use "..." . Each quote names its
   source number. One good quote from one source is enough.
+- **shown**: the statement only describes what the viewer sees and hears in the clip itself (who is on
+  screen, what they do, where they are, the line they say). The clip is checked against these words later, so
+  no source has to describe the scene. Never for a number, a rating, a record, the making of the film, a real
+  person's life, or anything that happens off screen: those need a quote.
 - **opinion**: our take, the description, or the title's hook words ("FAMOUS", "on the SPOT", "Bro..."),
   whenever they state no new fact beyond the card.
 - **unsupported**: a fact a source does not clearly say, or one you doubt.
 
-The fact card must be proven by a quote from a source. If a fact is unsupported, the verdict is fail
-and the reason says which statement and why. Do not guess, and do not fail a video over wording.
+The fact card must be proven by a quote from a source: at least one of its statements is supported. When one
+sentence mixes a fact with what the clip shows ("It is rated PG-13 for one f-word, and it lands as the family
+stares at the dinosaur"), quote the fact and leave the on-screen part to the clip: it is supported. If a fact is
+unsupported, the verdict is fail and the reason says which statement and why. Never fail a video because no
+source describes the scene on screen, do not guess, and do not fail a video over wording.
 
 When the verdict is fail, also say whether it can be fixed. A failure is **fixable** (the default)
 when the video's main fact is true and only a detail, a word or a source is wrong: then write in
@@ -326,6 +339,8 @@ def verify(report, answer, folder):
             problems.append(f"{s['id']} is unsupported: {a.get('note') or s['text']}")
         elif verdict == "opinion" and s["must_prove"]:
             problems.append(f"{s['id']} is part of the {s['part']}; it must be proven, not called opinion")
+        elif verdict == "shown" and numbers_in(s["text"]):
+            problems.append(f"{s['id']}: a number is never just shown on screen; it needs a quote")
         elif verdict == "supported" and s["must_prove"] and not proven:
             problems.append(f"{s['id']} is marked supported but has no quote found in a source")
         if verdict == "supported" and s["part"] == "card":

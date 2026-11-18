@@ -72,7 +72,8 @@ def test_a_video_goes_from_the_pick_through_the_cut_pin_and_check_to_the_render(
     assert (folder / "pin_look.jpg").exists()
 
     assert ai.checker_clip(engine_fn=fake({"sound_ok": True, "shows_moment": True, "pin_true": True, "framing_ok": True,
-                                           "cut_clean": True, "problems": []}))[0]["result"] == "clip passed"
+                                           "cut_clean": True, "opens_strong": True, "problems": []}))[0]["result"] \
+        == "clip passed"
     assert (folder / "cut_check.jpg").exists() and ai.clip_ok(pl.load(card["id"]))
 
     row = {**pl.load(card["id"])["content"], "id": card["id"], "clip_path": str(clip)}

@@ -259,7 +259,7 @@ def OBJ(props, required=()):
 FACT_SCHEMA = OBJ({
     "verdict": S(enum=["pass", "fail"]), "reason": S(), "fixable": S("boolean"), "fix_hint": S(),
     "statements": {"type": "array", "items": OBJ({
-        "id": S(), "verdict": S(enum=["supported", "opinion", "unsupported"]), "note": S(),
+        "id": S(), "verdict": S(enum=["supported", "opinion", "unsupported", "shown"]), "note": S(),
         "quotes": {"type": "array", "items": OBJ({"source": S("integer"), "text": S()}, ["source", "text"])}},
         ["id", "verdict"])}}, ["verdict", "statements"])
 
@@ -1275,7 +1275,9 @@ CLIP_SEARCHES = 2      # new searches for one wording of the card; then the Make
 CLIP_CHECK_SCHEMA = OBJ({"sound_ok": S("boolean"), "shows_moment": S("boolean"), "pin_true": S("boolean"),
                          "framing_ok": S("boolean"), "cut_clean": S("boolean"), "opens_strong": S("boolean"),
                          "problems": {"type": "array", "items": S()}, "hint": S()},
-                        ["sound_ok", "shows_moment", "pin_true", "framing_ok", "cut_clean", "problems"])
+                        ["sound_ok", "shows_moment", "pin_true", "framing_ok", "cut_clean", "opens_strong", "problems"])
+# (opens_strong is required: left out, a dim opening passed here and the final look sent it back after a render,
+# 2026-11-18: 33_dumb, 30_iron)
 
 
 def _clip_key(card):
@@ -1639,7 +1641,6 @@ The moment it is about: {scene.strip() or 'see the card'}
             done.append({"id": card["id"], "result": "error", "why": str(e)})
             continue
         note_try("checker.clip", card, True)
-        answer.setdefault("opens_strong", True)
         verdict = [answer[k] for k in ("sound_ok", "shows_moment", "pin_true", "framing_ok", "cut_clean",
                                        "opens_strong")]
         if all(verdict):
@@ -1760,10 +1761,10 @@ place, the characters, a line said in it): the next search goes wider.
         except Exception as e:                         # (one video's broken media never stops the stage)
             ok, out = False, f"the cut was refused: {e}" if isinstance(e, (pl.CardError, ValueError)) else \
                 f"the cut or pin step failed: {type(e).__name__}: {e}"
-        if not ok and out.startswith(PIN_FAILS) and (tries_left("maker.clip", card) <= 1 or
-                                                     out.startswith(PIN_FAILS[1])):
-            # a good cut no pin fits (tried twice): shown without a pin, never a new pick (a pin is ours, not
-            # the video's point; Memelogyz uses none)
+        if not ok and out.startswith(PIN_FAILS):
+            # a good cut no pin fits: shown without a pin at once, never a new pick (a pin is ours, not the
+            # video's point; Memelogyz uses none). 2026-11-18: 28_heartland's checked cut was thrown away and
+            # picked again from scratch because its pin's shot was 0.68 s long
             ok, out = True, ({"pin": {"label": f"none ({out[:120]})"}}, {"callouts": pl.NO_PIN})
         if not ok:
             note_try("maker.clip", card, False, out)

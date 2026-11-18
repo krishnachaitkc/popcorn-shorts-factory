@@ -294,6 +294,57 @@ def test_the_afternoon_upload_never_waits_for_the_production_loop(ws, monkeypatc
     assert order.index("ai.py checker.qc") < up                 # after the first round, not after the whole loop
 
 
+def test_a_finished_video_uploads_between_production_steps_not_after_the_pass(ws, monkeypatch):
+    """2026-11-18: Kiss Kiss Bang Bang had passed its final look when a run started (the run before it was
+    stopped), and waited about an hour for that run's first production pass to end before its upload ran.
+    The cover and a due upload are now looked at between production steps: at the first one, then at most every
+    TAIL_EVERY_SECONDS (each look merges the queue, and an upload still pending would repeat at every step)."""
+    from datetime import timedelta
+    monkeypatch.setattr(cd, "ai_ready", lambda: True)
+    monkeypatch.setattr(cd, "_clip_checked", lambda card: True)
+    monkeypatch.setitem(pl.CFG["upload"], "live_enabled", True)
+    monkeypatch.setattr(pl, "merge", lambda *a, **k: [])
+    monkeypatch.setattr(cd, "_urgent_uploads", lambda now=None: True)   # goes public within hours: due at 06:05
+    monkeypatch.setattr(cd, "_pending_uploads", lambda: True)           # and the upload never clears it
+    make_card("Kiss", status="qc_passed")
+    make_card("Brazil", status="drafted", slot="2")
+    clock_now = {"t": at("06:05")}
+    order, stamps = [], []
+
+    def runner(args, timeout):
+        line = " ".join(args[:2])
+        order.append(line)
+        stamps.append(clock_now["t"])
+        clock_now["t"] += timedelta(minutes=4)                   # every step takes four minutes
+        return 0, "fine"
+    monkeypatch.setattr(cd, "now_ist", lambda: clock_now["t"])
+    cd.run("daily", runner=runner, health_check=False)
+    first_pass = order[:order.index("ai.py checker.qc")]
+    ups = [stamps[i] for i, line in enumerate(first_pass) if line == "publisher.py publish"]
+    assert first_pass.index("publisher.py publish") < first_pass.index("ai.py maker.write")   # before the first step
+    assert len(ups) >= 2                                                       # and again during the pass
+    assert all(b - a >= timedelta(seconds=cd.TAIL_EVERY_SECONDS) for a, b in zip(ups, ups[1:]))   # not every step
+
+
+def test_a_stuck_round_still_ends_the_loop_when_only_the_cover_changed_something(ws, monkeypatch):
+    """What the cover does between steps is not production moving: a round in which no step moved a video ends
+    the loop, or a stuck day would go round twelve times."""
+    monkeypatch.setattr(cd, "ai_ready", lambda: True)
+    monkeypatch.setattr(cd, "TAIL_EVERY_SECONDS", 0)               # the cover runs before every step
+    other = make_card("Brazil", status="qc_passed", slot="2")
+
+    def busy_cover(day):
+        c = pl.load(other["id"])
+        pl.log(c, "conductor", "looked at")                        # a change on a card, every time
+        pl.save(c)
+        return []
+    monkeypatch.setattr(cd, "pull_forward", busy_cover)
+    make_card("Alien", status="drafted")
+    fake = Fake()
+    cd.run("daily", now=at("06:05"), runner=fake, health_check=False)
+    assert sum(c.startswith("ai.py maker.write") for c in fake.calls) == 2         # the first pass + one round
+
+
 def test_a_run_ends_itself_before_the_task_limit_kills_it(ws, monkeypatch):
     """2026-11-17: Windows killed a run at its 10-hour limit and a Maker step ran on with nobody to read it.
     Near its own limit a run starts nothing new; the next hourly run picks the work up."""

@@ -403,7 +403,8 @@ def clip_card(ws, status="clip_ready"):
     return card
 
 
-CLIP_PASS = {"sound_ok": True, "shows_moment": True, "pin_true": True, "framing_ok": True, "cut_clean": True, "problems": []}
+CLIP_PASS = {"sound_ok": True, "shows_moment": True, "pin_true": True, "framing_ok": True, "cut_clean": True,
+             "opens_strong": True, "problems": []}
 PIN_OK = {"pin": {"emoji": "🚪", "label": "THE DOOR", "x": 0.4, "y": 0.5, "start": 1.0, "end": 4.0}}
 
 
@@ -580,6 +581,22 @@ def test_a_pin_step_that_keeps_failing_runs_out_of_tries_despite_new_cuts(ws, no
     assert ai.maker_clip(engine_fn=pick)[0]["result"] == "error"
     assert ai.maker_clip(engine_fn=pick)[0]["result"] == "error"
     assert ai.maker_clip(engine_fn=pick) == []                       # two tries, then it waits (and alerts)
+
+
+def test_a_good_cut_no_pin_fits_goes_on_without_one_at_once(ws, no_media, monkeypatch):
+    """2026-11-18: 28_heartland's cut passed every check, its pin's shot was 0.68 s long, and the whole clip pick
+    was done again from scratch in the next round."""
+    card = clip_card(ws, status="fact_checked")
+    folder = pl.PIPE / "clips" / card["id"]
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "candidates.json").write_text(json.dumps({"candidates": [{"id": "v1", "title": "door"}]}),
+                                            encoding="utf-8")
+    monkeypatch.setattr(ai, "place_pin", lambda *a, **k: (False, f"{ai.TOO_SHORT} 0.68 s: its shot ends"))
+    pick = fake({"found": True, "video_id": "v1", "start": 3, "duration": 6, "why": "it is"})
+    out = ai.maker_clip(engine_fn=pick)
+    c = pl.load(card["id"])
+    assert out[0]["result"] == "clip_ready" and c["status"] == "clip_ready"
+    assert c["content"]["callouts"] == pl.NO_PIN
 
 
 def test_a_re_angled_card_no_longer_follows_its_proven_short(ws):
