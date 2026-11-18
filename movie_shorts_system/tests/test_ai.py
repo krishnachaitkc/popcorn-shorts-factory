@@ -784,3 +784,96 @@ def test_a_moment_that_opens_near_black_is_refused_before_writing(ws):
     assert "opens near-black" in " ".join(ai.moment_problems(answer, data))
     answer["moment"]["video_id"] = "lit"
     assert ai.moment_problems(answer, data) == []
+
+
+
+# ---------------------------------------------------------------- the review's fixes (2026-11-18)
+
+def test_a_refused_cut_uses_up_its_try_and_repeated_refusals_search_again(ws):
+    """30_iron and 28_heartland were refused for the same reason round after round: logging a refusal changed the
+    card's version, so its tries started again every time."""
+    card = idea_card()
+    card["status"] = "fact_checked"
+    card["history"].append({"at": pl.now(), "by": "checker", "event": "advance", "to": "fact_checked"})
+    pl.save(card)
+    first = ai._refuse_cut(pl.load(card["id"]), "a word is cut off at the end")
+    assert first["result"] == "pick again" and ai.tries_left("maker.clip", pl.load(card["id"])) == ai.MAX_TRIES - 1
+    second = ai._refuse_cut(pl.load(card["id"]), "a word is cut off at the end")
+    assert second["result"] == "new search" and pl.load(card["id"])["history"][-1]["event"] == "no clip"
+    assert ai.may_try("maker.clip", pl.load(card["id"]))                          # the new search gets fresh tries
+
+
+def test_a_clip_check_fails_a_cut_that_does_not_open_strong(ws, no_media):
+    card = clip_card(ws)
+    out = ai.checker_clip(engine_fn=fake({**CLIP_PASS, "opens_strong": False,
+                                          "problems": ["opens on an empty dark hallway"]}))
+    assert out[0]["result"] == "fix" and pl.load(card["id"])["status"] == "fact_checked"
+
+
+def test_a_cut_that_opens_near_black_is_refused_before_the_checker(ws):
+    import subprocess
+    card = clip_card(ws)
+    clip = pl.resolve_file(card["content"]["clip_path"])
+    tmp = clip.with_name("black_tmp.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=320x180:d=2:r=10",
+                    "-pix_fmt", "yuv420p", str(tmp)], check=True)
+    tmp.replace(clip)
+    assert "opens near-black" in ai.cut_opening_dark(pl.load(card["id"]))
+
+
+def test_a_new_pick_whose_search_found_nothing_is_written_the_old_way(ws, monkeypatch):
+    monkeypatch.setitem(pl.CFG, "clips_first_from", "2000-01-01T00:00:00Z")
+    card = idea_card()
+    folder = pl.PIPE / "clips" / card["id"]
+    folder.mkdir(parents=True)
+    (folder / "candidates.json").write_text(json.dumps({"found_at": pl.now(), "candidates": []}), encoding="utf-8")
+    out = ai.maker_write(engine_fn=fake({**FIELDS, "scene": "Jack breaks the bathroom door"}))
+    assert out[0]["result"] == "drafted"                            # never waits on a search that found nothing
+
+
+def test_a_rewrite_from_the_clips_starts_fresh(ws, monkeypatch):
+    monkeypatch.setitem(pl.CFG, "clips_first_from", "2000-01-01T00:00:00Z")
+    card = idea_card()
+    card["content"]["inspired_by"] = "https://youtube.com/shorts/x"
+    card["status"] = "fact_checked"
+    card["rescue"] = {"open": True, "rounds": 2, "by_gate": {"fact check": 2, "clip check": 3}, "log": []}
+    pl.save(card)
+    assert pl.uses_reference(card)
+    pl.rewrite_from_clips(card, "maker", "no clip shows it")
+    assert card["status"] == "idea" and card["rescue"]["by_gate"] == {} and not card["rescue"]["open"]
+    assert not pl.uses_reference(card)                              # no longer chases the copied Short's moment
+
+
+def test_the_clip_pick_is_told_the_written_moment_only_while_the_card_is_about_it(ws, monkeypatch):
+    monkeypatch.setitem(pl.CFG, "clips_first_from", "2000-01-01T00:00:00Z")
+    card = idea_card()
+    found_clips(card)
+    ai.maker_write(engine_fn=fake({**FIELDS, "scene": "Jack breaks the door", "found": True, "moment": MOMENT}))
+    card = pl.load(card["id"])
+    assert "`v1` from 40.0 s" in ai.moment_text(card)
+    card["content"]["notes"] = pl.with_scene(card["content"]["notes"], "a different moment after a fix")
+    assert ai.moment_text(card) == ""
+
+
+def test_videos_are_worked_in_slot_order_not_card_order(ws):
+    late = pl.new("Late Film", "proven", {"kind": "lead", "ref": "https://x/1"}, "planner", year="2000",
+                  date="2026-12-03", slot="8")
+    pl.save(late)
+    soon = pl.new("Soon Film", "proven", {"kind": "lead", "ref": "https://x/2"}, "planner", year="2000",
+                  date="2026-12-01", slot="1")
+    pl.save(soon)
+    assert [c["id"] for c in ai.cards_for("idea")] == [soon["id"], late["id"]]
+
+
+def test_the_pick_review_never_swaps_in_a_tv_show(ws, monkeypatch):
+    import planner
+    lead = {"link": "https://youtube.com/shorts/tv", "slot": "proven", "film": "The Boys", "score": 200,
+            "evidence": "a hit", "year": "2019", "source": "competitor_hit:x"}
+    monkeypatch.setattr(planner, "read_pool", lambda: ([lead], 0))
+    monkeypatch.setattr(planner, "is_film", lambda film, year="": False)
+    card = pl.new("Heat", "proven", {"kind": "lead", "ref": "https://x/heat", "note": "n"}, "planner", year="1995",
+                  date="2026-11-17", slot="1")
+    pl.save(card)
+    out = ai.maker_pick_review(engine_fn=fake({"swaps": [{"card": card["id"], "lead_link": lead["link"],
+                                                          "why": "stronger"}]}))
+    assert out[0]["result"] == "refused" and pl.load(card["id"])["status"] == "idea"

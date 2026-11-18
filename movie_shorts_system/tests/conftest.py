@@ -33,3 +33,11 @@ def _old_order_unless_asked(monkeypatch):
     """Cards made in a test are new, so clips first would apply to all of them: tests keep the old order unless they
     are about clips first and set config clips_first_from themselves."""
     monkeypatch.setitem(pl.CFG, "clips_first_from", "")
+
+
+@pytest.fixture(autouse=True)
+def _no_real_lead_pool(tmp_path, monkeypatch):
+    """No test plans from the real research/lead_pool.csv (the conductor refills free slots every round): a test that
+    plans gives its own pool."""
+    import planner
+    monkeypatch.setattr(planner, "POOL", tmp_path / "_no_pool" / "lead_pool.csv")

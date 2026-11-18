@@ -290,7 +290,9 @@ MUSIC = re.compile(r"\b(songs?|tune|music|theme|score|soundtrack|melody|band|pla
 def sound_need(content):
     """What the card says is HEARD in its moment: "singing" (a voice singing, praying, rapping...), "line" (a
     line said), "music", or "" (a card about something seen)."""
-    text = " ".join(str(content.get(k) or "") for k in ("fact", "highlight", "title")) + " " + pl.scene_of(content)
+    # What the viewer READS decides it, never the Maker's search hint: "a glowing line" (Iron Man 3) and "A line
+    # said..." (End of Oak Street) in the scene notes made every cut "need" a spoken line (2026-11-18).
+    text = " ".join(str(content.get(k) or "") for k in ("fact", "highlight", "title"))
     for kind, rx in (("singing", SINGING), ("line", LINE), ("music", MUSIC)):
         m = rx.search(text)
         if m:
@@ -400,12 +402,12 @@ def cut_report(card, heard=None, cand_heard=None, plan=None):
         a = float(plan["start"])
         b = a + float(plan.get("duration") or length)
         chop_end, chop_start = running_over(cand_heard, b), running_over(cand_heard, a, 0.1, 0.0)
-        if chop_end:
-            (hard if kind in ("singing", "line") else warn).append(
-                f"a word is cut off at the end: \"{chop_end[0]}\" is still being {verb} when the clip ends "
-                f"({chop_end[2]:.1f} s of the upload). End after the phrase")
+        if chop_end:                                   # a chopped word is heard by every viewer: never shown
+            hard.append(f"a word is cut off at the end: \"{chop_end[0]}\" is still being {verb} when the clip ends "
+                        f"({chop_end[2]:.1f} s of the upload). End after the phrase")
         if chop_start:
-            warn.append(f"the clip starts in the middle of the word \"{chop_start[0]}\"")
+            hard.append(f"the clip starts in the middle of the word \"{chop_start[0]}\": start before the line or "
+                        "after it")
     elif kind in ("singing", "line"):
         last = heard["words"][-1] if heard["words"] else None
         if last and last[2] >= min(length, heard["seconds"]) - 0.12:     # (its end is where the clip ends)

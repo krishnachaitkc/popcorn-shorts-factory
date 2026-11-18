@@ -164,7 +164,7 @@ def test_task_xml_is_valid_and_silent():
         cmd = doc.getElementsByTagName("Command")[0].firstChild.data
         assert cmd.lower().endswith("pythonw.exe") or cmd.lower().endswith("python.exe")
         assert doc.getElementsByTagName("WakeToRun")[0].firstChild.data == "true"
-    assert "<Friday/>" in cd.task_xml("Weekly") and "PT18H01M" in cd.task_xml("Daily")
+    assert "<Friday/>" in cd.task_xml("Weekly") and "<Duration>P1D</Duration>" in cd.task_xml("Daily")   # every hour, round the clock
 
 
 # ---------------------------------------------------------------- health
@@ -594,3 +594,58 @@ def test_new_picks_get_their_clips_before_writing_and_no_second_search(ws, monke
     assert cd.fresh_clips(card)
     card["history"].append({"at": "2999-01-01T00:00:00Z", "by": "maker", "event": "no clip"})
     assert not cd.fresh_clips(card)                                            # a miss: search again, wider
+
+
+
+# ---------------------------------------------------------------- the review's fixes (2026-11-18)
+
+def test_the_cover_works_on_the_us_day_not_the_india_date(ws, monkeypatch):
+    """At 05:30 India time the US day before still has its 20:00 and 23:00 ET slots ahead."""
+    from datetime import date
+    monkeypatch.setattr(pl, "us_today", lambda: date(2026, 12, 1))
+    for slot in ("1", "2", "3", "6", "7"):
+        make_card(f"Film {slot}", status="qc_passed", date="2026-12-01", slot=slot)
+    spare = make_card("Spare", status="qc_passed", date="2026-12-01", spare=True)
+    st = {"status": "not yet", "tries": 0}
+    cover = next(s for s in cd.DAILY if s.name == "cover")
+    cd._in_process(cover, st, "2026-12-02", "2026-12-03")           # the India date is already the next day
+    assert st["status"] == "ok", st
+    assert pl.load(spare["id"])["content"]["slot"] == "8"            # the US day's empty 23:00 ET slot is covered
+
+
+def test_a_dropped_videos_slot_is_refilled_by_a_spare_or_a_new_pick(ws, monkeypatch):
+    import planner
+    for slot in ("1", "2", "3", "6", "7"):
+        make_card(f"Film {slot}", status="fact_checked", date="2026-12-01", slot=slot)
+    spare = make_card("Spare", status="fact_checked", date="2026-12-01", spare=True)
+    moved = cd.refill("2026-12-01")
+    assert pl.load(spare["id"])["content"]["slot"] == "8" and "takes 2026-12-01's free slot 8" in moved[0]
+    made = []
+    monkeypatch.setattr(planner, "plan", lambda day, per_day=None, spares=None: (made.append(day) or ([], [])))
+    gone = pl.load(spare["id"])
+    pl.reject(gone, "checker", "dropped")
+    pl.save(gone)
+    cd.refill("2026-12-01")
+    assert made == ["2026-12-01"]                                     # no spare left: a new pick is started
+
+
+def test_a_card_written_again_from_its_clips_is_not_searched_again(ws):
+    card = make_card("Jaws", status="idea")
+    folder = pl.PIPE / "clips" / card["id"]
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "candidates.json").write_text(json.dumps({"found_at": "2026-11-18T10:00:00Z",
+                                                        "candidates": [{"id": "v1"}]}), encoding="utf-8")
+    assert not cd.rewritten_from_clips(card)
+    card["history"].append({"at": "2026-11-18T11:00:00Z", "by": "maker", "event": "clips first rewrite"})
+    assert cd.rewritten_from_clips(card)
+
+
+def test_a_render_refused_for_its_cut_goes_back_to_the_clip_step(ws, monkeypatch):
+    import renderer
+    monkeypatch.setattr(renderer, "ROOT", ws)
+    monkeypatch.setattr(pl, "merge", lambda *a, **k: [])
+    card = make_card("Alien", status="clip_ready")
+    out = renderer.render(card["id"], make=lambda cid: (1, "ValueError: 01: the clip box is empty at 0.0 s"),
+                          check=lambda cid: {"passed": True, "errors": [], "warnings": []})
+    c = pl.load(card["id"])
+    assert out["result"] == "fix" and c["status"] == "fact_checked" and c["rescue"]["gate"] == "render"

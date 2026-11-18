@@ -285,7 +285,8 @@ def test_first_merge_needs_every_row_to_have_a_card(ws):
         pl.merge()
 
 
-def test_queue_approval_follows_the_card_and_sync_reads_uploads(ws):
+def test_queue_approval_follows_the_card_and_sync_reads_uploads(ws, monkeypatch):
+    monkeypatch.setattr(pl, "within_horizon", lambda card, now=None: True)
     card = to_rendered(make())
     pl.save(card)
     write_queue(ws, [{"id": card["id"], "file": "out/x.mp4", "status": "review", "publish_at_utc": "old"}])
@@ -415,3 +416,14 @@ def test_each_gate_has_its_own_fix_rounds(ws):
     assert pl.fix_or_reject(card, "checker", "final look", "clip_ready", ["pin on a face"]) == "fix"
     assert card["rescue"]["rounds"] == 1 and card["rescue"]["total"] == 3
     assert pl.fix_or_reject(card, "checker", "fact check", "clip_ready", ["a word"]) == "rejected"
+
+
+def test_a_finished_video_uploads_only_when_it_goes_out_within_36_hours(ws):
+    """First come, first scheduled: a finished video for two days out stays off YouTube, so it can still move up
+    into an earlier gap (Shining and Jurassic Park sat uploaded for Saturday and Monday while 11-18 had gaps)."""
+    from datetime import datetime, timezone
+    card = to_qc_passed(make())
+    when = datetime.strptime(pl.publish_time(card), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    from datetime import timedelta
+    assert pl.within_horizon(card, now=when - timedelta(hours=30))
+    assert not pl.within_horizon(card, now=when - timedelta(hours=40))

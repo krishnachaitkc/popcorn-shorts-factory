@@ -277,3 +277,18 @@ def test_an_emoji_is_a_mood_never_a_claim_to_prove():
     texts = [s["text"] for s in fr.statements_of(card)]
     assert texts == ["The cup was REAL.", "A guitar string made it ripple.",
                      "The Rippling Water Was a REAL Guitar String | Jurassic Park (1993)"]
+
+
+
+def test_a_number_must_be_in_its_quotes_and_a_title_never_adds_one(ws):
+    report = fr.build(ws)
+    a = json.loads(json.dumps(GOOD))
+    a["statements"][1]["quotes"] = [q(1, "an elaborate whip fight running about")]
+    out = fr.verify(report, a, fr.FACTS / ws)
+    assert out["verdict"] == "fail"
+    card = pl.load(ws)
+    pl.edit(card, {"title": "Ford Was Sick for 40 Days, So Indy Shot the Swordsman"}, "maker")
+    pl.save(card)
+    report = fr.build(ws)
+    out = fr.verify(report, json.loads(json.dumps(GOOD)), fr.FACTS / ws)
+    assert any("title's number(s) 40" in p for p in out["problems"])

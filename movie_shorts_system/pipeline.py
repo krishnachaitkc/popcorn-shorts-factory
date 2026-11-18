@@ -384,7 +384,8 @@ def uses_reference(card):
     moment: after that, the Short's moment is the wrong target for the writing, the search and the checks."""
     rescue = card.get("rescue") or {}
     return bool((card.get("content") or {}).get("inspired_by")) and \
-        not any(x.get("gate") == "clip search" for x in rescue.get("log", []))
+        not any(x.get("gate") == "clip search" for x in rescue.get("log", [])) and \
+        not any(h.get("event") == "clips first rewrite" for h in card.get("history") or [])
 
 
 NO_PIN = "[]"   # a video shown with no pin, on purpose: a wrong pin is dropped, never worth the video (Memelogyz
@@ -616,10 +617,26 @@ def rewrite_from_clips(card, by, note):
     clear_after(card, "idea")
     card["status"] = "idea"
     rescue = card.get("rescue") or {}
-    if rescue.get("open"):
-        rescue["open"] = False
+    if rescue:                                       # a new video in all but name: fresh fix rounds
+        rescue.update(open=False, by_gate={}, rounds=0)
+        card["rescue"] = rescue
     log(card, by, "clips first rewrite", note.strip()[:300], **{"from": cur, "to": "idea"})
     return card
+
+
+def urgency(card):
+    """Sort key: the video going out soonest is worked first (its slot time); a spare by its day's end; anything
+    else last. Cards were worked in id order, so a video due tonight could wait behind one due in two days."""
+    content = card.get("content") or {}
+    day, slot = str(content.get("date") or ""), str(content.get("slot") or "")
+    try:
+        if day and slot.isdigit() and not card.get("spare"):
+            return (slot_utc(day, slot).timestamp(), card.get("id", ""))
+        if day:
+            return (slot_utc(day, len(CFG.get("schedule_us", [])) or 1).timestamp() + 3600, card.get("id", ""))
+    except (ValueError, IndexError):
+        pass
+    return (float("inf"), card.get("id", ""))
 
 
 def clips_first(card):
@@ -893,6 +910,18 @@ def queue_title(content):
     return make_batch.title_with_emoji(content["title"], mood.emotion_for(content)[0])
 
 
+UPLOAD_HORIZON_HOURS = 36   # a finished video is uploaded only when it goes out within this: until then it can still
+                            # move up into an earlier gap (first come, first scheduled); once on YouTube it can't
+
+
+def within_horizon(card, now=None):
+    try:
+        when = datetime.strptime(publish_time(card), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except (ValueError, TypeError):
+        return True                                  # (no time to judge by: the uploader's own checks decide)
+    return (when - (now or datetime.now(timezone.utc))).total_seconds() <= UPLOAD_HORIZON_HOURS * 3600
+
+
 def queue_approvals(cards, dry_run=False):
     """The uploader only takes rows marked approved. A row is approved exactly while its card is qc_passed.
     A row not yet uploaded also follows its card's title, so a title rule changed after the render still lands."""
@@ -909,7 +938,8 @@ def queue_approvals(cards, dry_run=False):
         if title and row.get("title") != title:
             changes.append(f"queue {row['id']}: title -> {title}")
             row["title"] = title
-        want = ("approved" if card["status"] == "qc_passed" and not slot_problems(card["content"])
+        want = ("approved" if card["status"] == "qc_passed" and not slot_problems(card["content"]) and within_horizon(card)
+                else "waiting" if card["status"] == "qc_passed" and not slot_problems(card["content"])
                 else "rejected" if card["status"] == REJECTED else "review")
         if row.get("status") != want:
             changes.append(f"queue {row['id']}: {row.get('status') or '(empty)'} -> {want}")

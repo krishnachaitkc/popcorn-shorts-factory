@@ -55,6 +55,15 @@ def render(cid, make=run_make_batch, check=run_preflight):
         version = len(card["history"])
     code, output = make(cid)
     mp4 = ROOT / "out" / f"{cid}.mp4"
+    refused = next((ln.strip() for ln in (output or "").splitlines()
+                    if "the clip box is empty" in ln or "render is only" in ln), "")
+    if code != 0 and refused:                      # the cut itself is wrong: a new pick, never a dead end
+        with pl.lock():
+            card = pl.load(cid)
+            result = pl.fix_or_reject(card, "renderer", "render", "fact_checked", [refused[-300:]],
+                                      "pick a stretch that shows the clip from its first frame")
+            pl.save(card)
+        return {"id": cid, "result": result, "why": refused}
     if code != 0 or not mp4.exists():
         return {"id": cid, "result": "failed", "why": f"make_batch exit {code}", "output": output}
     pre = check(cid)

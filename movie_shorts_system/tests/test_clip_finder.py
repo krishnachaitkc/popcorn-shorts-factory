@@ -138,3 +138,11 @@ def test_a_cut_that_opens_on_black_loses_the_black(tmp_path):
     assert 10.9 <= plan["start"] <= 11.1 and "black screen" in plan["notes"][0]
     assert cf.black_start(opening) == 0.0                            # the cut now opens on the picture
     assert cf.trim_black(dim, 6.0, {"start": 0.0, "duration": 6.0, "notes": []}) == 6.0
+
+
+
+def test_a_search_that_finds_nothing_is_tried_again(monkeypatch, capsys):
+    import clip_finder as cf
+    monkeypatch.setattr(cf.pl, "resolve", lambda ref: "01_x")
+    monkeypatch.setattr(cf, "find", lambda cid, scene="": {"candidates": [], "has_official": False})
+    assert cf.main(["find", "01_x"]) == 1 and "tried again" in capsys.readouterr().out

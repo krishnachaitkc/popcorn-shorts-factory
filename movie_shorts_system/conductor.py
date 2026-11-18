@@ -220,8 +220,9 @@ def waiting_for_fix(card):
 
 
 def cards_in(status, today):
-    return [card for card in pl.all_cards()
-            if card["status"] == status and pl.in_play(card, today) and not waiting_for_fix(card)]
+    return sorted((card for card in pl.all_cards()
+                   if card["status"] == status and pl.in_play(card, today) and not waiting_for_fix(card)),
+                  key=pl.urgency)                       # the video going out soonest first
 
 
 def reslot(day):
@@ -311,6 +312,31 @@ def pull_forward(day, now=None):
                     note=f"finished early: covers {day} slot {s_slot} for {card['id']}")
             pl.save(donor)
             moved.append(f"{donor['id']} moves up to {day} slot {s_slot}; {card['id']} takes {d_date} slot {d_slot}")
+    return moved
+
+
+REFILL_HOURS = 8         # a slot left empty (its video dropped) this far ahead still gets a new video
+
+
+def refill(day, now=None):
+    """A slot whose video was dropped is never left empty while there is time to make one: a spare takes it, else
+    a new pick is started for it (2026-11-18: 11-19's 23:00 ET slot sat empty after Hellboy II was dropped,
+    because the plan runs once a day). Returns what changed."""
+    import planner
+    now = now or datetime.now(ZoneInfo("UTC"))
+    with pl.lock():
+        moved = [f"{cid} (spare) takes {day}'s free slot {slot}" for cid, slot in planner.promote(day)[0]]
+    per_day = planner.per_day_for(day)
+    filled = {int(c["content"]["slot"]) for c in planner.day_cards(day)
+              if not c.get("spare") and str(c["content"].get("slot", "")).isdigit()}
+    free = [s for s in planner.slots_for(per_day) if s not in filled][:max(0, per_day - len(filled))]
+    ahead = [s for s in free if (slot_time(day, s) - now).total_seconds() >= REFILL_HOURS * 3600]
+    if ahead:
+        try:
+            made, _ = planner.plan(day, per_day=per_day, spares=0)
+            moved += [f"{c['id']} {c['content']['movie']} started for {day}'s free slot {slot}" for c, slot, _ in made]
+        except pl.CardError as e:                         # (no lead pool: the morning's plan stage says so)
+            moved.append(f"{day}: a free slot could not be planned ({e})")
     return moved
 
 
@@ -537,6 +563,12 @@ def _run(kind, now, today, day, runner, dry_run, clock=None):
         """A timed stage after the production loop is due now: the loop steps aside for it (2026-11-17: a run
         that started at 12:00 looped production into the night and the 14:30 upload never ran)."""
         t = _hhmm(clock(), now)
+        if kind == "daily" and not dry_run:                # the queue follows the cards before it is read: a covered
+            try:                                           # or moved video uploads now, not after the run (review)
+                with pl.lock(timeout=60):
+                    pl.merge()
+            except Exception:  # noqa: BLE001 - a busy lock: the next round merges
+                pass
         for stage in KINDS[kind][[x.name for x in KINDS[kind]].index("qc_check") + 1:] if kind == "daily" else ():
             st = state["stages"].get(stage.name, {})
             urgent = stage.name == "upload" and _urgent_uploads(clock())
@@ -721,6 +753,13 @@ def _side_by_side(stage, args, limit, n, runner):
     return code, "\n".join(f"--- worker {i + 1} (exit {c})\n{(o or '').rstrip()}" for i, (c, o) in enumerate(results))
 
 
+def rewritten_from_clips(card):
+    """The card went back to be written from its found clips, after they were found: no new search."""
+    found = _json(pl.PIPE / "clips" / card["id"] / "candidates.json", {})
+    at = [h.get("at", "") for h in card.get("history") or [] if h.get("event") == "clips first rewrite"]
+    return bool(found.get("candidates")) and bool(at) and str(found.get("found_at") or "") <= max(at)
+
+
 def fresh_clips(card):
     """The card's clips were found, no pick has missed with them since, and they were found for this card: it was
     written about a moment of them (moment.json), or its moment is the one they were searched for. No new search."""
@@ -731,7 +770,9 @@ def fresh_clips(card):
     misses = [h.get("at", "") for h in card.get("history") or [] if h.get("event") == "no clip"]
     if misses and str(found.get("found_at") or "") < max(misses):
         return False
-    return (folder / "moment.json").exists() or str(found.get("scene") or "") == pl.scene_of(card["content"])
+    moment = _json(folder / "moment.json", {})
+    scene = pl.scene_of(card["content"])
+    return (bool(moment) and str(moment.get("scene") or "") == scene) or str(found.get("scene") or "") == scene
 
 
 def _per_card(stage, st, done, today, day, runner):
@@ -745,6 +786,9 @@ def _per_card(stage, st, done, today, day, runner):
             continue                                           # the Checker has not passed this cut yet
         if stage.name == "clips_first" and not pl.clips_first(card):
             continue                                           # an older pick: written first, as before
+        if stage.name == "clips_first" and rewritten_from_clips(card):
+            mine[cid] = version                                # it is written from the clips it already has
+            continue
         if stage.name == "clips" and pl.clips_first(card) and fresh_clips(card):
             mine[cid] = version                                # found before writing; no miss since
             continue
@@ -793,11 +837,13 @@ def _per_card(stage, st, done, today, day, runner):
 def _in_process(stage, st, today, day):
     st["tries"] += 1
     try:
+        us = pl.us_today()                                     # the US day, as YouTube publishes: at 05:30 India
+        us0, us1 = us.isoformat(), (us + timedelta(days=1)).isoformat()   # time the US day before still has slots
         if stage.fn == "reslot":
-            moved = pull_forward(today) + reslot(day) + pull_forward(day)    # nearest day first
+            moved = pull_forward(us0) + reslot(us1) + pull_forward(us1)    # nearest day first
             detail = "; ".join(moved) or "every slot has its video"
         elif stage.fn == "cover":                              # first come, first scheduled; then the spares
-            moved = pull_forward(today) + pull_forward(day) + cover(today, day)
+            moved = pull_forward(us0) + pull_forward(us1) + cover(us0, us1) + refill(us0) + refill(us1)
             detail = "; ".join(moved) or "no slot needs a spare"
         else:
             gone = cleanup(apply=True)
@@ -823,9 +869,9 @@ def task_xml(name, today=None):
     if name == "Daily":
         trig = (f"<CalendarTrigger><StartBoundary>{start}T05:30:00</StartBoundary><Enabled>true</Enabled>"
                 "<ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay>"
-                "<Repetition><Interval>PT1H</Interval><Duration>PT18H01M</Duration>"
+                "<Repetition><Interval>PT1H</Interval><Duration>P1D</Duration>"
                 "<StopAtDurationEnd>false</StopAtDurationEnd></Repetition></CalendarTrigger>")
-        args, about, limit = "daily", "Popcorn Buddies: the day's run, 05:30 then hourly until 23:30 (each run finishes what is open)", "PT10H"
+        args, about, limit = "daily", "Popcorn Buddies: the day's run, 05:30 then every hour round the clock (a US day's last slots go out 00:30-09:30 India time)", "PT10H"
     elif name == "Weekly":
         trig = (f"<CalendarTrigger><StartBoundary>{start}T16:00:00</StartBoundary><Enabled>true</Enabled>"
                 "<ScheduleByWeek><WeeksInterval>1</WeeksInterval><DaysOfWeek><Friday/></DaysOfWeek>"

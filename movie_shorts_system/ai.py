@@ -594,9 +594,9 @@ def _version(card, task=""):
     """A card's version for counting tries: every event, except that for the clip step its own cuts and pins
     (edits of look fields only) do not count, or a pin step that keeps failing would get fresh tries forever."""
     hist = card.get("history") or []
-    if task == "maker.clip":
+    if task == "maker.clip":                     # (nor its refused cuts: logging one gave fresh tries forever)
         hist = [h for h in hist if not (h.get("event") == "edit" and h.get("fields")
-                                        and set(h["fields"]) <= pl.LOOK_FIELDS)]
+                                        and set(h["fields"]) <= pl.LOOK_FIELDS) and h.get("event") != "cut refused"]
     return len(hist)
 
 
@@ -688,7 +688,7 @@ def cards_for(status, only=None, today=None):
             continue
         if c["status"] == status and live(c, today):
             out.append(c)
-    return out
+    return sorted(out, key=pl.urgency)                  # the video going out soonest first
 
 
 RUN_TOKEN = os.environ.get("AI_RUN") or ""   # the round the conductor's workers share; a run by hand is its own
@@ -933,8 +933,8 @@ def moment_path(card):
 def moment_text(card):
     """The moment the Maker chose when it wrote a clips-first card, for the clip pick: start from it."""
     m = _json(moment_path(card), None) if pl.clips_first(card) else None
-    if not m or not m.get("video_id"):
-        return ""
+    if not m or not m.get("video_id") or str(m.get("scene") or "") != pl.scene_of(card["content"]):
+        return ""                                    # (a fix moved the card to another moment: a fresh pick)
     heard = f'; heard: "{m["heard"]}"' if m.get("heard") else ""
     return (f"\nThis video was written about a moment of a found clip: `{m['video_id']}` from {m.get('start')} s "
             f"for {m.get('duration')} s (its first second: {m.get('opening', '')}{heard}). Cut that stretch unless "
@@ -964,6 +964,20 @@ then the pick is dropped before anyone spends more on it.
 """
 
 
+CLIPS_WAIT_HOURS = 2      # a new pick waits this long for its clip search, then is written the old way
+
+
+def idea_hours(card):
+    """Hours since the card last became an idea (made, or sent back to be written from its clips)."""
+    hist = card.get("history") or []
+    at = next((h.get("at") for h in reversed(hist) if h.get("event") in ("clips first rewrite", "create", "new")),
+              hist[0].get("at") if hist else None)
+    try:
+        return (datetime.now(timezone.utc) - datetime.fromisoformat(str(at).replace("Z", "+00:00"))).total_seconds() / 3600
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def maker_write(only=None, engine_fn=None):
     done = []
     for card in claimed("maker.write", cards_for("idea", only), _in("idea")):
@@ -972,8 +986,10 @@ def maker_write(only=None, engine_fn=None):
         clips = pl.clips_first(card)
         data = _json(pl.PIPE / "clips" / card["id"] / "candidates.json", None) if clips else None
         if clips and not (data or {}).get("candidates"):
-            done.append({"id": card["id"], "result": "waiting for its clips"})   # the clip finder runs first
-            continue
+            if data is None and idea_hours(card) < CLIPS_WAIT_HOURS:
+                done.append({"id": card["id"], "result": "waiting for its clips"})   # the clip finder runs first
+                continue
+            clips = False                    # the search found nothing (or never ran): written first, as before
         if out_of_time("maker"):
             done.append({"id": card["id"], "result": "next run"})
             continue
@@ -1022,7 +1038,8 @@ can use (for example "Indy shoots the swordsman in the Cairo market").
             done.append({"id": card["id"], "result": "error", "why": str(e)})
             continue
         if clips:
-            _save(moment_path(card), {**answer["moment"], "at": pl.now()})
+            _save(moment_path(card), {**answer["moment"], "scene": str(answer.get("scene") or "").strip(),
+                                      "at": pl.now()})
         fields = {k: str(answer.get(k) or "").strip() for k in ("year", "fact", "highlight", "title", "comment",
                                                                   "description", "series", "fact_source_url",
                                                                   "fact_source_2", "top_emoji", "comment_emoji")}
@@ -1075,26 +1092,37 @@ def card_folder(data):
     return pl.PIPE / "clips" / str((data or {}).get("id") or "")
 
 
-def opening_dark(folder, vid, start):
-    """A moment that opens near-black loses the viewer before anything shows. Measured on the found clip itself
-    (the brightest tenth of the frame just after `start`), or "" when it can't be measured."""
+def frame_p90(video, t):
+    """The brightest tenth of the frame at t seconds (0-255), or None when it can't be read."""
     import subprocess
-    video = next((p for p in (folder / f"{vid}.mp4", folder / f"{vid}.webm", folder / f"{vid}.mkv") if p.exists()), None)
-    if not video:
-        return ""
     try:
         import numpy as np
-        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{max(0.0, start) + 0.1:.2f}", "-i", str(video),
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{max(0.0, t):.2f}", "-i", str(video),
                               "-frames:v", "1", "-vf", "scale=320:180", "-f", "rawvideo", "-pix_fmt", "gray", "-"],
                              capture_output=True, timeout=60).stdout
-        if not raw:
-            return ""
-        p90 = float(np.percentile(np.frombuffer(raw, np.uint8), 90))
+        return float(np.percentile(np.frombuffer(raw, np.uint8), 90)) if raw else None
     except Exception:  # noqa: BLE001 - an unmeasured frame is the final look's to judge
-        return ""
-    if p90 < OPENING_P90:
+        return None
+
+
+def opening_dark(folder, vid, start):
+    """A moment that opens near-black loses the viewer before anything shows. Measured on the found clip itself
+    (the frame just after `start`), or "" when it can't be measured."""
+    video = next((p for p in (folder / f"{vid}.mp4", folder / f"{vid}.webm", folder / f"{vid}.mkv") if p.exists()), None)
+    p90 = frame_p90(video, start + 0.1) if video else None
+    if p90 is not None and p90 < OPENING_P90:
         return (f"the moment opens near-black at {start:g} s (brightness {p90:.0f}; ours that opened like this lost "
                 "everyone): start on the shot where the face or the action shows")
+    return ""
+
+
+def cut_opening_dark(card):
+    """The same, on the cut itself: its start moves after the pick (a new pick, the snapping, the trims)."""
+    clip = pl.resolve_file(card["content"]["clip_path"]) if card["content"].get("clip_path") else None
+    p90 = frame_p90(clip, 0.05) if clip and clip.exists() else None
+    if p90 is not None and p90 < OPENING_P90:
+        return (f"the cut opens near-black (brightness {p90:.0f}; ours that opened like this lost everyone): start "
+                "on the shot where the face or the action shows")
     return ""
 
 
@@ -1245,7 +1273,7 @@ If the main fact itself is false and no provable angle on the same moment exists
 
 CLIP_SEARCHES = 2      # new searches for one wording of the card; then the Maker re-angles it (a fix round)
 CLIP_CHECK_SCHEMA = OBJ({"sound_ok": S("boolean"), "shows_moment": S("boolean"), "pin_true": S("boolean"),
-                         "framing_ok": S("boolean"), "cut_clean": S("boolean"),
+                         "framing_ok": S("boolean"), "cut_clean": S("boolean"), "opens_strong": S("boolean"),
                          "problems": {"type": "array", "items": S()}, "hint": S()},
                         ["sound_ok", "shows_moment", "pin_true", "framing_ok", "cut_clean", "problems"])
 
@@ -1599,6 +1627,9 @@ The moment it is about: {scene.strip() or 'see the card'}
   no black bars, stretching or leftover logo?
 - `cut_clean`: does it start and end cleanly (no split-second of another shot at either end, no frozen or
   black frames)?
+- `opens_strong`: does its FIRST frame already show a face or the action filling the clip, bright enough on a
+  phone, so a scrolling viewer stops? False for a dark or wide establishing shot, an empty room, a title card, or
+  a set-up before anything happens. (Our close-up opening held 39% of viewers; the dark wide ones held 3%.)
 - `problems`: what is wrong, in plain words; `hint`: how to fix it (what to look for instead).
 """ + NO_FILE + refused_before("checker.clip", card))
         try:
@@ -1608,13 +1639,16 @@ The moment it is about: {scene.strip() or 'see the card'}
             done.append({"id": card["id"], "result": "error", "why": str(e)})
             continue
         note_try("checker.clip", card, True)
-        verdict = [answer[k] for k in ("sound_ok", "shows_moment", "pin_true", "framing_ok", "cut_clean")]
+        answer.setdefault("opens_strong", True)
+        verdict = [answer[k] for k in ("sound_ok", "shows_moment", "pin_true", "framing_ok", "cut_clean",
+                                       "opens_strong")]
         if all(verdict):
             stamp_clip_ok(card)
             done.append({"id": card["id"], "result": "clip passed"})
             continue
         problems = list(answer.get("problems") or []) or ["the cut or its pin is not right"]
-        if answer["sound_ok"] and answer["shows_moment"] and answer["framing_ok"] and answer["cut_clean"]:
+        if answer["sound_ok"] and answer["shows_moment"] and answer["framing_ok"] and answer["cut_clean"] and \
+                answer["opens_strong"]:
             with pl.lock():                    # only the pin wrong: the clip passed, the pin goes
                 card2 = pl.load(card["id"])
                 drop_pin(card2, "the clip check: " + "; ".join(problems)[:200], passed=True)
@@ -1715,6 +1749,10 @@ place, the characters, a line said in it): the next search goes wider.
             if sound["hard"]:                          # heard wrong beyond doubt: never shown to the Checker
                 done.append(_refuse_cut(card, "; ".join(sound["hard"])))
                 continue
+            dark = cut_opening_dark(card)
+            if dark:                                   # the first second decides: never a near-black opening
+                done.append(_refuse_cut(card, dark))
+                continue
             if out_of_time("maker"):                   # the pin is a second call: it must fit the stage too
                 done.append({"id": card["id"], "result": "next run"})
                 continue
@@ -1814,7 +1852,9 @@ def _refuse_cut(card, why):
         card2 = pl.load(card["id"])
         pl.log(card2, "maker", "cut refused", why[:300])
         pl.save(card2)
-    note_try("maker.clip", card, False, why[:300])
+    note_try("maker.clip", card2, False, why[:300])
+    if tries_left("maker.clip", card2) <= 0:            # the found clips keep failing it: search again, or rewrite
+        return _no_clip(card2, "", f"no usable cut after {MAX_TRIES} tries ({why[:150]}): a new search")
     return {"id": card["id"], "result": "pick again", "why": why}
 
 
@@ -1894,6 +1934,8 @@ At most 2 swaps; usually none. Give the pick's card id and the idea's link.
         for swap in answer["swaps"][:2]:
             card = next((c for c in picks if c["id"] == swap["card"]), None)
             lead = by_link.get(swap["lead_link"])
+            if lead and planner.is_film(planner.clean_film(lead["film"]), lead.get("year", "")) is False:
+                lead = None                              # movies only: a TV show never comes in through a swap
             if not card or not lead or lead["slot"] != card["content"]["slot_type"]:
                 done.append({"result": "refused", "swap": swap})
                 continue

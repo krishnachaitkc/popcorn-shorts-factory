@@ -249,3 +249,20 @@ def test_a_clip_shows_the_whole_picture_unless_the_maker_crops_on_purpose(ws, no
     ai.maker_clip(engine_fn=fake(lambda p: {"found": True, "video_id": "v1", "start": 3, "duration": 9, "why": "x"}
                                  if "## Task: pick the clip" in p else pin))
     assert no_media[-1][3] == "wide"                                 # no frame given: the whole picture
+
+
+
+def test_the_sound_rule_reads_the_card_not_the_search_hint():
+    """Iron Man 3's search hint said "a glowing line", so every cut was refused for not hearing a spoken line."""
+    seen = {"movie": "Iron Man 3", "fact": "Tony's suit pieces fly to him one by one in Iron Man 3 (2013).",
+            "notes": "scene: a glowing line of armour pieces flies across the garage"}
+    assert audio_check.sound_need(seen) == ("", "")
+
+
+def test_a_chopped_word_is_refused_whatever_the_card_is_about():
+    seen = {"movie": "Jaws", "fact": "The shark in Jaws (1975) was called Bruce on set.", "duration": "6"}
+    h = heard([(0.0, 2.0, "we're gonna need a bigger boat")], 6.0)
+    cand = heard([(10.0, 12.0, "we're gonna need a bigger boat"), (15.8, 16.6, "Chief Brody")], 30.0)
+    rep = audio_check.cut_report({"id": "x", "content": seen}, heard=h, cand_heard=cand,
+                                 plan={"start": 10.0, "duration": 6.0})   # ends inside "Chief" (15.8-16.2 s)
+    assert any("cut off at the end" in p for p in rep["hard"])

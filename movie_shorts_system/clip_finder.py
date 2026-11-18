@@ -520,7 +520,7 @@ def trim_black(path, duration, plan, keep=4.0):
     black and stalled at 16 views on 2026-11-17 while the feed tested its siblings with 1,200-1,800 people each.
     Trimmed off the cut itself, when at least `keep` seconds stay. Returns the new duration."""
     black = black_start(path)
-    if black < 0.15 or duration - black < keep:
+    if black <= 0 or duration - black < keep:       # even one black frame opens on nothing
         return duration
     tmp = path.with_suffix(".trim.mp4")
     run = subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{black:.2f}", "-i", str(path), "-t",
@@ -622,6 +622,9 @@ def main(argv=None):
             if not r["has_official"]:
                 print("  note: no official channel among the best candidates; a re-upload is the highest reuse risk")
             print(f"Frame sheets and candidates: {CLIPS / cid}")
+            if not r["candidates"]:                    # (a blocked search: retried, never "done" with nothing)
+                print("no candidate found: the search is tried again")
+                return 1
         elif args.cmd == "close":
             print(f"Close sheet: {close(cid, args.video, args.start, args.end)}")
         else:

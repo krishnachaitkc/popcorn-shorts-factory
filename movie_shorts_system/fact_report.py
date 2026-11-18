@@ -329,10 +329,16 @@ def verify(report, answer, folder):
         elif verdict == "supported" and s["must_prove"] and not proven:
             problems.append(f"{s['id']} is marked supported but has no quote found in a source")
         if verdict == "supported" and s["part"] == "card":
-            quoted = " ".join(norm(q["text"]) for q in quotes)
+            quoted = " ".join(norm(q["text"]) for q in quotes if q["found"])
             missing = [x for x in numbers_in(s["text"]) if x not in quoted]
-            if missing:
-                warnings.append(f"{s['id']}: the number(s) {', '.join(missing)} don't appear in its quotes")
+            if missing:                                 # a wrong number is the classic false claim
+                problems.append(f"{s['id']}: the number(s) {', '.join(missing)} don't appear in its quotes")
+        if s["part"] == "title":                        # a hook may say it louder, never with a new number
+            proven = " ".join(norm(x["text"]) for c in checked for x in c["quotes"] if x["found"])
+            card_text = " ".join(norm(c["text"]) for c in report["statements"] if c["part"] == "card")
+            new = [x for x in numbers_in(s["text"]) if x not in card_text and x not in proven]
+            if new:
+                problems.append(f"{s['id']}: the title's number(s) {', '.join(new)} are not in the card or a quote")
         checked.append({**s, "verdict": verdict, "quotes": quotes, "note": a.get("note", "")})
     if report["statements"] and any(s["part"] == "card" for s in report["statements"]) and not card_sources:
         problems.append("the fact card is not proven by a quote from any source")
