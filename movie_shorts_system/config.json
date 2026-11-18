@@ -982,13 +982,13 @@
     "note": "per 8 videos a day; keep the proportions at lower counts (SOURCING.md section 6). Flex: proven stays 4; experiment + trend share the other 4. A day with three strong rising trends may run 1 experiment + 3 trends; a day with no real trend runs 4 experiments. A breakout found the same day may replace the weakest experiment. Never pad a weak trend in."
   },
   "schedule_jitter_min": 25,
-  "clips_first_from": "2026-11-18T12:00:00Z",
+  "clips_first_from": "2026-11-01T00:00:00Z",
   "workers": {
-    "ai": 3,
-    "clips": 2,
-    "clips_first": 2,
-    "render": 2,
-    "note": "2026-11-18, the owner's call: the same Maker and Checker work this many videos at once (each video held by one worker; one at a time when the PC has under 4 GB free)"
+    "ai": 1,
+    "clips": 1,
+    "clips_first": 1,
+    "render": 1,
+    "note": "2026-11-18, the owner's call: one video at a time (three at once used too much memory). Each video is held by one worker, so raising these again is safe"
   },
   "hashtag_pool": [
     "#moviefacts",

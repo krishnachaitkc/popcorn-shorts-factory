@@ -745,3 +745,42 @@ def test_an_older_pick_keeps_the_old_order(ws, monkeypatch):
     card = idea_card()
     out = ai.maker_write(engine_fn=fake({**FIELDS, "scene": "Jack breaks the bathroom door"}))
     assert out[0]["result"] == "drafted" and not ai.moment_text(pl.load(card["id"]))
+
+
+def test_a_card_whose_moment_no_clip_shows_is_written_again_from_its_clips(ws, monkeypatch):
+    """Clips first for every video (2026-11-18): instead of a fix round, more searches and a full fact check, the
+    card goes back to the writer, who writes it about the best moment its found clips show. Once; then as before."""
+    monkeypatch.setitem(pl.CFG, "clips_first_from", "2000-01-01T00:00:00Z")
+    card = idea_card()
+    card["status"] = "fact_checked"
+    card["history"].append({"at": pl.now(), "by": "checker", "event": "advance", "to": "fact_checked"})
+    for _ in range(ai.CLIP_SEARCHES):
+        card["history"].append({"at": pl.now(), "by": "maker", "event": "no clip", "note": "no candidate"})
+    pl.save(card)
+    out = ai._no_clip(card, "", "no candidate shows the moment: a new search")
+    again = pl.load(card["id"])
+    assert out["result"] == "written again from its clips" and again["status"] == "idea"
+    assert again["history"][-1]["event"] == "clips first rewrite"
+    again["status"] = "fact_checked"                                 # written, checked, and still no clip
+    again["history"].append({"at": pl.now(), "by": "checker", "event": "advance", "to": "fact_checked"})
+    for _ in range(ai.CLIP_SEARCHES):
+        again["history"].append({"at": pl.now(), "by": "maker", "event": "no clip", "note": "no candidate"})
+    pl.save(again)
+    ai._no_clip(again, "", "no candidate shows the moment: a new search")
+    assert pl.load(card["id"])["status"] == "drafted"                # the old fix round, with its limit
+
+
+def test_a_moment_that_opens_near_black_is_refused_before_writing(ws):
+    """Our near-black openings (Goldfinger, Dr. No) held 3% or were never shown; the dark Pattinson close-up held 39%."""
+    import subprocess
+    card = idea_card()
+    folder = pl.PIPE / "clips" / card["id"]
+    folder.mkdir(parents=True)
+    for vid, color in (("dark", "black"), ("lit", "gray")):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c={color}:s=320x180:d=4:r=10",
+                        "-pix_fmt", "yuv420p", str(folder / f"{vid}.mp4")], check=True)
+    data = {"id": card["id"], "candidates": [{"id": "dark"}, {"id": "lit"}]}
+    answer = {**FIELDS, "scene": "door", "found": True, "moment": {**MOMENT, "video_id": "dark", "start": 1.0}}
+    assert "opens near-black" in " ".join(ai.moment_problems(answer, data))
+    answer["moment"]["video_id"] = "lit"
+    assert ai.moment_problems(answer, data) == []

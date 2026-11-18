@@ -99,3 +99,18 @@ def test_the_popped_in_button_stays_subscribed_to_the_end():
             clip = sc.CTA(cta)                                                 # the end: the last frames stand still
             settled = clip.frame(cta["taps"][0] + 2.2)
             assert ImageChops.difference(settled, clip.frame(duration - 0.05)).getbbox() is None, duration
+
+
+def test_a_render_whose_clip_box_is_empty_is_refused(tmp_path):
+    """Kiss Kiss Bang Bang's first frame (2026-11-18) showed the bare background where the clip goes."""
+    import subprocess
+    import make_batch as mb
+    x, y, w, h = mb.CFG["layout"]["clip"][:4]
+    flat, good = tmp_path / "flat.mp4", tmp_path / "good.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=beige:s=1080x1920:d=1:r=30",
+                    "-pix_fmt", "yuv420p", str(flat)], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=beige:s=1080x1920:d=1:r=30",
+                    "-f", "lavfi", "-i", f"testsrc2=s={w}x{h}:d=1:r=30", "-filter_complex",
+                    f"[0][1]overlay={x}:{y}", "-pix_fmt", "yuv420p", str(good)], check=True)
+    assert "clip box is empty at 0.0 s" in mb.clip_box_flat(flat)
+    assert mb.clip_box_flat(good) == ""

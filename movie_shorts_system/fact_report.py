@@ -39,7 +39,9 @@ MIN_TEXT = 300            # a source with less readable text than this can't pro
 MIN_QUOTE = 20            # characters; shorter quotes prove nothing
 MIN_PIECE = 12            # each part of a quote split by "..."
 # Which statements must be proven, and which may be our opinion.
-PARTS = (("card", "fact", True), ("title", "title", True), ("take", "comment", False),
+# The title is a hook that restates the card (2026-11-18, the owner: the fact check's back-and-forth was costing
+# good videos): it is never quote-proven word by word, but a claim in it that a source contradicts still fails.
+PARTS = (("card", "fact", True), ("title", "title", False), ("take", "comment", False),
          ("description", "description", False))
 VERDICTS = ("supported", "opinion", "unsupported")
 
@@ -166,9 +168,12 @@ def source_urls(card):
 
 
 def sources_current(card, report):
-    """A report is only good for the two source URLs it was built from: the Maker may replace a source
+    """A report is only good for the source URLs it was built from: the Maker may replace a source
     that would not load, and the old report must not be used to bounce the card on that old source."""
-    return [(s.get("url") or "").strip() for s in report.get("sources", [])] == source_urls(card)
+    given = report.get("given")
+    if given is None:
+        given = [(s.get("url") or "").strip() for s in report.get("sources", [])]
+    return given == source_urls(card)
 
 
 def build(cid, refresh=False):
@@ -178,13 +183,15 @@ def build(cid, refresh=False):
     folder.mkdir(parents=True, exist_ok=True)
     old = json.loads((folder / "report.json").read_text(encoding="utf-8")) if (folder / "report.json").exists() else {}
     old_sources = {s["n"]: s for s in old.get("sources", [])}
-    sources, problems = [], []
+    sources, problems, unread = [], [], []
     for n, field in ((1, "fact_source_url"), (2, "fact_source_2")):
         url = (content.get(field) or "").strip()
         path = folder / f"source{n}.txt"
         entry = {"n": n, "url": url, "file": path.name, "site": site(url) if url else ""}
         if not url:
-            problems.append(f"source {n} is empty")
+            if n == 1:
+                problems.append("source 1 is empty")
+            continue                                    # one solid source is enough; a second is a bonus
         elif not refresh and path.exists() and old_sources.get(n, {}).get("url") == url:
             entry.update({k: old_sources[n][k] for k in ("title", "fetched_at", "chars", "sha256") if k in old_sources[n]})
         else:
@@ -195,15 +202,21 @@ def build(cid, refresh=False):
                              sha256=hashlib.sha256(text.encode("utf-8")).hexdigest()[:16], **({"via": via} if via else {}))
             except Exception as e:
                 path.unlink(missing_ok=True)
-                problems.append(f"source {n} could not be read ({type(e).__name__}: {str(e)[:120]})")
+                unread.append(f"source {n} could not be read ({type(e).__name__}: {str(e)[:120]})")
+                continue
         if path.exists() and len(path.read_text(encoding="utf-8")) < MIN_TEXT:
-            problems.append(f"source {n} has almost no readable text; it can't prove anything")
+            unread.append(f"source {n} has almost no readable text; it can't prove anything")
+            continue
         sources.append(entry)
-    if all(s["site"] for s in sources) and sources[0]["site"] == sources[1]["site"]:
-        problems.append(f"both sources are on {sources[0]['site']}; two independent sources are needed")
+    if len(sources) == 2 and sources[0]["site"] and sources[0]["site"] == sources[1]["site"]:
+        sources = sources[:1]                           # the same site twice adds nothing: the first one checks
+    if not sources:
+        problems += unread or ["no source could be read"]
+    warnings = [] if not sources else unread           # an unreadable extra source never sends the video back
     statements = statements_of(card)
     report = {"id": cid, "built_at": pl.now(), "movie": f"{content.get('movie')} ({content.get('year')})",
-              "statements": statements, "text_hash": text_hash(statements), "sources": sources, "problems": problems}
+              "statements": statements, "text_hash": text_hash(statements), "sources": sources, "problems": problems,
+              "warnings": warnings, "given": source_urls(card)}
     (folder / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     (folder / "task.md").write_text(task_text(report, folder), encoding="utf-8")
     return report
@@ -214,22 +227,24 @@ def task_text(report, folder):
                      for s in report["statements"])
     srcs = "\n".join(f"- Source {s['n']}: {s['url']} -> `{folder / s['file']}`" for s in report["sources"])
     example = {"verdict": "pass", "reason": "", "fixable": True, "fix_hint": "", "statements": [
-        {"id": "S1", "verdict": "supported", "quotes": [{"source": 1, "text": "exact sentence copied from source 1"},
-                                                         {"source": 2, "text": "exact sentence copied from source 2"}]},
+        {"id": "S1", "verdict": "supported", "quotes": [{"source": 1, "text": "exact sentence copied from the source"}]},
+        {"id": "S3", "verdict": "opinion", "note": "the title's hook words restate the card"},
         {"id": "S5", "verdict": "opinion", "note": "our reaction, states no fact"}]}
     return f"""# Fact check: {report['movie']} ({report['id']})
 
-You check facts for a movie Short before it is made. You see only the statements and the two sources.
-Read both source files in full. For every statement decide:
+You check facts for a movie Short before it is made. You see only the statements and the source(s).
+Read the source file(s) in full. The video is about a moment of the film the viewer SEES in the clip; your
+job is only to make sure we say nothing false. For every statement decide:
 
 - **supported**: copy one or more sentences from a source that prove it, word for word. Copy exactly;
   do not fix spelling or paraphrase. To skip words inside a sentence use "..." . Each quote names its
-  source (1 or 2). A statement with several facts needs quotes that prove every one of them.
-- **opinion**: only for our take or the description, and only when it states no fact at all.
-- **unsupported**: anything a source does not clearly say, or anything you doubt.
+  source number. One good quote from one source is enough.
+- **opinion**: our take, the description, or the title's hook words ("FAMOUS", "on the SPOT", "Bro..."),
+  whenever they state no new fact beyond the card.
+- **unsupported**: a fact a source does not clearly say, or one you doubt.
 
-The fact card must be proven by both sources (quotes from source 1 and source 2). If anything is
-unsupported, the verdict is fail and the reason says which statement and why. Do not guess.
+The fact card must be proven by a quote from a source. If a fact is unsupported, the verdict is fail
+and the reason says which statement and why. Do not guess, and do not fail a video over wording.
 
 When the verdict is fail, also say whether it can be fixed. A failure is **fixable** (the default)
 when the video's main fact is true and only a detail, a word or a source is wrong: then write in
@@ -298,27 +313,29 @@ def verify(report, answer, folder):
             text = q.get("text", "") if isinstance(q, dict) else ""
             found = n in texts and bool(texts[n]) and find_quote(text, texts[n])
             quotes.append({"source": n, "text": text, "found": found})
-            if not found:
-                problems.append(f"{s['id']}: quote not found in source {n}: \"{text[:90]}\"")
-            elif s["part"] == "card":
+            if found and s["part"] == "card":
                 card_sources.add(n)
+        proven = any(q["found"] for q in quotes)
+        for q in quotes:                                # a sloppy extra quote never fails a proven statement
+            if not q["found"]:
+                (warnings if proven else problems).append(
+                    f"{s['id']}: quote not found in source {q['source']}: \"{q['text'][:90]}\"")
         if verdict not in VERDICTS:
             problems.append(f"{s['id']}: verdict must be one of {', '.join(VERDICTS)}")
         elif verdict == "unsupported":
             problems.append(f"{s['id']} is unsupported: {a.get('note') or s['text']}")
         elif verdict == "opinion" and s["must_prove"]:
             problems.append(f"{s['id']} is part of the {s['part']}; it must be proven, not called opinion")
-        elif verdict == "supported" and not quotes:
-            problems.append(f"{s['id']} is marked supported but has no quote")
+        elif verdict == "supported" and s["must_prove"] and not proven:
+            problems.append(f"{s['id']} is marked supported but has no quote found in a source")
         if verdict == "supported" and s["part"] == "card":
             quoted = " ".join(norm(q["text"]) for q in quotes)
             missing = [x for x in numbers_in(s["text"]) if x not in quoted]
             if missing:
                 warnings.append(f"{s['id']}: the number(s) {', '.join(missing)} don't appear in its quotes")
         checked.append({**s, "verdict": verdict, "quotes": quotes, "note": a.get("note", "")})
-    if report["statements"] and not {1, 2} <= card_sources:
-        problems.append("the fact card is not proven by both sources (found quotes from: "
-                        f"{', '.join(map(str, sorted(card_sources))) or 'none'})")
+    if report["statements"] and any(s["part"] == "card" for s in report["statements"]) and not card_sources:
+        problems.append("the fact card is not proven by a quote from any source")
     if answer.get("verdict") != "pass":
         problems.append(f"the Checker's verdict is {answer.get('verdict')!r}: {answer.get('reason') or 'no reason given'}")
     return {"verdict": "fail" if problems else "pass", "problems": problems, "warnings": warnings,

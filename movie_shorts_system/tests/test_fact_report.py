@@ -70,7 +70,7 @@ def test_build_reads_the_article_and_splits_statements(ws):
     text = (fr.FACTS / ws / "source1.txt").read_text(encoding="utf-8")
     assert "dysentery" in text and "ignore me" not in text and "Menu Home" not in text and "Copyright" not in text
     assert [(s["id"], s["part"], s["must_prove"]) for s in report["statements"]] == [
-        ("S1", "card", True), ("S2", "card", True), ("S3", "title", True), ("S4", "take", False)]
+        ("S1", "card", True), ("S2", "card", True), ("S3", "title", False), ("S4", "take", False)]
     assert report["problems"] == [] and "S1" in (fr.FACTS / ws / "task.md").read_text(encoding="utf-8")
 
 
@@ -154,9 +154,13 @@ def test_the_rules_of_an_answer(ws):
         return " | ".join(fr.verify(report, a, folder)["problems"])
 
     assert "S4 was not answered" in problems(lambda a: a["statements"].pop())
-    assert "must be proven, not called opinion" in problems(lambda a: a["statements"][2].update(verdict="opinion"))
+    assert "must be proven, not called opinion" in problems(lambda a: a["statements"][0].update(verdict="opinion"))
+    assert problems(lambda a: a["statements"][2].update(verdict="opinion", quotes=[])) == ""   # the title's hook
     assert "S2 is unsupported" in problems(lambda a: a["statements"][1].update(verdict="unsupported"))
-    assert "not proven by both sources" in problems(lambda a: a["statements"][0]["quotes"].pop())
+    assert "S3 is unsupported" in problems(lambda a: a["statements"][2].update(verdict="unsupported"))   # still true
+    assert problems(lambda a: a["statements"][0]["quotes"].pop()) == ""        # one source proving it is enough
+    assert "not proven by a quote from any source" in problems(
+        lambda a: [st.update(quotes=[]) for st in a["statements"][:2]])
     assert "verdict is 'fail'" in problems(lambda a: a.update(verdict="fail", reason="doubt"))
     assert "quote not found" in problems(lambda a: a["statements"][1]["quotes"][0].update(source=2))
     assert "quote not found" in problems(lambda a: a["statements"][1]["quotes"][0].update(text="3 script pages"))
@@ -180,13 +184,52 @@ def test_a_changed_card_needs_a_new_report(ws):
         fr.check(ws)
 
 
-def test_same_site_sources_are_not_independent(ws, monkeypatch):
+def test_a_same_site_second_source_is_dropped_not_sent_back(ws, monkeypatch):
     card = pl.load(ws)
     pl.edit(card, {"fact_source_2": "https://www.example.com/other"}, "maker")
     pl.save(card)
     monkeypatch.setattr(fr, "fetch", lambda url: PAGE_A)
     report = fr.build(ws)
-    assert any("two independent sources" in p for p in report["problems"])
+    assert report["problems"] == [] and [s["n"] for s in report["sources"]] == [1]
+
+
+# ---------------------------------------------------------------- light, but true (the owner's call, 2026-11-18)
+
+def test_one_solid_source_is_enough(ws):
+    """The fact check's back-and-forth was costing good videos: one source that states the fact proves it."""
+    card = pl.load(ws)
+    pl.edit(card, {"fact_source_2": ""}, "maker")
+    pl.save(card)
+    report = fr.build(ws)
+    assert report["problems"] == [] and [s["n"] for s in report["sources"]] == [1]
+    one = {"verdict": "pass", "statements": [
+        {"id": "S1", "verdict": "supported", "quotes": [q(1, "Harrison Ford had dysentery during the Tunisia shoot.")]},
+        GOOD["statements"][1], {"id": "S3", "verdict": "opinion", "note": "the hook restates the card"},
+        {"id": "S4", "verdict": "opinion"}]}
+    answer(ws, one)
+    card, result = fr.apply(ws)
+    assert result["verdict"] == "pass", result["problems"]
+    assert card["status"] == "fact_checked"
+
+
+def test_an_unreadable_second_source_never_sends_the_video_back(ws, monkeypatch):
+    def fetch(url):
+        if url == CONTENT["fact_source_2"]:
+            raise OSError("402 Payment Required")
+        return PAGE_A
+    monkeypatch.setattr(fr, "fetch", fetch)
+    report = fr.build(ws)
+    assert report["problems"] == [] and any("source 2 could not be read" in w for w in report["warnings"])
+    monkeypatch.setattr(fr, "fetch", lambda url: (_ for _ in ()).throw(OSError("down")))
+    assert fr.build(ws, refresh=True)["problems"]                            # nothing readable: that is a problem
+
+
+def test_a_sloppy_extra_quote_never_fails_a_proven_statement(ws):
+    report = fr.build(ws)
+    a = json.loads(json.dumps(GOOD))
+    a["statements"][0]["quotes"].append(q(2, "a sentence the checker misremembered from the page"))
+    out = fr.verify(report, a, fr.FACTS / ws)
+    assert out["verdict"] == "pass" and any("quote not found" in w for w in out["warnings"])
 
 
 def test_sentence_split_keeps_t_rex_and_exclamations_whole():

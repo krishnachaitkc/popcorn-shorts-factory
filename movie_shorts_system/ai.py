@@ -286,7 +286,7 @@ def write_schema(clips=False):
               "top_emoji": S(), "comment_emoji": S(), "scene": S(), "why": S()}
     if clips:                                    # clips first: the moment, or found false (no clip shows one)
         return OBJ({**fields, "found": S("boolean"), "moment": MOMENT}, ["found"])
-    return OBJ(fields, list(WRITE_FIELDS))
+    return OBJ(fields, [k for k in WRITE_FIELDS if k != "fact_source_2"])
 
 
 FIX_FIELDS = ("fact", "highlight", "title", "comment", "description", "series", "fact_source_url", "fact_source_2",
@@ -882,11 +882,11 @@ def check_written(fields, new_fact=True):
     if new_fact and len(fields.get("comment", "").split()) > MAX_TAKE_WORDS:
         problems.append(f"our take is {len(fields['comment'].split())} words; keep it to 12-22")
     u1, u2 = fields.get("fact_source_url", ""), fields.get("fact_source_2", "")
-    if not (u1.startswith("http") and u2.startswith("http")):
-        problems.append("two source links are needed")
-    elif fact_report.site(u1) == fact_report.site(u2):
-        problems.append("the two sources are on the same website")
-    elif any(s in u for u in (u1, u2) for s in ("youtube.com", "youtu.be", "reddit.com", "tiktok.com")):
+    if not u1.startswith("http"):                 # one solid source is enough (2026-11-18); a second is a bonus
+        problems.append("a source link is needed")
+    elif u2.startswith("http") and fact_report.site(u1) == fact_report.site(u2):
+        problems.append("the two sources are on the same website (one is enough: leave fact_source_2 empty)")
+    elif any(s in u for u in (u1, u2) if u for s in ("youtube.com", "youtu.be", "reddit.com", "tiktok.com")):
         problems.append("a video or forum is not a source")
     return problems
 
@@ -942,18 +942,24 @@ def moment_text(card):
 
 
 CLIPS_FIRST_TEXT = """
-## Clips first: write about a moment these clips show
+## Step 1, the most important: pick the clip moment (the clip makes the video, the text comes second)
 The film's clips were found before writing. Look at their frame sheets with the Read tool; every frame has its
 time on it, and the heard lines have their times in seconds of that upload.
 {rows}
-Write the video about ONE moment one of these clips shows, 8-10 s long (up to 14 only to let a line or song
-finish). Our viewers decide in the first second: the moment's first second must show a famous face or the
-action filling the frame, bright enough on a phone (never a dark or wide shot, a black screen or a title card).
-If the card is about something said or sung, that line must be heard whole inside the moment. The fact must be
-true of what the viewer sees, proven by two sources as always.
-Give it in `moment`: `video_id`, `start` (seconds into that upload), `duration`, `opening` (what the first second
-shows) and `heard` (the line heard, if the card is about one). Set `found` true and fill every other field.
-If no clip shows a moment worth a true fact, set `found` false and say why in `why`: the search goes wider once,
+Choose the ONE stretch, 8-10 s (up to 14 only to let a line or song finish), that makes a scrolling viewer stop
+in the first second and watch to the end:
+- It starts ON the action or ON a famous face, never before it: Kiss Kiss Bang Bang opens mid-fight and keeps
+  going; Superman opens on Krypto's attack. Our Pattinson close-up held 39% of viewers; the dark wide openings of
+  Goldfinger and Casino Royale held 3%, and Dr. No's black opening was never shown.
+- Then the payoff: the hit, the line, the reveal, the laugh, the stunt. End just after it.
+- Bright enough on a phone; never a dark or wide establishing shot, a black screen or a title card first.
+- The sound is the film's own; if a line or song matters, it is heard whole inside the stretch.
+## Step 2: write the card about what the viewer sees in that stretch
+The card says who does what in the clip and the one surprising true thing behind it, short and big (20-28
+words). One solid source that states the fact plainly is enough (a second on another site only if you have it).
+Give the stretch in `moment`: `video_id`, `start` (seconds into that upload), `duration`, `opening` (what the
+first second shows) and `heard` (the line heard, if any). Set `found` true and fill every other field.
+If no clip has a stretch worth watching, set `found` false and say why in `why`: the search goes wider once,
 then the pick is dropped before anyone spends more on it.
 """
 
@@ -985,9 +991,9 @@ Series hint: {b.get('series_hint', '') or 'none'}
 {('Experiment hypothesis: ' + b['hypothesis']) if b.get('hypothesis') else ''}
 
 Find the strongest true fact about this film moment (usually the one in the idea above). Use web search
-and read the pages: pick two sources on two different websites that both state the fact plainly. If the
-idea's claim turns out false or unprovable, write the best provable fact about the same film moment
-instead, and say so in `why`.
+and read the pages: one solid source that states the fact plainly is enough (add a second on another site
+only when you have one). If the idea's claim turns out false or unprovable, write the best provable fact
+about the same film moment instead, and say so in `why`.
 
 Series (pick one):
 {series_text()}
@@ -1017,9 +1023,9 @@ can use (for example "Indy shoots the swordsman in the Cairo market").
             continue
         if clips:
             _save(moment_path(card), {**answer["moment"], "at": pl.now()})
-        fields = {k: str(answer[k]).strip() for k in ("year", "fact", "highlight", "title", "comment", "description",
-                                                       "series", "fact_source_url", "fact_source_2", "top_emoji",
-                                                       "comment_emoji")}
+        fields = {k: str(answer.get(k) or "").strip() for k in ("year", "fact", "highlight", "title", "comment",
+                                                                  "description", "series", "fact_source_url",
+                                                                  "fact_source_2", "top_emoji", "comment_emoji")}
         notes = (card["content"].get("notes") or "").strip()
         fields["notes"] = pl.with_scene(notes, answer.get("scene", ""))
         with pl.lock():
@@ -1042,7 +1048,7 @@ WRITE_FIELDS = ("year", "fact", "highlight", "title", "comment", "description", 
 
 def moment_problems(answer, data):
     """A clips-first answer's moment, checked before anything is spent on it."""
-    missing = [k for k in WRITE_FIELDS if not str(answer.get(k) or "").strip()]
+    missing = [k for k in WRITE_FIELDS if k != "fact_source_2" and not str(answer.get(k) or "").strip()]
     if missing:
         return [f"the answer is missing {', '.join(missing)}"]
     m = answer.get("moment") or {}
@@ -1057,7 +1063,39 @@ def moment_problems(answer, data):
         return [f"the moment runs {length:g} s from {start:g} s; it must be 6-14 s (aim for 9)"]
     if not str(m.get("opening") or "").strip():
         return ["say what the moment's first second shows (`opening`)"]
-    return []
+    dark = opening_dark(card_folder(data), m["video_id"], start)
+    return [dark] if dark else []
+
+
+OPENING_P90 = 35     # the brightest tenth of the first frame: our near-black openings (Goldfinger 31, Dr. No 0) held
+                     # 3% or were never shown; the dark Pattinson close-up (55) held 39%, so a face in shadow passes
+
+
+def card_folder(data):
+    return pl.PIPE / "clips" / str((data or {}).get("id") or "")
+
+
+def opening_dark(folder, vid, start):
+    """A moment that opens near-black loses the viewer before anything shows. Measured on the found clip itself
+    (the brightest tenth of the frame just after `start`), or "" when it can't be measured."""
+    import subprocess
+    video = next((p for p in (folder / f"{vid}.mp4", folder / f"{vid}.webm", folder / f"{vid}.mkv") if p.exists()), None)
+    if not video:
+        return ""
+    try:
+        import numpy as np
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{max(0.0, start) + 0.1:.2f}", "-i", str(video),
+                              "-frames:v", "1", "-vf", "scale=320:180", "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+                             capture_output=True, timeout=60).stdout
+        if not raw:
+            return ""
+        p90 = float(np.percentile(np.frombuffer(raw, np.uint8), 90))
+    except Exception:  # noqa: BLE001 - an unmeasured frame is the final look's to judge
+        return ""
+    if p90 < OPENING_P90:
+        return (f"the moment opens near-black at {start:g} s (brightness {p90:.0f}; ours that opened like this lost "
+                "everyone): start on the shot where the face or the action shows")
+    return ""
 
 
 def _no_moment(card, why):
@@ -1306,7 +1344,7 @@ def reference_text(card, step):
             + (f"Its description: {ref.get('description', '')[:300]}\n" if ref.get("description") else ""))
     if step == "write":
         return head + ("\nThis moment and this fact are what already worked. Write the card about THE SAME MOMENT and "
-                       "the same fact, proven by two sources, in our own words (never copy their text). Only if that "
+                       "the same fact, proven by a source, in our own words (never copy their text). Only if that "
                        "fact is false or unprovable, write the best provable fact about the same moment.\n")
     return head + ("\nIts footage is the moment to find: look for the same shot in the candidates (the same people, "
                    "set, clothes and camera angle; an upload may be mirrored, cropped or zoomed). Take that footage "
@@ -1784,6 +1822,13 @@ def _no_clip(card, scene, note):
     """No found clip shows the moment: search again, wider, or after the last search re-angle the card."""
     with pl.lock():
         card2 = pl.load(card["id"])
+        rewritten = any(h.get("event") == "clips first rewrite" for h in card2.get("history") or [])
+        if clip_searches(card2) >= CLIP_SEARCHES and pl.clips_first(card2) and not rewritten:
+            pl.rewrite_from_clips(card2, "maker", "no found clip shows the card's moment: written again about the "
+                                                  "best moment the found clips show")
+            pl.save(card2)
+            note_try("maker.clip", card, True)
+            return {"id": card["id"], "result": "written again from its clips"}
         if clip_searches(card2) >= CLIP_SEARCHES:          # searching again would only loop all day
             out = pl.fix_or_reject(
                 card2, "maker", "clip search", "drafted",

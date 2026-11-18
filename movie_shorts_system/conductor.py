@@ -722,12 +722,16 @@ def _side_by_side(stage, args, limit, n, runner):
 
 
 def fresh_clips(card):
-    """A clips-first card's clips were found and no pick has missed with them since: no new search."""
-    found = _json(pl.PIPE / "clips" / card["id"] / "candidates.json", {})
+    """The card's clips were found, no pick has missed with them since, and they were found for this card: it was
+    written about a moment of them (moment.json), or its moment is the one they were searched for. No new search."""
+    folder = pl.PIPE / "clips" / card["id"]
+    found = _json(folder / "candidates.json", {})
     if not found.get("candidates"):
         return False
     misses = [h.get("at", "") for h in card.get("history") or [] if h.get("event") == "no clip"]
-    return not misses or str(found.get("found_at") or "") >= max(misses)
+    if misses and str(found.get("found_at") or "") < max(misses):
+        return False
+    return (folder / "moment.json").exists() or str(found.get("scene") or "") == pl.scene_of(card["content"])
 
 
 def _per_card(stage, st, done, today, day, runner):

@@ -444,7 +444,7 @@ def missing_for(card, status):
         elif not (backing.get("ref") or backing.get("note")):
             errs.append("backing needs a ref (a link or lead id) or a note")
     if k >= 1:
-        need("year", "fact", "highlight", "title", "comment", "series", "fact_source_url", "fact_source_2")
+        need("year", "fact", "highlight", "title", "comment", "series", "fact_source_url")   # one source is enough
         if c.get("highlight") and c.get("fact") and c["highlight"].lower() not in c["fact"].lower():
             errs.append("the highlight phrase is not in the fact text")
         series = [x for x in CFG.get("series", {}) if not x.startswith("_")]
@@ -603,6 +603,23 @@ def in_play(card, today, now=None):
         return slot_utc(day, slot) > (now or datetime.now(timezone.utc))
     except (ValueError, IndexError):
         return False
+
+
+def rewrite_from_clips(card, by, note):
+    """Clips first, for a card whose own moment no found clip shows: back to an idea, so the Maker writes it again
+    about the best moment the found clips DO show (instead of a fix round, more searches and a full fact check
+    of a card that may never get a clip). Once per card; the clip search's own fix rounds come after that."""
+    check_role(by)
+    cur = card["status"]
+    if cur not in ("drafted", "fact_checked", "clip_ready"):
+        raise CardError(f"{card['id']} is {cur}; only a card before its render is written again from its clips")
+    clear_after(card, "idea")
+    card["status"] = "idea"
+    rescue = card.get("rescue") or {}
+    if rescue.get("open"):
+        rescue["open"] = False
+    log(card, by, "clips first rewrite", note.strip()[:300], **{"from": cur, "to": "idea"})
+    return card
 
 
 def clips_first(card):

@@ -1057,6 +1057,9 @@ def render(row, emote, background, available, preset_name=None, out_dir=None, st
     size_mb = mp4_path.stat().st_size / (1024 * 1024)
     if dur < target - 0.15:
         raise ValueError(f"{row['id']}: render is only {dur:.2f}s, expected {target:.2f}s")
+    flat = clip_box_flat(mp4_path)
+    if flat:
+        raise ValueError(f"{row['id']}: {flat}")
     return {
         "id": row["id"],
         "mp4": mp4_path,
@@ -1070,6 +1073,20 @@ def render(row, emote, background, available, preset_name=None, out_dir=None, st
         "size_mb": size_mb,
         "lines": n_lines,
     }
+
+
+def clip_box_flat(mp4_path, times=(0.0, 0.5)):
+    """The clip box must show the clip from the very first frame: Kiss Kiss Bang Bang's first frame (2026-11-18) was
+    the bare background, the frame a player shows before it plays. A box with almost no detail is no clip."""
+    import numpy as np
+    x, y, w, h = (int(v) for v in CFG["layout"]["clip"][:4])
+    for t in times:
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.2f}", "-i", str(mp4_path), "-frames:v", "1",
+                              "-vf", f"crop={w}:{h}:{x}:{y},scale=240:-2", "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+                             capture_output=True).stdout
+        if raw and float(np.frombuffer(raw, np.uint8).std()) < 3.0:
+            return f"the clip box is empty at {t:.1f} s (the frame shows no clip); the render is refused"
+    return ""
 
 
 def publish_at(row):

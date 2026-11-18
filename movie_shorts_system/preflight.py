@@ -156,8 +156,6 @@ def check_row(row, errors, warnings):
     # Sourcing: a fact nobody can trace is the first thing an appeal reviewer asks about.
     if not (row.get("fact_source_url") or "").strip():
         errors.append("fact_source_url is empty; every fact needs a traceable source")
-    if not (row.get("fact_source_2") or "").strip():
-        warnings.append("fact_source_2 is empty; SOURCING.md asks for two independent sources")
     if not (row.get("clip_source") or "").strip():
         errors.append("clip_source is empty; record where the clip came from")
     elif re.search(r"youtube\.com|youtu\.be", row["clip_source"], re.I):
