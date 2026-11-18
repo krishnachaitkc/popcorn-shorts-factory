@@ -599,6 +599,24 @@ def test_a_good_cut_no_pin_fits_goes_on_without_one_at_once(ws, no_media, monkey
     assert c["content"]["callouts"] == pl.NO_PIN
 
 
+def test_a_pin_call_that_fails_never_costs_the_cut(ws, no_media, monkeypatch):
+    card = clip_card(ws, status="fact_checked")
+    folder = pl.PIPE / "clips" / card["id"]
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "candidates.json").write_text(json.dumps({"candidates": [{"id": "v1", "title": "door"}]}),
+                                            encoding="utf-8")
+    monkeypatch.setattr(ai, "hear_cut", lambda card: {"hard": [], "soft": [], "text": ""})
+    monkeypatch.setattr(ai, "cut_opening_dark", lambda card: "")
+
+    def engine(prompt, schema, setting, tools, timeout):
+        if "place the emoji pin" in prompt:
+            return {}, 0.0                                       # an answer that does not fit: the call fails
+        return {"found": True, "video_id": "v1", "start": 3, "duration": 6, "why": "it is"}, 0.0
+    out = ai.maker_clip(engine_fn=engine)
+    c = pl.load(card["id"])
+    assert out[0]["result"] == "clip_ready" and c["content"]["callouts"] == pl.NO_PIN
+
+
 def test_a_re_angled_card_no_longer_follows_its_proven_short(ws):
     card = idea_card()
     card["content"]["inspired_by"] = "https://www.youtube.com/shorts/abcdefghijk"

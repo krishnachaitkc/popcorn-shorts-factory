@@ -1479,8 +1479,8 @@ How it was cut: {'; '.join(plan.get('notes') or []) or 'as picked'}. Shot change
 {refused_before(task, card)}"""
     try:
         answer, meta = call("maker", "maker.pin", prompt, PIN_SCHEMA, ["Read"], engine_fn=engine_fn)
-    except AIError as e:
-        return False, str(e)
+    except AIError as e:                         # the cut is good: a failed pin call never costs it a new pick
+        return False, f"the pin could not be placed: {e}"
     try:
         fields = {"callouts": _settle_pin(card, answer["pin"])}
     except (ValueError, KeyError, TypeError, OSError) as e:
