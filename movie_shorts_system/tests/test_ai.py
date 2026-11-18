@@ -599,6 +599,27 @@ def test_a_good_cut_no_pin_fits_goes_on_without_one_at_once(ws, no_media, monkey
     assert c["content"]["callouts"] == pl.NO_PIN
 
 
+def test_a_cut_the_cutter_refuses_ends_in_a_new_search_not_twenty_hours_parked(ws, no_media, monkeypatch):
+    """2026-11-18: 34_boys followed a hint to a 20 s cut; the cutter refused it twice ("a clip is 6 to 14 seconds")
+    and the video sat parked for 20 hours, past its slot."""
+    import clip_finder
+    card = clip_card(ws, status="fact_checked")
+    folder = pl.PIPE / "clips" / card["id"]
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "candidates.json").write_text(json.dumps({"candidates": [{"id": "v1", "title": "door"}]}),
+                                            encoding="utf-8")
+
+    def refuse(*a, **k):
+        raise pl.CardError("a clip is 6 to 14 seconds (target 9)")
+    monkeypatch.setattr(clip_finder, "cut", refuse)
+    pick = fake({"found": True, "video_id": "v1", "start": 3, "duration": 20, "why": "the whole exchange"})
+    first = ai.maker_clip(engine_fn=pick)
+    assert first[0]["result"] == "pick again"
+    assert pl.load(card["id"])["history"][-1]["event"] == "cut refused"     # the next pick is told why
+    second = ai.maker_clip(engine_fn=pick)
+    assert second[0]["result"] == "new search" and pl.load(card["id"])["history"][-1]["event"] == "no clip"
+
+
 def test_a_pin_call_that_fails_never_costs_the_cut(ws, no_media, monkeypatch):
     card = clip_card(ws, status="fact_checked")
     folder = pl.PIPE / "clips" / card["id"]

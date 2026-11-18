@@ -1632,7 +1632,8 @@ The moment it is about: {scene.strip() or 'see the card'}
 - `opens_strong`: does its FIRST frame already show a face or the action filling the clip, bright enough on a
   phone, so a scrolling viewer stops? False for a dark or wide establishing shot, an empty room, a title card, or
   a set-up before anything happens. (Our close-up opening held 39% of viewers; the dark wide ones held 3%.)
-- `problems`: what is wrong, in plain words; `hint`: how to fix it (what to look for instead).
+- `problems`: what is wrong, in plain words; `hint`: how to fix it (what to look for instead). A cut is 6 to 14
+  seconds (9 is best): never ask for a longer one; when the moment needs more, say which part to keep.
 """ + NO_FILE + refused_before("checker.clip", card))
         try:
             answer, meta = call("checker", "checker.clip", prompt, CLIP_CHECK_SCHEMA, ["Read"], engine_fn=engine_fn)
@@ -1766,6 +1767,11 @@ place, the characters, a line said in it): the next search goes wider.
             # video's point; Memelogyz uses none). 2026-11-18: 28_heartland's checked cut was thrown away and
             # picked again from scratch because its pin's shot was 0.68 s long
             ok, out = True, ({"pin": {"label": f"none ({out[:120]})"}}, {"callouts": pl.NO_PIN})
+        if not ok and out.startswith("the cut was refused"):
+            # a refused cut is a lesson for the next pick, and its tries end in a new search, never in 20 hours
+            # parked (2026-11-18: 34_boys followed a hint to a 20 s cut twice and sat 6 hours before its slot)
+            done.append(_refuse_cut(card, out))
+            continue
         if not ok:
             note_try("maker.clip", card, False, out)
             done.append({"id": card["id"], "result": "error", "why": out})
