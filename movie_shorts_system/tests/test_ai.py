@@ -644,6 +644,7 @@ def test_a_cut_the_cutter_refuses_ends_in_a_new_search_not_twenty_hours_parked(w
     assert pl.load(card["id"])["history"][-1]["event"] == "cut refused"     # the next pick is told why
     second = ai.maker_clip(engine_fn=pick)
     assert second[0]["result"] == "new search" and pl.load(card["id"])["history"][-1]["event"] == "no clip"
+    assert "gave up" not in (pl.ALERTS.read_text(encoding="utf-8") if pl.ALERTS.exists() else "")   # it moved on
 
 
 def test_a_pin_call_that_fails_never_costs_the_cut(ws, no_media, monkeypatch):

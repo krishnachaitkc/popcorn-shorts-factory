@@ -643,7 +643,8 @@ def tries_left(task, card):
 PLAN_LIMIT = ("hit your", "usage limit", "rate limit")   # the plan's own limit: not the model's fault
 
 
-def note_try(task, card, ok, why=""):
+def note_try(task, card, ok, why="", quiet=False):
+    """quiet: the caller moves the video on itself when its tries run out (a new search), so no "gave up" alert."""
     if not ok and any(x in why.lower() for x in PLAN_LIMIT):
         return                                   # a refused call is retried after the limit resets, not counted
     tries = 0
@@ -657,7 +658,7 @@ def note_try(task, card, ok, why=""):
             tries = rec["tries"] + 1 if _current(rec, card, task) else 1
             data[task][card["id"]] = {"version": v, "tries": tries, "why": why[:300], "at": pl.now()}
         _save(ATTEMPTS, data)
-    if tries == MAX_TRIES:
+    if tries == MAX_TRIES and not quiet:
         pl.alert("yellow", "ai", f"{task} gave up on {card['id']} for now",
                  f"{MAX_TRIES} answers in a row could not be used: {why[:300]}")
 
@@ -1912,7 +1913,7 @@ def _refuse_cut(card, why):
         card2 = pl.load(card["id"])
         pl.log(card2, "maker", "cut refused", why[:300])
         pl.save(card2)
-    note_try("maker.clip", card2, False, why[:300])
+    note_try("maker.clip", card2, False, why[:300], quiet=True)    # (used up: a new search below, not "gave up")
     if tries_left("maker.clip", card2) <= 0:            # the found clips keep failing it: search again, or rewrite
         return _no_clip(card2, "", f"no usable cut after {MAX_TRIES} tries ({why[:150]}): a new search")
     return {"id": card["id"], "result": "pick again", "why": why}
