@@ -667,8 +667,8 @@ def waiting_for_fix(card):
 
 
 def live(card, today=None):
-    day = card.get("content", {}).get("date") or ""
-    return card["status"] != pl.REJECTED and (not day or day >= (today or today_ist()))
+    """Still being made: its US day is today or later in India, or its own slot is still ahead (pl.in_play)."""
+    return pl.in_play(card, today or today_ist())
 
 
 def cards_for(status, only=None, today=None):

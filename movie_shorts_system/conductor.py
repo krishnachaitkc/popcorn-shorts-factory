@@ -211,12 +211,8 @@ def waiting_for_fix(card):
 
 
 def cards_in(status, today):
-    out = []
-    for card in pl.all_cards():
-        day = card.get("content", {}).get("date") or ""
-        if card["status"] == status and (not day or day >= today) and not waiting_for_fix(card):
-            out.append(card)
-    return out
+    return [card for card in pl.all_cards()
+            if card["status"] == status and pl.in_play(card, today) and not waiting_for_fix(card)]
 
 
 def reslot(day):
@@ -258,9 +254,7 @@ PULL_LEAD = 45 * 60      # seconds a slot must still be ahead to be taken over (
 
 def slot_time(day, slot):
     """When a slot of a US day goes public (UTC): config schedule_us is US Eastern clock time."""
-    hh, mm = map(int, pl.CFG["schedule_us"][int(slot) - 1].split(":"))
-    d = date.fromisoformat(day)
-    return datetime(d.year, d.month, d.day, hh, mm, tzinfo=ZoneInfo("America/New_York")).astimezone(ZoneInfo("UTC"))
+    return pl.slot_utc(day, slot)
 
 
 def pull_forward(day, now=None):
@@ -409,6 +403,14 @@ def run(kind, now=None, runner=run_cmd, dry_run=False, health_check=True):
     return result
 
 
+def _hhmm(t, start):
+    """The clock as the run's own day reads it: past midnight it says 24:20, 25:30... A run that works on into the
+    night still uploads, because a US day's last slots go public at 00:30-09:30 India time (2026-11-18: 00:20
+    read as earlier than the 14:30 upload, so a video passed after midnight would have waited a whole day)."""
+    hours = t.hour + 24 * (t.date() - start.date()).days
+    return f"{hours:02d}:{t.minute:02d}"
+
+
 def _pending_uploads():
     """Approved queue rows not on YouTube yet."""
     rows, _ = pl.read_csv(pl.QUEUE)
@@ -438,7 +440,7 @@ def _run(kind, now, today, day, runner, dry_run, clock=None):
     def due():
         """A timed stage after the production loop is due now: the loop steps aside for it (2026-11-17: a run
         that started at 12:00 looped production into the night and the 14:30 upload never ran)."""
-        t = clock().strftime("%H:%M")
+        t = _hhmm(clock(), now)
         for stage in KINDS[kind][[x.name for x in KINDS[kind]].index("qc_check") + 1:] if kind == "daily" else ():
             st = state["stages"].get(stage.name, {})
             if stage.at <= t and (st.get("status") in (None, "not yet", "in line")
@@ -448,7 +450,7 @@ def _run(kind, now, today, day, runner, dry_run, clock=None):
 
     for stage in _stages(kind, today, dry_run, due):
         st = state["stages"].setdefault(stage.name, {"status": "not yet", "tries": 0})
-        hhmm = clock().strftime("%H:%M")                       # the time now, not when the run started
+        hhmm = _hhmm(clock(), now)                             # the time now, not when the run started
         if st["status"] in ("ok", "skipped") and not (stage.per_card or stage.ai) and                 not (stage.repeat and st["status"] == "ok" and _pending_uploads()):
             continue                                           # AI stages act only on pending work, so they repeat
         if hhmm < stage.at:
@@ -517,7 +519,7 @@ def _unfinished(today):
     """Videos still on their way to the final look (not yet passed, not dropped)."""
     ready = pl.step_index("qc_passed")
     return [c["id"] for c in pl.all_cards() if c["status"] != "rejected" and pl.step_index(c["status"]) < ready
-            and (c.get("content", {}).get("date") or today) >= today]
+            and pl.in_play(c, today)]
 
 
 def _stages(kind, today, dry_run, due=lambda: False):

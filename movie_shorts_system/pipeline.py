@@ -45,6 +45,7 @@ import time
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent
 # The YouTube login files live outside the project, where no AI harness working in this folder can come
@@ -576,6 +577,32 @@ def advance(card, to, by, note=""):
         log(card, by, "fixed", f"passed {to} after {card['rescue']['rounds']} fix round(s)")
     log(card, by, "advance", note, **{"from": cur, "to": to})
     return card
+
+
+def slot_utc(day, slot):
+    """When a slot of a US day goes public (UTC): config schedule_us is US Eastern clock time."""
+    hh, mm = map(int, CFG["schedule_us"][int(slot) - 1].split(":"))
+    d = datetime.strptime(day, "%Y-%m-%d")
+    return datetime(d.year, d.month, d.day, hh, mm, tzinfo=ZoneInfo("America/New_York")).astimezone(timezone.utc)
+
+
+def in_play(card, today, now=None):
+    """Still being made for a coming slot: its US day is `today` (India) or later, or its own slot is still ahead.
+    A US day's last slots go public the next morning in India (23:00 ET is 09:30 IST), so a video sent back late
+    is worked on until its slot instead of being dropped at midnight with nine hours to go (2026-11-18)."""
+    if card["status"] == REJECTED:
+        return False
+    content = card.get("content") or {}
+    day = content.get("date") or ""
+    if not day or day >= today:
+        return True
+    slot = str(content.get("slot") or "")
+    if card.get("spare") or not slot.isdigit():
+        return False
+    try:
+        return slot_utc(day, slot) > (now or datetime.now(timezone.utc))
+    except (ValueError, IndexError):
+        return False
 
 
 def is_hot(card):

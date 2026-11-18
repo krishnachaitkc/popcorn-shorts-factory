@@ -346,3 +346,46 @@ def test_a_finished_later_video_fills_an_empty_slot_of_today(ws):
     early = pl.load(early["id"])
     assert (early["content"]["date"], early["content"]["slot"]) == ("2026-11-18", "7")    # US evening first
     assert moved == [f"{early['id']} moves up to 2026-11-18's empty slot 7"]
+
+
+def test_a_video_is_worked_on_until_its_slot_not_until_midnight_in_india(ws):
+    """2026-11-18: X-Men, sent back for a better opening, is the US day's 23:00 ET video (09:30 the next morning in
+    India). At midnight India time its date had passed, so every step would have dropped it with nine hours to go."""
+    late = make_card("X-Men", status="fact_checked", date="2026-11-18", slot="8")
+    spare = make_card("Spy", status="fact_checked", date="2026-11-18", spare=True)
+    before = datetime.fromisoformat("2026-11-19T03:00:00+00:00")                 # 08:30 IST: the slot is ahead
+    after = datetime.fromisoformat("2026-11-19T04:30:00+00:00")                  # 10:00 IST: it has gone
+    assert pl.in_play(late, "2026-11-19", now=before) and not pl.in_play(late, "2026-11-19", now=after)
+    assert not pl.in_play(spare, "2026-11-19", now=before)                       # a spare has no slot to wait for
+    assert pl.in_play(late, "2026-11-18", now=after)                             # on its own day it always is
+    assert cd.slot_time("2026-11-18", "8") == datetime.fromisoformat("2026-11-19T04:00:00+00:00")
+
+
+def test_a_run_that_works_past_midnight_still_uploads(ws, monkeypatch):
+    """2026-11-18: a run's clock read 00:20 as earlier than the 14:30 upload, so a video that passed its final look
+    after midnight would have missed its 03:30-09:30 India slot. The run's own day now reads 24:20."""
+    monkeypatch.setattr(cd, "ai_ready", lambda: True)
+    monkeypatch.setattr(cd, "_clip_checked", lambda card: True)
+    monkeypatch.setitem(pl.CFG["upload"], "live_enabled", True)
+    card = make_card("Raiders", status="clip_ready", date="2026-11-18", slot="7")
+    clock_now = {"t": at("23:40", "2026-11-18")}
+    order = []
+
+    def runner(args, timeout):
+        line = " ".join(args)
+        order.append(line)
+        c = pl.load(card["id"])
+        if line.startswith("renderer.py") and c["status"] == "clip_ready":
+            c["status"] = "rendered"
+            pl.log(c, "renderer", "advance", to="rendered")
+        elif "checker.qc" in line and c["status"] == "rendered":
+            c["status"] = "qc_passed"
+            pl.log(c, "checker", "advance", to="qc_passed")
+        pl.save(c)
+        clock_now["t"] = at("00:20", "2026-11-19")                # the first stage takes the run past midnight
+        return 0, "fine"
+    monkeypatch.setattr(cd, "now_ist", lambda: clock_now["t"])
+    cd.run("daily", runner=runner, health_check=False)
+    assert pl.load(card["id"])["status"] == "qc_passed"
+    assert any(line.startswith("publisher.py publish") for line in order)
+    assert cd._hhmm(at("01:05", "2026-11-19"), at("23:40", "2026-11-18")) == "25:05"
