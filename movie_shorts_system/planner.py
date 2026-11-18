@@ -276,16 +276,23 @@ def plan(day, per_day=None, spares=None, dry_run=False, kinds=None, only_slots=N
     return made, notes
 
 
-def promote(day, per_day=None):
+PROMOTE_LEAD = 45 * 60   # seconds a free slot must still be ahead for a spare to take it (as the cover's PULL_LEAD)
+
+
+def promote(day, per_day=None, now=None):
     """Give each free slot of the day (its video was rejected) to the best spare: the one furthest
     along, then the highest lead score. The day's slots follow the ramp (6 a day from 2026-11-18): the fallback
-    plan.per_day (2) once left four of the six slots with nobody to refill them."""
+    plan.per_day (2) once left four of the six slots with nobody to refill them. Only slots still ahead: a spare
+    put into a slot that has gone by is made a spare again by the cover, and back again, every round (review)."""
+    from datetime import datetime, timezone
+    now = now or datetime.now(timezone.utc)
     per_day = int(per_day or per_day_for(day))
     cards = day_cards(day)
     filled = {int(c["content"]["slot"]) for c in cards
               if not c.get("spare") and str(c["content"].get("slot", "")).isdigit()}
     room = max(0, per_day - len(filled))      # never more than the day's videos: a day planned on an older clock
     free = [s for s in slots_for(per_day) if s not in filled][:room]   # holds other slots than slots_for gives
+    free = [s for s in free if (pl.slot_utc(day, s) - now).total_seconds() >= PROMOTE_LEAD]
     spares = sorted((c for c in cards if c.get("spare")),
                     key=lambda c: (-pl.step_index(c["status"]), -float(c.get("backing", {}).get("score") or 0)))
     moved = []

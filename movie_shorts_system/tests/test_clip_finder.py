@@ -173,3 +173,22 @@ def test_a_cut_that_ends_or_starts_inside_a_word_is_moved_to_the_gap(tmp_path, m
     (tmp_path / "01_spy" / "v2.heard.json").write_text(json.dumps({"words": [["long", 107.0, 111.0]]}),
                                                        encoding="utf-8")
     assert cf.mend_words("01_spy", "v2", clip, 10.0, far) == 10.0 and far["start"] == 100.0   # too far: as it is
+
+
+def test_the_word_repair_never_drops_words_of_the_line_the_card_quotes(tmp_path, monkeypatch):
+    """Review D5: shrinking only, an end inside the quote's last word would drop that word, and the code checks
+    would then pass a quote that does not match the card."""
+    import json
+    import subprocess
+    import pipeline as pl
+    monkeypatch.setattr(cf, "CLIPS", tmp_path)
+    (tmp_path / "02_spy").mkdir()
+    words = [["Not", 107.0, 107.3], ["the", 107.3, 107.5], ["car", 107.5, 107.9], ["was", 108.0, 108.3],
+             ["on", 108.3, 108.5], ["fire", 109.6, 110.4]]          # "fire" runs over the end at 110.0
+    (tmp_path / "02_spy" / "v1.heard.json").write_text(json.dumps({"words": words, "lines": []}), encoding="utf-8")
+    monkeypatch.setattr(pl, "load", lambda cid: {"content": {"fact": "Ford brags: \"Not the car, was on fire\"."}})
+    clip = tmp_path / "cut.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=gray:s=160x90:d=10:r=10",
+                    "-f", "lavfi", "-i", "sine=f=440:d=10", "-shortest", "-pix_fmt", "yuv420p", str(clip)], check=True)
+    plan = {"start": 100.0, "duration": 10.0, "notes": []}
+    assert cf.mend_words("02_spy", "v1", clip, 10.0, plan) == 10.0 and plan["start"] == 100.0   # left to the check

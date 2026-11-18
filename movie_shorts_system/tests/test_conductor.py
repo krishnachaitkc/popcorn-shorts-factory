@@ -766,3 +766,86 @@ def test_a_render_refused_for_its_cut_goes_back_to_the_clip_step(ws, monkeypatch
                           check=lambda cid: {"passed": True, "errors": [], "warnings": []})
     c = pl.load(card["id"])
     assert out["result"] == "fix" and c["status"] == "fact_checked" and c["rescue"]["gate"] == "render"
+
+
+def test_a_spare_is_never_promoted_into_a_slot_that_has_gone_by(ws):
+    """Review D1: expire empties a missed slot, then promote put the spare back into it with no time check, and the
+    next cover expired it again: a flip every round, each one resetting the video's tries."""
+    import planner
+    for slot in ("2", "3", "6", "7", "8"):
+        make_card(f"Film {slot}", status="fact_checked", date="2026-12-01", slot=slot)
+    spare = make_card("Spare", status="fact_checked", date="2026-12-01", spare=True)
+    late = datetime.fromisoformat("2026-12-01T12:00:00+00:00")                  # 07:00 ET: slot 1 (02:00) is gone
+    assert planner.promote("2026-12-01", now=late) == ([], [])
+    assert pl.load(spare["id"]).get("spare")
+    early = datetime.fromisoformat("2026-12-01T05:00:00+00:00")                 # 00:00 ET: slot 1 is 2 h ahead
+    assert planner.promote("2026-12-01", now=early)[0] == [(spare["id"], 1)]
+
+
+def test_spares_are_worked_after_every_video_whose_slot_is_ahead(ws):
+    """Review D2: a spare ranked by its day's last slot came before the next US day's real videos."""
+    from datetime import timedelta, timezone
+    today = datetime.now(timezone.utc).date()
+    spare = make_card("Spare", status="fact_checked", date=today.isoformat(), spare=True)
+    tomorrow = make_card("Tomorrow", status="fact_checked", date=(today + timedelta(days=2)).isoformat(), slot="1")
+    gone = make_card("Gone", status="fact_checked", date=(today - timedelta(days=1)).isoformat(), slot="1")
+    order = [c["id"] for c in sorted([gone, spare, tomorrow], key=pl.urgency)]
+    assert order == [tomorrow["id"], spare["id"], gone["id"]]
+
+
+def test_a_video_is_made_a_spare_only_when_its_real_publish_time_is_too_close(ws, monkeypatch):
+    """Review D3: the slot's clock time is not the publish time (each video has its own -25..+25 min): a video
+    publishing at 19:22 that passed its final look at 19:05 was turned into a spare instead of uploaded."""
+    from datetime import timedelta
+    now = datetime.fromisoformat("2026-12-01T07:05:00+00:00")                   # 5 min after slot 1 (07:00 UTC)
+    card = make_card("Jittered", status="qc_passed", date="2026-12-01", slot="1")
+    monkeypatch.setattr(pl, "publish_time", lambda c: (now + timedelta(minutes=17)).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    assert cd.expire("2026-12-01", now=now) == [] and not pl.load(card["id"]).get("spare")
+    monkeypatch.setattr(pl, "publish_time", lambda c: (now + timedelta(minutes=8)).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    assert cd.expire("2026-12-01", now=now) and pl.load(card["id"]).get("spare")
+
+
+def test_a_night_run_plans_the_morning_when_its_time_comes(ws, monkeypatch):
+    """Review D4: a run started at 02:30 worked on past 05:30 and never ran the morning's finders and plans: they
+    waited until the run ended, up to nine hours."""
+    from datetime import timedelta
+    monkeypatch.setattr(cd, "ai_ready", lambda: True)
+    monkeypatch.setattr(cd, "TAIL_EVERY_SECONDS", 0)
+    card = make_card("Alien", status="drafted")
+    clock_now = {"t": at("02:30")}
+    order = []
+
+    def runner(args, timeout):
+        order.append(args[0])
+        if args[0] == "fact_report.py":                            # the video moves every round, never finishes
+            c = pl.load(card["id"])
+            pl.log(c, "checker", "looked at")
+            pl.save(c)
+        clock_now["t"] += timedelta(minutes=20)
+        return 0, "fine"
+    monkeypatch.setattr(cd, "now_ist", lambda: clock_now["t"])
+    cd.run("daily", runner=runner, health_check=False)
+    first_plan = order.index("planner.py")
+    assert first_plan > order.index("fact_report.py")             # not in the 02:30 pass: it was not yet time
+    assert "trend_miner.py" in order[:first_plan]                 # the morning's finders ran with it, mid-run
+
+
+def test_a_run_that_crosses_midnight_in_india_ends_after_its_round(ws, monkeypatch):
+    from datetime import timedelta
+    monkeypatch.setattr(cd, "ai_ready", lambda: True)
+    card = make_card("Alien", status="drafted")
+    clock_now = {"t": at("23:10")}
+    rounds = []
+
+    def runner(args, timeout):
+        if args[:2] == ["ai.py", "maker.write"]:                  # the video moves every round, never finishes
+            rounds.append(clock_now["t"])
+            c = pl.load(card["id"])
+            pl.log(c, "maker", "looked at")
+            pl.save(c)
+        clock_now["t"] += timedelta(minutes=2)
+        return 0, "fine"
+    monkeypatch.setattr(cd, "now_ist", lambda: clock_now["t"])
+    cd.run("daily", runner=runner, health_check=False)
+    assert [t.strftime("%d %H:%M") for t in rounds] == ["17 23:36", "17 23:52"]   # the first pass and one round:
+    # the next round would have begun after midnight, so the run ended and the next hourly run takes the 18th

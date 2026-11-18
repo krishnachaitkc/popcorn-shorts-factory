@@ -626,18 +626,21 @@ def rewrite_from_clips(card, by, note):
 
 
 def urgency(card):
-    """Sort key: the video going out soonest is worked first (its slot time); a spare by its day's end; anything
-    else last. Cards were worked in id order, so a video due tonight could wait behind one due in two days."""
+    """Sort key: the video going out soonest is worked first (its slot time). After every video whose slot is
+    still ahead come the spares, by their day (a finished video of the next day covers a gap as well as a spare
+    does, through the cover), then videos whose slot has gone (the cover makes them spares), then anything else.
+    Cards were worked in id order, so a video due tonight could wait behind one due in two days."""
     content = card.get("content") or {}
     day, slot = str(content.get("date") or ""), str(content.get("slot") or "")
+    later = 10 ** 9                                 # (pushes a group behind every slot still ahead)
     try:
         if day and slot.isdigit() and not card.get("spare"):
             t = slot_utc(day, slot).timestamp()
             if t <= datetime.now(timezone.utc).timestamp():
-                t += 10 ** 9                        # its slot is gone (the cover makes it a spare): last, not first
+                t += 2 * later                      # its slot is gone: last, not first (review N3)
             return (t, card.get("id", ""))
-        if day:
-            return (slot_utc(day, len(CFG.get("schedule_us", [])) or 1).timestamp() + 3600, card.get("id", ""))
+        if day:                                     # a spare: after the slotted videos still ahead (review D2)
+            return (later + slot_utc(day, len(CFG.get("schedule_us", [])) or 1).timestamp(), card.get("id", ""))
     except (ValueError, IndexError):
         pass
     return (float("inf"), card.get("id", ""))

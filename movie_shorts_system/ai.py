@@ -618,16 +618,20 @@ def out_of_time(role):
     return DEADLINE is not None and time.time() + call_limit(role) > DEADLINE
 
 
+PARK_HOURS = 6       # a video whose answers failed twice waits this long for a fresh pair of tries: 20 hours parked
+                     # a video past its slot (review: a bad AI answer on any step); the alert still names it
+
+
 def _current(rec, card, task=""):
-    """Tries count for this version of the video, for 20 hours: a bad answer is often a one-off, so a
-    parked video gets a fresh pair of tries the next day instead of waiting for T3 forever."""
+    """Tries count for this version of the video, for PARK_HOURS: a bad answer is often a one-off, so a
+    parked video gets a fresh pair of tries soon instead of waiting for T3 forever."""
     if not rec or rec.get("version") != _version(card, task):
         return False
     try:
         at = datetime.fromisoformat(str(rec.get("at", "")).replace("Z", "+00:00"))
     except ValueError:
         return False
-    return datetime.now(timezone.utc) - at < timedelta(hours=20)
+    return datetime.now(timezone.utc) - at < timedelta(hours=PARK_HOURS)
 
 
 def may_try(task, card):
@@ -1711,11 +1715,20 @@ The moment it is about: {scene.strip() or 'see the card'}
                 pl.save(card2)
             done.append({"id": card["id"], "result": "clip passed, pin dropped", "problems": problems[:3]})
             continue
+        # The clip is right but a sentence the fact check left to it is not: the words are fixed, not the cut
+        # (review: sent back to the clip step, the false sentence was never fixed and burned clip rounds).
+        words_wrong = not answer["shown_true"] and all(answer[k] for k in ("sound_ok", "shows_moment", "framing_ok",
+                                                                           "cut_clean", "opens_strong"))
         with pl.lock():
             card2 = pl.load(card["id"])
-            out = pl.fix_or_reject(card2, "checker", "clip check", "fact_checked", problems, answer.get("hint", ""))
+            out = pl.fix_or_reject(card2, "checker", "clip check", "drafted" if words_wrong else "fact_checked",
+                                   problems if not words_wrong else
+                                   [f"the card says what the clip does not show: {'; '.join(problems)}"],
+                                   answer.get("hint", "") or ("say only what the clip shows: " +
+                                                              "; ".join(shown_sentences(card2))[:200]))
             pl.save(card2)
-        done.append({"id": card["id"], "result": out, "redo": "clip", "problems": problems[:3]})
+        done.append({"id": card["id"], "result": out, "redo": "words" if words_wrong else "clip",
+                     "problems": problems[:3]})
     return done
 
 
@@ -1798,6 +1811,9 @@ place, the characters, a line said in it): the next search goes wider.
         if why_not:                                    # it misses the words or the proven moment: pick again
             done.append(_refuse_cut(card, why_not))
             continue
+        if not clip_finder.MIN_CUT <= length <= clip_finder.MAX_CUT:   # held to 6-14 s here, never refused for it:
+            length = min(max(length, clip_finder.MIN_CUT), clip_finder.MAX_CUT)   # the sound check judges the end
+            # (review: a hint asking for 20 s cost 34_boys two picks and a search)
         try:
             clip_finder.cut(card["id"], answer["video_id"], start, length, by="maker", frame=frame)
             card = pl.load(card["id"])

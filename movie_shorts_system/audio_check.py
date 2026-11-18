@@ -292,6 +292,17 @@ QUOTED = re.compile(r"[\"“]([^\"”]{3,120})[\"”]|(?:^|(?<=[\s,:(]))['‘]([
 MUSIC = re.compile(r"\b(songs?|tune|music|theme|score|soundtrack|melody|band|plays? the|piano|guitar)\b", re.I)
 
 
+def quoted_lines(content):
+    """The lines the card quotes (three words or more), as the viewer reads them."""
+    text = " ".join(str(content.get(k) or "") for k in ("fact", "highlight", "title"))
+    out = []
+    for m in QUOTED.finditer(text):
+        said = (m.group(1) or m.group(2) or "").strip()
+        if len(re.findall(r"[A-Za-z']+", said)) >= 3:
+            out.append(said)
+    return out
+
+
 def sound_need(content):
     """What the card says is HEARD in its moment: "singing" (a voice singing, praying, rapping...), "line" (a
     line said), "music", or "" (a card about something seen)."""
@@ -302,11 +313,8 @@ def sound_need(content):
         m = rx.search(text)
         if m:
             return kind, m.group(0)
-    for m in QUOTED.finditer(text):
-        said = (m.group(1) or m.group(2) or "").strip()
-        if len(re.findall(r"[A-Za-z']+", said)) >= 3:      # (a sign or a nickname is shorter: "Welcome Home")
-            return "line", said
-    return "", ""
+    quoted = quoted_lines(content)                         # (a sign or a nickname is shorter: "Welcome Home")
+    return ("line", quoted[0]) if quoted else ("", "")
 
 
 # ---------------------------------------------------------------- talk ABOUT the film

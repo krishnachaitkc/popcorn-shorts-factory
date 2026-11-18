@@ -520,6 +520,17 @@ def mend_words(cid, vid, path, duration, plan, most=1.5):
         new_a = float(w[2]) + 0.05
     if (new_a, new_b) == (a, b) or new_b - new_a < MIN_CUT or b - new_b > most or new_a - a > most:
         return duration
+
+    def held(x, y, span):
+        return max(0.0, min(y, span[1]) - max(x, span[0]))
+    try:
+        content = pl.load(cid)["content"]
+    except pl.CardError:
+        content = {}
+    for said in audio_check.quoted_lines(content):         # never by dropping words of the line the card quotes:
+        span = audio_check.find_words(heard, said)         # the sound check then refuses it with the times (D5)
+        if span and held(new_a, new_b, span) < held(a, b, span) - 0.05:
+            return duration
     tmp = path.with_suffix(".words.mp4")
     run = subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{new_a - a:.3f}", "-i", str(path), "-t",
                           f"{new_b - new_a:.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "18",

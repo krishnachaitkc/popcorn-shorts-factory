@@ -322,3 +322,23 @@ def test_a_number_must_be_in_its_quotes_and_a_title_never_adds_one(ws):
     report = fr.build(ws)
     out = fr.verify(report, json.loads(json.dumps(GOOD)), fr.FACTS / ws)
     assert any("title's number(s) 40" in p for p in out["problems"])
+
+
+def test_a_shown_sentence_cannot_name_someone_no_source_mentions(ws):
+    """Review: "the bus driver is Stan Lee" could pass as shown; a clip shows a face, not who it is."""
+    card = pl.load(ws)
+    pl.edit(card, {"fact": "In Raiders of the Lost Ark (1981), Indy shoots the swordsman because Harrison Ford had "
+                           "dysentery. The man in the crowd is Steven Spielberg."}, "maker")
+    pl.save(card)
+    report = fr.build(ws)
+    answer = json.loads(json.dumps(GOOD))
+    answer["statements"][1] = {"id": "S2", "verdict": "shown"}
+    out = fr.verify(report, answer, fr.FACTS / ws)
+    assert out["verdict"] == "fail" and any("Steven" in p and "no source" in p for p in out["problems"])
+    card = pl.load(ws)                                   # a name the source does mention is a character or place
+    pl.edit(card, {"fact": "In Raiders of the Lost Ark (1981), Indy shoots the swordsman because Harrison Ford had "
+                           "dysentery. Harrison Ford just sighs and pulls the gun."}, "maker")
+    pl.save(card)
+    report = fr.build(ws)
+    out = fr.verify(report, answer, fr.FACTS / ws)
+    assert not any("no source" in p for p in out["problems"])

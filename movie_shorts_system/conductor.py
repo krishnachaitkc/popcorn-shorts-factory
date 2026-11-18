@@ -333,7 +333,7 @@ def refill(day, now=None):
     import planner
     now = now or datetime.now(ZoneInfo("UTC"))
     with pl.lock():
-        moved = [f"{cid} (spare) takes {day}'s free slot {slot}" for cid, slot in planner.promote(day)[0]]
+        moved = [f"{cid} (spare) takes {day}'s free slot {slot}" for cid, slot in planner.promote(day, now=now)[0]]
     per_day = planner.per_day_for(day)
     filled = {int(c["content"]["slot"]) for c in planner.day_cards(day)
               if not c.get("spare") and str(c["content"].get("slot", "")).isdigit()}
@@ -362,10 +362,11 @@ def expire(today, now=None):
             if c["status"] == pl.REJECTED or c.get("spare") or not day or not slot.isdigit() \
                     or pl.step_index(c["status"]) >= on_youtube or (c.get("upload") or {}).get("video_id"):
                 continue
-            try:
-                if slot_time(day, slot) > now:
-                    continue
-            except (ValueError, IndexError):
+            try:                                       # the real publish time (the slot plus its jitter): a video
+                when = datetime.strptime(pl.publish_time(c), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=ZoneInfo("UTC"))
+            except (ValueError, TypeError, KeyError, IndexError):     # finished before it still uploads (review D3)
+                continue
+            if (when - now).total_seconds() > pl.UPLOAD_LEAD_SECONDS:
                 continue
             pl.edit(c, {"date": max(day, today), "slot": "", "spare": True}, "conductor",
                     note=f"its slot ({day} slot {slot}) went by before it was on YouTube: a spare for a later gap")
@@ -611,7 +612,12 @@ def _run(kind, now, today, day, runner, dry_run, clock=None):
                 return True
         return False
 
-    for stage in _stages(kind, today, dry_run, due, tick=lambda: clock().timestamp()):
+    def pending(stage):
+        """A morning stage not run yet today whose time has come (it was "not yet" when the run began)."""
+        st = state["stages"].get(stage.name, {})
+        return st.get("status") in (None, "not yet", "in line") and _hhmm(clock(), now) >= stage.at
+
+    for stage in _stages(kind, today, dry_run, due, tick=lambda: clock().timestamp(), pending=pending):
         st = state["stages"].setdefault(stage.name, {"status": "not yet", "tries": 0})
         hhmm = _hhmm(clock(), now)                             # the time now, not when the run started
         if st["status"] in ("ok", "skipped") and not (stage.per_card or stage.ai or stage.every_round) and \
@@ -693,13 +699,16 @@ def _unfinished(today):
             and pl.in_play(c, today)]
 
 
-def _stages(kind, today, dry_run, due=lambda: False, tick=time.monotonic):
+def _stages(kind, today, dry_run, due=lambda: False, tick=time.monotonic, pending=lambda stage: False):
     """Every stage once in order; on a daily run the production steps then repeat, round after round, until
     every video is finished or a round moves nothing. A day that is started is finished in that run, never
     left for the next hourly run or tomorrow (2026-11-16: a fix waited from 05:30 to the next day). Between
     rounds, and between production steps at most every TAIL_EVERY_SECONDS, the cover runs and the timed stages
     (reslot, upload, wrap...) run as soon as they are due: they never wait for the loop (2026-11-18: Kiss Kiss
-    Bang Bang passed its final look and waited about an hour for the pass to end before it was uploaded)."""
+    Bang Bang passed its final look and waited about an hour for the pass to end before it was uploaded).
+    `pending(stage)`: a morning stage whose time came while the run worked (a night run reaching 05:30 plans
+    the day then, not when it ends). A run that crosses midnight in India ends after its round: the next hourly
+    run takes the new day (review D4: the morning planning waited up to 9 hours behind a night run)."""
     stages = KINDS[kind]
     if kind != "daily" or dry_run:
         yield from stages
@@ -708,6 +717,7 @@ def _stages(kind, today, dry_run, due=lambda: False, tick=time.monotonic):
     head, tail = stages[:cut], stages[cut:]
     prod = [s for s in stages if s.name in PRODUCTION]
     rounds = [s for s in tail if s.every_round]
+    morning = [s for s in head if s.name not in PRODUCTION]
     looked = [float("-inf")]                    # at the first production step too: a run that was stopped never
     #                                             reached its tail, and what it finished uploads now
 
@@ -717,6 +727,7 @@ def _stages(kind, today, dry_run, due=lambda: False, tick=time.monotonic):
         if tick() - looked[0] < every:
             return
         looked[0] = tick()
+        yield from [s for s in morning if pending(s)]
         yield from (tail if due() else rounds)
 
     for stage in head:
@@ -725,7 +736,7 @@ def _stages(kind, today, dry_run, due=lambda: False, tick=time.monotonic):
         yield stage
     for _ in range(MAX_ROUNDS):
         yield from aside(every=0)               # between rounds: always
-        if not _unfinished(today):
+        if not _unfinished(today) or datetime.fromtimestamp(tick(), IST).date().isoformat() > today:
             break
         moved = False
         for stage in prod:

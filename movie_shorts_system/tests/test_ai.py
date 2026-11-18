@@ -906,7 +906,7 @@ def test_the_clip_check_confirms_each_sentence_the_fact_check_left_to_the_clip(w
                                           "problems": ["there is no axe in the cut"]}, calls))
     assert "Jack breaks the door with an axe." in calls[0]["prompt"]
     assert "Nicholson improvised" not in calls[0]["prompt"].split("shown_true")[1]   # only the shown ones
-    assert out[0]["result"] == "fix" and pl.load(card["id"])["status"] == "fact_checked"
+    assert out[0]["result"] == "fix" and pl.load(card["id"])["status"] == "drafted"     # the words are fixed
 
 
 def test_a_cut_that_opens_near_black_is_refused_before_the_checker(ws):
@@ -976,3 +976,39 @@ def test_the_pick_review_never_swaps_in_a_tv_show(ws, monkeypatch):
     out = ai.maker_pick_review(engine_fn=fake({"swaps": [{"card": card["id"], "lead_link": lead["link"],
                                                           "why": "stronger"}]}))
     assert out[0]["result"] == "refused" and pl.load(card["id"])["status"] == "idea"
+
+
+def test_a_clip_that_is_right_under_a_false_shown_sentence_sends_the_words_back(ws, no_media):
+    """Review: a shown_true-only failure went back to the clip step, so the false sentence was never fixed."""
+    card = clip_card(ws)
+    c = pl.load(card["id"])
+    c["checks"]["facts"] = {"verdict": "pass", "statements": [
+        {"id": "S2", "verdict": "shown", "text": "Jack breaks the door with a hammer."}]}
+    pl.save(c)
+    out = ai.checker_clip(engine_fn=fake({**CLIP_PASS, "shown_true": False, "problems": ["it is an axe"]}))
+    c = pl.load(card["id"])
+    assert out[0]["redo"] == "words" and c["status"] == "drafted" and ai.waiting_for_fix(c)
+
+
+def test_a_pick_longer_than_a_clip_may_run_is_held_to_fourteen_seconds(ws, no_media):
+    """Review: a hint asking for 20 s cost 34_boys two refused picks and a search; the length is held in code."""
+    card = clip_card(ws, status="fact_checked")
+    folder = pl.PIPE / "clips" / card["id"]
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "candidates.json").write_text(json.dumps({"candidates": [{"id": "v1", "title": "door"}]}),
+                                            encoding="utf-8")
+    ai.maker_clip(engine_fn=fake({"found": True, "video_id": "v1", "start": 3, "duration": 20, "why": "all of it"}))
+    assert no_media[-1][2] == 14.0
+
+
+def test_a_video_whose_answers_failed_twice_gets_fresh_tries_in_hours_not_a_day(ws):
+    from datetime import datetime, timedelta, timezone
+    card = clip_card(ws, status="fact_checked")
+    ai.note_try("maker.clip", card, False, "bad answer")
+    ai.note_try("maker.clip", card, False, "bad answer")
+    assert not ai.may_try("maker.clip", card)
+    data = json.loads(ai.ATTEMPTS.read_text(encoding="utf-8"))
+    then = datetime.now(timezone.utc) - timedelta(hours=ai.PARK_HOURS, minutes=1)
+    data["maker.clip"][card["id"]]["at"] = then.strftime("%Y-%m-%dT%H:%M:%SZ")
+    ai.ATTEMPTS.write_text(json.dumps(data), encoding="utf-8")
+    assert ai.may_try("maker.clip", card) and ai.PARK_HOURS <= 6

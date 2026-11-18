@@ -309,7 +309,22 @@ MAKING_OF = re.compile(r"\b(in real life|real[- ]life|real (name|daughter|son|wi
                        r"sister|person|people|footage|blood|injury)|improvi\w*|ad[- ]?lib\w*|unscripted|cameo\w*|"
                        r"injur\w*|stunt\w*|cgi|practical effects?|rated|rating|casting|cast as|deleted scene|script\w*|"
                        r"director|directed|behind the scenes|on set|budget|box office|award\w*|oscars?|true story|"
-                       r"based on|record[- ]breaking|world record)\b", re.I)
+                       r"based on|record[- ]breaking|world record|for real|actually|himself|herself|themselves)\b",
+                       re.I)
+
+
+def real_names(text, movie=""):
+    """Real people a sentence names (two capitalised words that are not the film's title): a "shown" sentence
+    cannot say who someone really is ("the bus driver is Stan Lee"): the clip shows a face, not a name."""
+    import audio_check
+    return sorted(audio_check.names_on_card({"fact": text, "movie": re.sub(r"\(\d{4}\)", "", movie)}))
+
+
+def unbacked_names(text, movie, texts):
+    """The real names of a sentence that no source mentions at all. A character or place the plot names is in the
+    source ("Jack Torrance", "the Danbury Hotel"); an invented identity ("Stan Lee" as the bus driver) is not."""
+    return [n for n in real_names(text, movie) if not any(re.search(rf"\b{re.escape(n.lower())}\b", t)
+                                                          for t in texts.values() if t)]
 
 
 def point_of(report):
@@ -366,6 +381,9 @@ def verify(report, answer, folder):
                             f"(\"{MAKING_OF.search(s['text']).group(0)}\"), not just what the clip shows: it needs a quote")
         elif verdict == "shown" and point and s["id"] == point["id"]:
             problems.append(f"{s['id']} holds the card's point: it must be proven by a quote, not left to the clip")
+        elif verdict == "shown" and unbacked_names(s["text"], report.get("movie", ""), texts):
+            problems.append(f"{s['id']} names {', '.join(unbacked_names(s['text'], report.get('movie', ''), texts))}, "
+                            "who no source mentions: who someone is needs a quote, a clip shows only a face")
         elif verdict == "supported" and s["must_prove"] and not proven:
             problems.append(f"{s['id']} is marked supported but has no quote found in a source")
         if verdict == "supported" and s["part"] == "card":
