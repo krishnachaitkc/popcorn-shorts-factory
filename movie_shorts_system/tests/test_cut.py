@@ -212,3 +212,20 @@ def test_quick_dialogue_is_split_at_sentences_so_the_cut_keeps_the_payoff():
     heard = {"lines": [{"start": a, "end": b, "text": t} for a, b, t in lines], "words": []}
     start, dur, _ = scout.snap(136.17, 8.48, [], audio_check.snap_cues(heard), hi=14.0, wait=4.0)
     assert 136.45 <= start and start + dur >= 145.9 and dur <= 10.5          # song and payoff, about 9.5 s
+
+
+def test_a_line_that_finishes_never_runs_into_the_next_one():
+    """Heartland, 2026-11-18 (real heard times): letting "There's no such thing as good girls." finish ran 0.05 s
+    into the next sung word, "You", and the Maker's same pick was refused three times, its last try but one. The
+    start had the same fault: just after "You're not alone." it dropped "Girl," of the next line."""
+    import audio_check
+    lines = [(80.67, 86.51, "You're not alone."), (86.73, 91.38, "Girl, just go all misty."),
+             (96.5, 98.08, "There's no such thing as good girls."), (98.48, 99.74, "You gotta let your heart...")]
+    words = [["alone.", 86.23, 86.51], ["Girl,", 86.73, 86.89], ["just", 90.38, 90.46],
+             ["girls.", 97.7, 98.08], ["You", 98.48, 98.7], ["gotta", 98.7, 98.88]]
+    heard = {"lines": [{"start": a, "end": b, "text": t} for a, b, t in lines], "words": words}
+    start, dur, notes = scout.snap(85.73, 9.87, [], audio_check.snap_cues(heard), hi=14.0, wait=4.0)
+    end = start + dur
+    assert 86.51 <= start <= 86.73 and 98.08 <= end < 98.48 and "let the line finish" in notes[-1]
+    assert audio_check.running_over(heard, end) is None                      # the check that refused it
+    assert audio_check.running_over(heard, start, 0.1, 0.0) is None

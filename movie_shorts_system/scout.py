@@ -185,6 +185,17 @@ def snap(start, duration, cuts, cues=(), lo=4.0, hi=14.0, wait=1.5):
     def mid_line(t):
         return next((q for q in cues if q["start"] + 0.05 < t < q["end"] - 0.05), None)
 
+    def clear_of_next(q, t):
+        """t, moved back when the next line begins before it: between the two lines, never inside the next one.
+        Heard lines carry margins (audio_check.snap_cues) that overlap when one follows close on another: letting
+        "There's no such thing as good girls." finish ran into the next sung word, "You", and the same cut was
+        refused three times (Heartland, 2026-11-18)."""
+        nxt = min((n["start"] for n in cues if n["start"] > q["start"] and q["end"] - 0.5 < n["start"] < t),
+                  default=None)
+        if nxt is None:
+            return t
+        return nxt if nxt >= q["end"] else round((q["end"] + nxt) / 2, 2)
+
     near = [c for c in cuts if abs(c - start) <= 0.6 and not mid_line(c)]
     if near:
         new = min(near, key=lambda c: abs(c - start))
@@ -197,7 +208,7 @@ def snap(start, duration, cuts, cues=(), lo=4.0, hi=14.0, wait=1.5):
         if start - q["start"] <= 1.5 and not crossed:
             new = q["start"]
         elif q["end"] + 0.1 - start <= 2.0:
-            new = q["end"] + 0.1
+            new = clear_of_next(q, q["end"] + 0.1)
         else:
             new = None                                                # a long speech: joined mid-way, as picked
         if new is not None:
@@ -210,8 +221,9 @@ def snap(start, duration, cuts, cues=(), lo=4.0, hi=14.0, wait=1.5):
     q = mid_line(end)
     if q:
         if q["end"] + 0.15 - start <= hi and q["end"] - end <= wait:
-            notes.append(f"end moved {q['end'] + 0.15 - end:+.2f}s to let the line finish")
-            end = q["end"] + 0.15
+            new = clear_of_next(q, q["end"] + 0.15)
+            notes.append(f"end moved {new - end:+.2f}s to let the line finish")
+            end = new
         elif q["start"] - 0.1 - start >= lo:
             notes.append(f"end moved {q['start'] - 0.1 - end:+.2f}s to before an unfinished line")
             end = q["start"] - 0.1
