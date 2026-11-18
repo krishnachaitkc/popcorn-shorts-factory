@@ -29,7 +29,12 @@ import pipeline as pl  # noqa: E402
 
 QC = pl.PIPE / "qc"
 QUESTIONS = {
-    "first_frame_hooks": "Would the first frame make a movie fan stop scrolling?",
+    # Our first six Shorts (2026-11-17): the face close-up held 39% of viewers, the bright famous action 11%, the
+    # dark or wide openings 3%, the black one never got shown. "Would a fan stop scrolling?" passed all of them.
+    "first_frame_hooks": "In the first frames (0.15 s and 1 s), does a face, the action, or the thing the card is about "
+                         "fill a big part of the clip, bright enough to see at a glance on a phone? Answer false for "
+                         "a dark or murky shot, a wide shot where the people are small, someone seen from behind, an "
+                         "empty set, a black screen or a title card.",
     "text_readable": "Can every word on the card and the label be read on a phone, at a glance?",
     "right_moment": "Does the clip show the moment the fact is about, or the scene it happens in?",
     "nothing_hidden": "Is nothing important under YouTube's buttons, title or progress bar (the drawn zones)?",
@@ -239,8 +244,8 @@ What is on each frame:
 - Ours, on purpose: the white fact card with its series tab; the clip with its emoji pin and small label
   (a clip that shows the whole picture has soft blurred bands above and below it: ours, not letterbox bars);
   our comment box (avatar, POPCORN BUDDIES, the take); the presenter; and our red SUBSCRIBE button with the
-  bell, which pops in at about 3 s (so the earliest frames have no button, on purpose) and turns into
-  SUBSCRIBED with a small emoji burst part-way through. The owner chose that button
+  bell, which pops in at about 3 s (so the earliest frames have no button, on purpose), turns into
+  SUBSCRIBED with a small emoji burst once, and stays SUBSCRIBED to the end. The owner chose that button
   and where it sits; a frame caught mid-change can show both words blended. Judge whether these look right,
   not whether they should exist.
 
@@ -251,7 +256,7 @@ Answer every question true or false:
 
 The verdict is pass only if every answer is true. If not, list the problems, say what needs fixing
 (`fix`: "clip" for the moment or framing, "look" for the pin, reaction or layout, "text" for the words)
-and how (`fix_hint`). `fixable` is false only if no fix can save it. Write only JSON to
+and how (`fix_hint`). A false `first_frame_hooks` is a "clip" fix: start the cut on such a shot. `fixable` is false only if no fix can save it. Write only JSON to
 `{folder / 'answer.json'}`:
 
 ```json

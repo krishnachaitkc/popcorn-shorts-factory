@@ -857,8 +857,9 @@ def persona_filter(meta, preset, bg_label, out_label, rows):
 def cta_for_video(row, duration, prev_caption=None):
     """Subscribe-button settings for one video, so it is not the same every time:
     the caption (row `cta_caption` if written, else one from the `captions` pool, never
-    the previous video's), the caption emoji, and when the tap happens. Every tap cycle
-    finishes before the end, so the last frame matches the first (seamless replay)."""
+    the previous video's), the caption emoji, and when the tap happens. A button that pops in
+    (`appear_at`) is tapped once and stays SUBSCRIBED to the end; one shown from the start
+    finishes every tap cycle before the end, so its last frame matches the first."""
     base = dict(CFG.get("subscribe_cta", {}))
     pool = base.pop("captions", None) or [base.get("caption", "")]
     emojis = base.pop("caption_emojis", None) or [base.get("caption_emoji", "")]
@@ -892,9 +893,16 @@ def cta_for_video(row, duration, prev_caption=None):
     base.pop("appear_note", None)
     first = appear + 1.2 if appear else min(2.6, max(1.2, duration * 0.32))
     taps, t = [], first + rng.uniform(-0.3, 0.3)
-    while t + cycle <= duration - 0.2:
-        taps.append(round(t, 2))
-        t += 5.2 + rng.uniform(-0.4, 0.4)
+    if appear:
+        # One tap, then SUBSCRIBED holds to the end: a button that turns back into SUBSCRIBE mid-video reads as the
+        # channel unsubscribing itself (the final look refused 16_captain twice for it, 2026-11-18). The replay
+        # starts without the button anyway, so there is no seamless loop to keep.
+        if t + 0.85 <= duration - 0.2:
+            taps, hold = [round(t, 2)], duration
+    else:
+        while t + cycle <= duration - 0.2:
+            taps.append(round(t, 2))
+            t += 5.2 + rng.uniform(-0.4, 0.4)
     base.update(caption=caption, caption_emoji=emoji, taps=taps, hold=round(hold, 2),
                 duration=round(duration, 3), intro="pop" if appear else "none", start=appear)
     return base

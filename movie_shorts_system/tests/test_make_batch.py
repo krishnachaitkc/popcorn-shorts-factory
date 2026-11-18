@@ -83,3 +83,19 @@ def test_the_subscribe_button_pops_in_after_the_hook():
     clip = sc.CTA(cta)
     assert clip.frame(0.1).getbbox() is None and clip.frame(2.9).getbbox() is None
     assert clip.frame(4.0).getbbox()
+
+
+def test_the_popped_in_button_stays_subscribed_to_the_end():
+    """The final look refused 16_captain twice (2026-11-18): after its tap the button turned back into SUBSCRIBE
+    and was tapped again, so the channel seemed to unsubscribe itself mid-video. Now: one tap, then it holds."""
+    from PIL import ImageChops
+
+    import subscribe_cta as sc
+    for duration in (6.0, 9.0, 10.0, 14.0):
+        cta = mb.cta_for_video({"id": f"hold{duration}", "callouts": "", "comment_emoji": "😂"}, duration)
+        assert len(cta["taps"]) == 1, duration
+        assert 0.55 + cta["hold"] >= duration - cta["taps"][0], duration      # it never fades back to SUBSCRIBE
+        if duration >= 9:                                                      # the tap's burst is over well before
+            clip = sc.CTA(cta)                                                 # the end: the last frames stand still
+            settled = clip.frame(cta["taps"][0] + 2.2)
+            assert ImageChops.difference(settled, clip.frame(duration - 0.05)).getbbox() is None, duration
