@@ -308,3 +308,21 @@ def test_a_run_ends_itself_before_the_task_limit_kills_it(ws, monkeypatch):
     st = json.loads(cd.run_path("daily", "2026-11-17").read_text(encoding="utf-8"))["stages"]
     assert len(ran) == 5                                      # 06:00 + 5 x 2 h: past 9.5 h, nothing more starts
     assert any(v.get("detail", "").startswith("the next hourly run starts it") for v in st.values())
+
+
+def test_a_finished_later_video_fills_todays_unready_slot(ws):
+    """Six a day means six: Raiders sat finished on 11-21 while 11-18 had videos still in the making."""
+    now = datetime.fromisoformat("2026-11-18T08:50:00+00:00")                            # 14:20 IST
+    stuck = make_card("Kiss Kiss Bang Bang", status="fact_checked", date="2026-11-18", slot="6")   # 17:00 ET
+    hot = make_card("Heartland", status="fact_checked", date="2026-11-18", slot="5", hot=True)
+    gone = make_card("Goonies", status="drafted", date="2026-11-18", slot="1")          # 02:00 ET: already past
+    soon = make_card("Iron Man 3", status="qc_passed", date="2026-11-19", slot="6")      # tomorrow's own video
+    early = make_card("Raiders", status="qc_passed", date="2026-11-21", slot="8")
+    moved = cd.pull_forward("2026-11-18", now=now)
+    stuck, hot, gone, soon, early = (pl.load(c["id"]) for c in (stuck, hot, gone, soon, early))
+    assert (early["content"]["date"], early["content"]["slot"]) == ("2026-11-18", "6")
+    assert (stuck["content"]["date"], stuck["content"]["slot"]) == ("2026-11-21", "8")
+    assert hot["content"]["date"] == "2026-11-18" and gone["content"]["slot"] == "1"   # a trend keeps its day
+    assert soon["content"]["date"] == "2026-11-19" and early["status"] == "qc_passed"
+    assert moved == [f"{early['id']} moves up to 2026-11-18 slot 6; {stuck['id']} takes 2026-11-21 slot 8"]
+    assert cd.pull_forward("2026-11-18", now=now) == []                                  # nothing left to move

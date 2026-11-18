@@ -113,6 +113,8 @@
       96
     ],
     "scale": 1.15,
+    "appear_at": 3.0,
+    "appear_note": "The owner's call 2026-11-18: the button pops in at 3 s, after the hook, instead of sitting in the first frame (55% swiped away on the first Shorts; Memelogyz shows no button). It blinks off when the Short loops; that was accepted.",
     "caption": "",
     "celebrate": {
       "_note": "On every tap a few small emojis play around the button instead of a caption line (your idea, 2026-11-15). The style rotates per video and never repeats the previous video's; the emojis come from the video itself (the clip's pin emoji, the comment emoji) plus extras.",

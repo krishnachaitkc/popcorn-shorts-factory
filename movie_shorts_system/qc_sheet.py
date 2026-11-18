@@ -239,7 +239,8 @@ What is on each frame:
 - Ours, on purpose: the white fact card with its series tab; the clip with its emoji pin and small label
   (a clip that shows the whole picture has soft blurred bands above and below it: ours, not letterbox bars);
   our comment box (avatar, POPCORN BUDDIES, the take); the presenter; and our red SUBSCRIBE button with the
-  bell, which turns into SUBSCRIBED with a small emoji burst part-way through. The owner chose that button
+  bell, which pops in at about 3 s (so the earliest frames have no button, on purpose) and turns into
+  SUBSCRIBED with a small emoji burst part-way through. The owner chose that button
   and where it sits; a frame caught mid-change can show both words blended. Judge whether these look right,
   not whether they should exist.
 

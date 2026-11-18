@@ -49,3 +49,37 @@ def test_the_upload_queue_carries_the_emoji_title(monkeypatch, tmp_path):
     with path.open(newline="", encoding="utf-8") as f:
         queued = list(csv.DictReader(f))
     assert queued[0]["title"] == "Jack Nicholson Made Up 'Here's Johnny' on the SPOT 😂 | The Shining (1980)"
+
+
+def test_a_video_avoids_the_reactions_of_the_videos_right_after_it(monkeypatch, tmp_path):
+    """Videos are made out of order: on 2026-11-18 four made one at a time all smiled, each checked only
+    against the videos before it."""
+    import csv
+    monkeypatch.setattr(mb, "OUT", tmp_path)
+    queue = [{"id": "a", "status": "uploaded", "publish_at_utc": "2026-11-18T22:00:00Z", "emote": "neutral",
+              "background": "cool"},
+             {"id": "c", "status": "review", "publish_at_utc": "2026-11-19T07:00:00Z", "emote": "smiling",
+              "background": "warm"},
+             {"id": "d", "status": "review", "publish_at_utc": "2026-11-19T10:00:00Z", "emote": "thumbs_up",
+              "background": "deep"}]
+    with (tmp_path / "upload_queue.csv").open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(queue[0]))
+        w.writeheader()
+        w.writerows(queue)
+    before, walls, after = mb.previous_looks([{"id": "b", "date": "2026-11-18", "slot": "8"}])   # 23:00 ET
+    assert before == ["neutral"] and walls == ["cool"] and after == ["smiling", "thumbs_up"]
+    funny = {"id": "b", "emotion": "funny", "fact": "", "title": "", "comment": ""}
+    available = ["aha", "laughing", "neutral", "smiling", "thumbs_up"]
+    assert mb.resolve_emote(funny, available, before, after) == "aha"
+    spare = mb.previous_looks([{"id": "s", "date": "2026-11-19", "slot": ""}])       # no slot yet: the latest
+    assert spare[0] == ["neutral", "smiling", "thumbs_up"] and spare[2] == []
+
+
+def test_the_subscribe_button_pops_in_after_the_hook():
+    """The owner's call 2026-11-18: no button in the first 3 s, where the viewer decides to stay or swipe."""
+    import subscribe_cta as sc
+    cta = mb.cta_for_video({"id": "x", "callouts": "", "comment_emoji": "😂"}, 9.0)
+    assert cta["intro"] == "pop" and cta["start"] == 3.0 and cta["taps"] and all(t >= 3.9 for t in cta["taps"])
+    clip = sc.CTA(cta)
+    assert clip.frame(0.1).getbbox() is None and clip.frame(2.9).getbbox() is None
+    assert clip.frame(4.0).getbbox()

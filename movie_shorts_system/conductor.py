@@ -96,7 +96,7 @@ DAILY = [
     Stage("qc_check", "05:30", "Checker: the final look", ai="checker.qc"),
     Stage("rising_2", "13:00", "Second rising-now check (hot lane)", ("rising_now.py",)),
     Stage("midday", "13:30", "Commentator: the midday note", ai="commentator.midday"),
-    Stage("reslot", "14:20", "Spares cover slots whose video is not ready", fn="reslot"),
+    Stage("reslot", "14:20", "Finished videos and spares cover slots whose video is not ready", fn="reslot"),
     Stage("upload", "14:30", "Schedule every passed video for tomorrow's US slots",
           ("publisher.py", "publish", "--live"), need="live", timeout=3600, repeat=True),
     Stage("wrap", "15:00", "Commentator: the day wrap", ai="commentator.wrap"),
@@ -250,6 +250,51 @@ def reslot(day):
             pl.edit(spare, {"spare": False, "slot": slot}, "conductor", note=f"covers slot {slot}: its video was not ready")
             pl.save(spare)
             moved.append(f"{spare['id']} takes slot {slot}")
+    return moved
+
+
+PULL_LEAD = 45 * 60      # seconds a slot must still be ahead to be taken over (the upload runs right after)
+
+
+def slot_time(day, slot):
+    """When a slot of a US day goes public (UTC): config schedule_us is US Eastern clock time."""
+    hh, mm = map(int, pl.CFG["schedule_us"][int(slot) - 1].split(":"))
+    d = date.fromisoformat(day)
+    return datetime(d.year, d.month, d.day, hh, mm, tzinfo=ZoneInfo("America/New_York")).astimezone(ZoneInfo("UTC"))
+
+
+def pull_forward(day, now=None):
+    """Six a day means six: a finished video planned two or more days ahead takes a slot of `day` whose own video
+    is not ready, and the unfinished video takes its later date and slot, so it gets more time and nothing is
+    lost (2026-11-18: Raiders sat finished on 11-21 while 11-18 had four videos still in the making). A hot pick
+    keeps its day (a trend can't wait), and only slots still far enough ahead to upload are taken. Returns what
+    moved."""
+    import planner
+    now = now or datetime.now(ZoneInfo("UTC"))
+    ready_at = pl.step_index("qc_passed")
+    later = (date.fromisoformat(day) + timedelta(days=2)).isoformat()
+    moved = []
+    with pl.lock():
+        stuck = sorted((c for c in planner.day_cards(day)
+                        if not c.get("spare") and pl.step_index(c["status"]) < ready_at and not pl.is_hot(c)
+                        and str(c["content"].get("slot", "")).isdigit()
+                        and (slot_time(day, c["content"]["slot"]) - now).total_seconds() >= PULL_LEAD),
+                       key=lambda c: slot_time(day, c["content"]["slot"]))
+        donors = sorted((c for c in planner.live_cards()
+                         if c["status"] == "qc_passed" and not c.get("spare")
+                         and (c["content"].get("date") or "") >= later
+                         and str(c["content"].get("slot", "")).isdigit()
+                         and not (c.get("upload") or {}).get("video_id")),
+                        key=lambda c: (c["content"]["date"], int(c["content"]["slot"])))
+        for card, donor in zip(stuck, donors):
+            d_date, d_slot, s_slot = donor["content"]["date"], donor["content"]["slot"], card["content"]["slot"]
+            pl.edit(card, {"date": d_date, "slot": d_slot}, "conductor",
+                    note=f"not ready for {day}; takes {donor['id']}'s place on {d_date} slot {d_slot}")
+            pl.save(card)
+            pl.edit(donor, {"date": day, "slot": s_slot}, "conductor",
+                    note=f"finished early: covers {day} slot {s_slot} for {card['id']}")
+            pl.save(donor)
+            moved.append(f"{donor['id']} moves up to {day} slot {s_slot}; {card['id']} takes {d_date} slot {d_slot}")
     return moved
 
 
@@ -536,7 +581,7 @@ def _in_process(stage, st, today, day):
     st["tries"] += 1
     try:
         if stage.fn == "reslot":
-            moved = reslot(day)
+            moved = pull_forward(today) + reslot(day) + pull_forward(day)    # nearest day first
             detail = "; ".join(moved) or "every slot has its video"
         else:
             gone = cleanup(apply=True)

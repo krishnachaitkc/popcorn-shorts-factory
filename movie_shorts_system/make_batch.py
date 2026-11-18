@@ -508,9 +508,10 @@ def emote_base(name):
     return re.sub(r"_\d+$", "", name)
 
 
-def resolve_emote(row, available, last_emotes):
+def resolve_emote(row, available, last_emotes, next_emotes=()):
     """Pick the presenter clip for a row: the reaction that fits the scene, then one
-    of its takes (so the same reaction does not look identical video after video)."""
+    of its takes (so the same reaction does not look identical video after video).
+    `next_emotes`: the videos that publish right after this one (videos are made out of order)."""
     explicit = (row.get("emote") or "").strip()
     bases = {}
     for name in available:
@@ -535,7 +536,8 @@ def resolve_emote(row, available, last_emotes):
         prefs = [prefs] if isinstance(prefs, str) else list(prefs)
         # Variety: a reaction family seen in the last few videos is skipped for the next one that fits the
         # scene (12 of 20 queued videos laughed, 6 of them the same laugh).
-        recent = {emote_family(e) for e in (last_emotes or [])[-int(CFG.get("emote_spacing", 3)):]}
+        spacing = int(CFG.get("emote_spacing", 3))
+        recent = {emote_family(e) for e in list(last_emotes or [])[-spacing:] + list(next_emotes or [])[:spacing - 1]}
         have = [e for e in prefs if e in bases]
         base = next((e for e in have if emote_family(e) not in recent), None) or             next((e for e in have if emote_family(e) != emote_family((last_emotes or [""])[-1])), None) or             next(iter(have), None)
         if base is None:
@@ -884,12 +886,17 @@ def cta_for_video(row, duration, prev_caption=None):
                              "seed": stable_int(f"celebrate-seed:{row['id']}") % 100000}
     hold = min(2.4, max(1.4, duration * 0.3))
     cycle = 0.55 + hold + 0.8
-    taps, t = [], min(2.6, max(1.2, duration * 0.32)) + rng.uniform(-0.3, 0.3)
+    # `appear_at`: the button pops in after the hook (the owner's call 2026-11-18, 3 s): the first second decides
+    # stay-or-swipe and Memelogyz shows no button at all. Its first tap waits for the pop and the shine.
+    appear = float(base.pop("appear_at", 0) or 0)
+    base.pop("appear_note", None)
+    first = appear + 1.2 if appear else min(2.6, max(1.2, duration * 0.32))
+    taps, t = [], first + rng.uniform(-0.3, 0.3)
     while t + cycle <= duration - 0.2:
         taps.append(round(t, 2))
         t += 5.2 + rng.uniform(-0.4, 0.4)
     base.update(caption=caption, caption_emoji=emoji, taps=taps, hold=round(hold, 2),
-                duration=round(duration, 3), intro="none")
+                duration=round(duration, 3), intro="pop" if appear else "none", start=appear)
     return base
 
 
@@ -1172,12 +1179,15 @@ def make_contact_sheet(rendered):
     return path
 
 
-def previous_looks(rows):
+def previous_looks(rows, after=2):
     """(emotes, backgrounds) of the last four videos in out/upload_queue.csv that publish
-    before this batch does."""
+    before this batch does, and the emotes of the `after` videos that publish right after it.
+    Videos are made out of order (on 2026-11-18 four videos made one at a time all smiled, each
+    checked only against the videos before it). A spare (no slot yet) is checked against the
+    latest videos in the queue, where it will most likely land."""
     queue_path = OUT / "upload_queue.csv"
     if not queue_path.exists():
-        return [], []
+        return [], [], []
     starts = []
     for r in rows:
         if (r.get("status") or "").strip().lower() == "done":
@@ -1186,15 +1196,21 @@ def previous_looks(rows):
             starts.append(publish_at(r))
         except (KeyError, ValueError, IndexError):
             pass
-    if not starts:
-        return [], []
-    ids, first = {r["id"] for r in rows}, min(starts)
+    ids = {r["id"] for r in rows}
     with queue_path.open(newline="", encoding="utf-8") as f:
-        prior = [q for q in csv.DictReader(f)
-                 if q["id"] not in ids and (q.get("publish_at_utc") or "") < first]
-    prior = sorted(prior, key=lambda q: q.get("publish_at_utc") or "")[-4:]
+        queue = sorted((q for q in csv.DictReader(f)
+                        if q["id"] not in ids and (q.get("publish_at_utc") or "")
+                        and (q.get("status") or "").strip().lower() != "rejected"),
+                       key=lambda q: q["publish_at_utc"])
+    starts = [s for s in starts if s]
+    if starts:
+        prior = [q for q in queue if q["publish_at_utc"] < min(starts)][-4:]
+        later = [q for q in queue if q["publish_at_utc"] > max(starts)][:after]
+    else:
+        prior, later = queue[-4:], []
     return ([q["emote"] for q in prior if q.get("emote")],
-            [q["background"] for q in prior if q.get("background")])
+            [q["background"] for q in prior if q.get("background")],
+            [q["emote"] for q in later if q.get("emote")])
 
 
 def measured_lufs(path):
@@ -1293,12 +1309,12 @@ def main():
     rendered = []
     # Start from the looks of the videos already rendered before this batch, so a new
     # day does not open with the previous day's last wall or emote take.
-    last_emotes, last_backgrounds = previous_looks(rows)
+    last_emotes, last_backgrounds, next_emotes = previous_looks(rows)
     for row in rows:
         if (row.get("status") or "").strip().lower() == "done":
             print(f"  skipping {row['id']} (status=done)")
             continue
-        emote = resolve_emote(row, available, last_emotes)
+        emote = resolve_emote(row, available, last_emotes, next_emotes)
         background = resolve_background(row, last_backgrounds)
         prev_caption = rendered[-1]["cta_caption"] if rendered else None
         if args.preview:
