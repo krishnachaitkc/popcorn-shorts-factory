@@ -221,15 +221,17 @@ def build(cid, refresh=False):
     statements = statements_of(card)
     report = {"id": cid, "built_at": pl.now(), "movie": f"{content.get('movie')} ({content.get('year')})",
               "statements": statements, "text_hash": text_hash(statements), "sources": sources, "problems": problems,
-              "warnings": warnings, "given": source_urls(card)}
+              "warnings": warnings, "given": source_urls(card), "highlight": (content.get("highlight") or "").strip()}
     (folder / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     (folder / "task.md").write_text(task_text(report, folder), encoding="utf-8")
     return report
 
 
 def task_text(report, folder):
-    rows = "\n".join(f"- **{s['id']}** ({s['part']}{', must be proven' if s['must_prove'] else ''}): {s['text']}"
-                     for s in report["statements"])
+    point = point_of(report)
+    rows = "\n".join(f"- **{s['id']}** ({s['part']}{', must be proven' if s['must_prove'] else ''}"
+                     f"{', the card' + chr(39) + 's point: prove it by a quote' if point and s['id'] == point['id'] else ''}"
+                     f"): {s['text']}" for s in report["statements"])
     srcs = "\n".join(f"- Source {s['n']}: {s['url']} -> `{folder / s['file']}`" for s in report["sources"])
     example = {"verdict": "pass", "reason": "", "fixable": True, "fix_hint": "", "statements": [
         {"id": "S1", "verdict": "supported", "quotes": [{"source": 1, "text": "exact sentence copied from the source"}]},
@@ -245,10 +247,11 @@ job is only to make sure we say nothing false. For every statement decide:
 - **supported**: copy one or more sentences from a source that prove it, word for word. Copy exactly;
   do not fix spelling or paraphrase. To skip words inside a sentence use "..." . Each quote names its
   source number. One good quote from one source is enough.
-- **shown**: the statement only describes what the viewer sees and hears in the clip itself (who is on
-  screen, what they do, where they are, the line they say). The clip is checked against these words later, so
-  no source has to describe the scene. Never for a number, a rating, a record, the making of the film, a real
-  person's life, or anything that happens off screen: those need a quote.
+- **shown**: the statement only describes what the viewer sees and hears in the clip itself (which character
+  is on screen, what they do, where they are, the line they say). The clip check later answers, for each such
+  sentence, whether the cut really shows it, so no source has to describe the scene. Never for the sentence
+  that holds the card's point, a number, a rating, a record, the making of the film (improvised, a cameo, a
+  stunt, an injury, the script), a real person's life, or anything that happens off screen: those need a quote.
 - **opinion**: our take, the description, or the title's hook words ("FAMOUS", "on the SPOT", "Bro..."),
   whenever they state no new fact beyond the card.
 - **unsupported**: a fact a source does not clearly say, or one you doubt.
@@ -300,6 +303,22 @@ def numbers_in(text):
     return set(re.findall(r"\d+(?:\.\d+)?", re.sub(r"\((?:19|20)\d{2}\)", "", text or "")))
 
 
+# Words that make a sentence about the making of the film or the real world, which no clip can show (review: a
+# false cameo or "his real daughter" must not pass as "shown"). In-story words ("a real dinosaur") stay allowed.
+MAKING_OF = re.compile(r"\b(in real life|real[- ]life|real (name|daughter|son|wife|husband|father|mother|brother|"
+                       r"sister|person|people|footage|blood|injury)|improvi\w*|ad[- ]?lib\w*|unscripted|cameo\w*|"
+                       r"injur\w*|stunt\w*|cgi|practical effects?|rated|rating|casting|cast as|deleted scene|script\w*|"
+                       r"director|directed|behind the scenes|on set|budget|box office|award\w*|oscars?|true story|"
+                       r"based on|record[- ]breaking|world record)\b", re.I)
+
+
+def point_of(report):
+    """The card statement that holds its point: the one with the highlight's words, else the first."""
+    card = [s for s in report["statements"] if s["part"] == "card"]
+    words = norm(report.get("highlight", ""))
+    return next((s for s in card if words and words in norm(s["text"])), card[0] if card else None)
+
+
 def verify(report, answer, folder):
     problems, warnings = list(report.get("problems", [])), []
     texts = {}
@@ -310,6 +329,7 @@ def verify(report, answer, folder):
         return {"verdict": "fail", "problems": ["the answer is not JSON with a statements list"], "warnings": [],
                 "statements": []}
     given = {a.get("id"): a for a in answer["statements"] if isinstance(a, dict)}
+    point = point_of(report)
     unknown = sorted(set(given) - {s["id"] for s in report["statements"]}, key=str)
     if unknown:
         problems.append(f"answer has statements that don't exist: {', '.join(map(str, unknown))}")
@@ -341,6 +361,11 @@ def verify(report, answer, folder):
             problems.append(f"{s['id']} is part of the {s['part']}; it must be proven, not called opinion")
         elif verdict == "shown" and numbers_in(s["text"]):
             problems.append(f"{s['id']}: a number is never just shown on screen; it needs a quote")
+        elif verdict == "shown" and MAKING_OF.search(s["text"]):
+            problems.append(f"{s['id']} is about the making of the film or the real world "
+                            f"(\"{MAKING_OF.search(s['text']).group(0)}\"), not just what the clip shows: it needs a quote")
+        elif verdict == "shown" and point and s["id"] == point["id"]:
+            problems.append(f"{s['id']} holds the card's point: it must be proven by a quote, not left to the clip")
         elif verdict == "supported" and s["must_prove"] and not proven:
             problems.append(f"{s['id']} is marked supported but has no quote found in a source")
         if verdict == "supported" and s["part"] == "card":

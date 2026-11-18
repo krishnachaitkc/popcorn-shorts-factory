@@ -598,11 +598,12 @@ def in_play(card, today, now=None):
     if not day or day >= today:
         return True
     slot = str(content.get("slot") or "")
-    if card.get("spare") or not slot.isdigit():
-        return False
+    now = now or datetime.now(timezone.utc)
     try:
-        return slot_utc(day, slot) > (now or datetime.now(timezone.utc))
-    except (ValueError, IndexError):
+        if card.get("spare") or not slot.isdigit():   # a spare: until its US day's last slot goes by (it can still
+            return max(slot_utc(day, s) for s in range(1, len(CFG["schedule_us"]) + 1)) > now   # cover one)
+        return slot_utc(day, slot) > now
+    except (ValueError, IndexError, KeyError):
         return False
 
 
@@ -631,7 +632,10 @@ def urgency(card):
     day, slot = str(content.get("date") or ""), str(content.get("slot") or "")
     try:
         if day and slot.isdigit() and not card.get("spare"):
-            return (slot_utc(day, slot).timestamp(), card.get("id", ""))
+            t = slot_utc(day, slot).timestamp()
+            if t <= datetime.now(timezone.utc).timestamp():
+                t += 10 ** 9                        # its slot is gone (the cover makes it a spare): last, not first
+            return (t, card.get("id", ""))
         if day:
             return (slot_utc(day, len(CFG.get("schedule_us", [])) or 1).timestamp() + 3600, card.get("id", ""))
     except (ValueError, IndexError):
@@ -914,12 +918,16 @@ UPLOAD_HORIZON_HOURS = 36   # a finished video is uploaded only when it goes out
                             # move up into an earlier gap (first come, first scheduled); once on YouTube it can't
 
 
+UPLOAD_LEAD_SECONDS = 600  # YouTube takes a publish time only ahead of now: a time closer than this is never approved
+
+
 def within_horizon(card, now=None):
     try:
         when = datetime.strptime(publish_time(card), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
     except (ValueError, TypeError):
         return True                                  # (no time to judge by: the uploader's own checks decide)
-    return (when - (now or datetime.now(timezone.utc))).total_seconds() <= UPLOAD_HORIZON_HOURS * 3600
+    ahead = (when - (now or datetime.now(timezone.utc))).total_seconds()
+    return UPLOAD_LEAD_SECONDS < ahead <= UPLOAD_HORIZON_HOURS * 3600   # (a past time was approved forever: review)
 
 
 def queue_approvals(cards, dry_run=False):

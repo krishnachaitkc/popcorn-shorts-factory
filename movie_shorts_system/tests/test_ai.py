@@ -404,7 +404,7 @@ def clip_card(ws, status="clip_ready"):
 
 
 CLIP_PASS = {"sound_ok": True, "shows_moment": True, "pin_true": True, "framing_ok": True, "cut_clean": True,
-             "opens_strong": True, "problems": []}
+             "opens_strong": True, "shown_true": True, "problems": []}
 PIN_OK = {"pin": {"emoji": "🚪", "label": "THE DOOR", "x": 0.4, "y": 0.5, "start": 1.0, "end": 4.0}}
 
 
@@ -486,6 +486,32 @@ def test_a_final_look_failing_only_the_pin_renders_again_without_it(ws):
     c = pl.load(card["id"])
     assert out[0]["result"] == "pin dropped: render again" and c["status"] == "clip_ready"
     assert c["content"]["callouts"] == pl.NO_PIN and ai.clip_ok(c) and not c.get("rescue", {}).get("open")
+
+
+def test_the_hook_is_judged_once_at_the_clip_check(ws, monkeypatch):
+    """Review: 30_iron, 33_dumb and 36_jumanji passed the clip check and were sent back by the final look's hook
+    question after a render. The clip check judges the first second (after the code measured it bright); a "no"
+    at the final look for the same cut is kept as a note, and a cut the clip check never passed still fails."""
+    import qc_sheet
+    monkeypatch.setattr(qc_sheet, "apply", lambda cid, by="checker": (pl.load(cid), {
+        "outcome": "passed" if json.loads((pl.PIPE / "qc" / cid / "answer.json").read_text(encoding="utf-8"))
+        ["verdict"] == "pass" else "fix"}))
+    card = clip_card(ws)
+    c = pl.load(card["id"])
+    c["status"] = "rendered"
+    pl.save(c)
+    folder = pl.PIPE / "qc" / card["id"]
+    folder.mkdir(parents=True)
+    (folder / "report.json").write_text(json.dumps({"built_at": pl.now()}), encoding="utf-8")
+    (folder / "sheet.jpg").write_bytes(b"jpg")
+    (folder / "task.md").write_text("# Final look", encoding="utf-8")
+    hook_no = {"verdict": "fail", "answers": {**{k: True for k in qc_sheet.QUESTIONS}, "first_frame_hooks": False},
+               "problems": ["the 1 s frame is a dim wide shot"], "fix": "clip", "fix_hint": "", "fixable": True}
+    assert ai.checker_qc(engine_fn=fake(hook_no))[0]["result"] == "fix"          # never passed at the clip check
+    ai.stamp_opening_ok(pl.load(card["id"]))
+    assert ai.checker_qc(engine_fn=fake(hook_no))[0]["result"] == "passed"       # passed there: a note here
+    saved = json.loads((folder / "answer.json").read_text(encoding="utf-8"))
+    assert saved["verdict"] == "pass" and saved["notes"]
 
 
 def test_the_clip_step_picks_cuts_then_pins_on_the_cut(ws, no_media):
@@ -863,6 +889,22 @@ def test_a_clip_check_fails_a_cut_that_does_not_open_strong(ws, no_media):
     card = clip_card(ws)
     out = ai.checker_clip(engine_fn=fake({**CLIP_PASS, "opens_strong": False,
                                           "problems": ["opens on an empty dark hallway"]}))
+    assert out[0]["result"] == "fix" and pl.load(card["id"])["status"] == "fact_checked"
+
+
+def test_the_clip_check_confirms_each_sentence_the_fact_check_left_to_the_clip(ws, no_media):
+    """Review: a "shown" sentence needs no source, so the clip check must say whether the cut really shows it."""
+    card = clip_card(ws)
+    c = pl.load(card["id"])
+    c["checks"]["facts"] = {"verdict": "pass", "statements": [
+        {"id": "S1", "verdict": "supported", "text": "Nicholson improvised the line."},
+        {"id": "S2", "verdict": "shown", "text": "Jack breaks the door with an axe."}]}
+    pl.save(c)
+    calls = []
+    out = ai.checker_clip(engine_fn=fake({**CLIP_PASS, "shown_true": False,
+                                          "problems": ["there is no axe in the cut"]}, calls))
+    assert "Jack breaks the door with an axe." in calls[0]["prompt"]
+    assert "Nicholson improvised" not in calls[0]["prompt"].split("shown_true")[1]   # only the shown ones
     assert out[0]["result"] == "fix" and pl.load(card["id"])["status"] == "fact_checked"
 
 

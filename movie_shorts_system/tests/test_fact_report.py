@@ -63,18 +63,30 @@ def test_what_the_clip_shows_needs_no_source_but_the_card_still_needs_one_quote(
     """2026-11-18: 31_end, written about the moment its own clip shows, was sent back because no article says
     when the f-word lands. The clip check proves what is on screen; the sources prove the rest."""
     report = fr.build(ws)
-    shown = json.loads(json.dumps(GOOD))
-    shown["statements"][0] = {"id": "S1", "verdict": "shown", "note": "Indy shoots the swordsman on screen"}
-    assert fr.verify(report, shown, fr.FACTS / ws)["verdict"] == "pass"           # S2 is proven by a quote
     numbers = json.loads(json.dumps(GOOD))
     numbers["statements"][1] = {"id": "S2", "verdict": "shown"}                    # "ran 3 pages": not on screen
     out = fr.verify(report, numbers, fr.FACTS / ws)
     assert out["verdict"] == "fail" and any("never just shown" in p for p in out["problems"])
-    nothing = json.loads(json.dumps(GOOD))
-    nothing["statements"][0] = {"id": "S1", "verdict": "shown"}
-    nothing["statements"][1] = {"id": "S2", "verdict": "unsupported"}
-    out = fr.verify(report, nothing, fr.FACTS / ws)
-    assert out["verdict"] == "fail" and "the fact card is not proven by a quote from any source" in out["problems"]
+    point = json.loads(json.dumps(GOOD))
+    point["statements"][0] = {"id": "S1", "verdict": "shown"}                      # the dysentery: the card's point
+    out = fr.verify(report, point, fr.FACTS / ws)
+    assert out["verdict"] == "fail" and any("holds the card's point" in p for p in out["problems"])
+
+    card = pl.load(ws)
+    pl.edit(card, {"fact": "In Raiders of the Lost Ark (1981), Indy shoots the swordsman because Harrison Ford had "
+                           "dysentery. Indy just sighs and pulls his gun."}, "maker")
+    pl.save(card)
+    report = fr.build(ws)
+    shown = json.loads(json.dumps(GOOD))
+    shown["statements"][1] = {"id": "S2", "verdict": "shown", "note": "what the clip shows"}
+    assert fr.verify(report, shown, fr.FACTS / ws)["verdict"] == "pass"
+    made = json.loads(json.dumps(shown))
+    card = pl.load(ws)
+    pl.edit(card, {"fact": "In Raiders of the Lost Ark (1981), Indy shoots the swordsman because Harrison Ford had "
+                           "dysentery. Ford improvised the shot on the day."}, "maker")
+    pl.save(card)
+    out = fr.verify(fr.build(ws), made, fr.FACTS / ws)
+    assert out["verdict"] == "fail" and any("making of the film" in p for p in out["problems"])
 
 
 def answer(cid, data):

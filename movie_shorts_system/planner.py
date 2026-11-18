@@ -212,12 +212,13 @@ def trend_share(per_day):
     return round(mix.get("trend", 0) * per_day / total) if total else 0
 
 
-def plan(day, per_day=None, spares=None, dry_run=False, kinds=None):
+def plan(day, per_day=None, spares=None, dry_run=False, kinds=None, only_slots=None):
     """Start the day's missing cards. Returns (created [(card or lead, slot, spare)], notes).
 
     kinds: only these kinds of pick, e.g. ("proven", "experiment") two days ahead, which leaves the day's trend
     share of slots open. The open slots take what the day's whole mix still lacks, so the trends follow the
-    next morning (or, with no real trend, experiments)."""
+    next morning (or, with no real trend, experiments). only_slots: fill only these open slots (a refill
+    during the day: the slots still far enough ahead to make a video for)."""
     Date.fromisoformat(day)
     per_day = int(per_day or per_day_for(day))
     spares = int(PLAN.get("spares", 2) if spares is None else spares)
@@ -230,6 +231,8 @@ def plan(day, per_day=None, spares=None, dry_run=False, kinds=None):
     have = {k: sum(1 for c in slotted if c["content"].get("slot_type") == k) for k in KINDS}
     if "trend" not in kinds:                 # the day's trend slots wait for the morning before it
         open_slots = open_slots[:max(0, len(open_slots) - max(0, trend_share(per_day) - have["trend"]))]
+    if only_slots is not None:
+        open_slots = [s for s in open_slots if s in {int(x) for x in only_slots}]
     need_spares = max(0, spares - sum(1 for c in existing if c.get("spare")))
     notes = []
     if not open_slots and not need_spares:

@@ -577,8 +577,8 @@ def call(role, task, prompt, schema, tools=(), setting=None, engine_fn=None, tim
                 run["step"] = task
                 _save(TRAP_RUN, run)
         line = json.dumps({"at": pl.now(), "role": role, "task": task, **setting, "ok": ok,
-                           "seconds": round(time.time() - t0, 1), "cost": round(cost, 4), "error": err[:200]},
-                          ensure_ascii=False) + "\n"
+                           "seconds": round(time.time() - t0, 1), "cost": round(cost, 4), "error": err[:200],
+                           "card": WORKING_ON["id"]}, ensure_ascii=False) + "\n"
         try:                                     # workers run side by side: one line at a time
             with pl.lock(timeout=30, path=CALLS.with_suffix(".lock")):
                 with open(CALLS, "a", encoding="utf-8") as f:
@@ -721,6 +721,9 @@ def _take(path, token):
     return False
 
 
+WORKING_ON = {"id": ""}   # the video the task is on now, for the call log
+
+
 def claimed(task, cards, still):
     """The videos of a task, each taken by one worker of the round: the conductor runs up to three workers of the
     same task side by side (the owner's call, 2026-11-18: same Maker, same Checker, same rules, more videos at
@@ -735,7 +738,11 @@ def claimed(task, cards, still):
         except pl.CardError:
             continue
         if still(fresh):
-            yield fresh
+            WORKING_ON["id"] = fresh["id"]      # each call is logged with its video (AI calls per finished video)
+            try:
+                yield fresh
+            finally:
+                WORKING_ON["id"] = ""
 
 
 def _in(status):
@@ -821,8 +828,18 @@ def checker_qc(only=None, engine_fn=None):
             note_try("checker.qc", card, False, str(e))
             done.append({"id": card["id"], "result": "error", "why": str(e)})
             continue
-        _save(folder / "answer.json", answer)
         fails = sorted(k for k, v in (answer.get("answers") or {}).items() if v is False)
+        if "first_frame_hooks" in fails and opening_passed(card):
+            # The hook is judged once (review): the clip check passed this exact cut's first second, after the code
+            # measured it bright, so a "no" here only notes it. Judged twice by the same model, 30_iron, 33_dumb and
+            # 36_jumanji were sent back after their renders on a coin flip.
+            fails.remove("first_frame_hooks")
+            answer["answers"]["first_frame_hooks"] = True
+            answer["notes"] = list(answer.get("notes") or []) + [
+                "first_frame_hooks: no here, but the clip check passed this cut's opening: kept as a note"]
+            if not fails and answer.get("verdict") == "fail":
+                answer["verdict"], answer["problems"] = "pass", []
+        _save(folder / "answer.json", answer)
         if answer.get("verdict") == "fail" and fails == ["pin_ok"]:
             with pl.lock():                    # only the pin wrong: dropped and rendered again, no fix round
                 card2 = pl.load(card["id"])
@@ -1274,8 +1291,9 @@ If the main fact itself is false and no provable angle on the same moment exists
 CLIP_SEARCHES = 2      # new searches for one wording of the card; then the Maker re-angles it (a fix round)
 CLIP_CHECK_SCHEMA = OBJ({"sound_ok": S("boolean"), "shows_moment": S("boolean"), "pin_true": S("boolean"),
                          "framing_ok": S("boolean"), "cut_clean": S("boolean"), "opens_strong": S("boolean"),
-                         "problems": {"type": "array", "items": S()}, "hint": S()},
-                        ["sound_ok", "shows_moment", "pin_true", "framing_ok", "cut_clean", "opens_strong", "problems"])
+                         "shown_true": S("boolean"), "problems": {"type": "array", "items": S()}, "hint": S()},
+                        ["sound_ok", "shows_moment", "pin_true", "framing_ok", "cut_clean", "opens_strong", "shown_true",
+                         "problems"])
 # (opens_strong is required: left out, a dim opening passed here and the final look sent it back after a render,
 # 2026-11-18: 33_dumb, 30_iron)
 
@@ -1329,6 +1347,33 @@ The clip plays with its own sound, so what is heard must be the film itself and 
 - Never start or end while a word is being said or sung. Aim for 9 s (8-10); run longer (up to 14 s) only when a
   song line or a joke needs it to finish. The heard lines' times are seconds of that upload.
 """
+
+
+def _opening_key(card):
+    """The cut itself (footage, length, the clip file), not its pin: dropping a pin leaves the opening as it was."""
+    c = card["content"]
+    path = pl.resolve_file(c["clip_path"]) if c.get("clip_path") else None
+    stamp = f"{path.stat().st_size}:{int(path.stat().st_mtime)}" if path and path.exists() else ""
+    return hashlib.sha1(f"{c.get('clip_source')}|{c.get('duration')}|{stamp}".encode()).hexdigest()[:16]
+
+
+def stamp_opening_ok(card):
+    """The clip check passed this cut's first second (opens_strong), after the code measured it bright enough."""
+    with pl.lock(timeout=60, path=STATE_DIR / "clip_checks.lock"):
+        data = _json(STATE_DIR / "openings_ok.json", {})
+        data[card["id"]] = _opening_key(card)
+        _save(STATE_DIR / "openings_ok.json", data)
+
+
+def opening_passed(card):
+    return _json(STATE_DIR / "openings_ok.json", {}).get(card["id"]) == _opening_key(card)
+
+
+def shown_sentences(card):
+    """The card's sentences the fact check left to the clip ("shown": they only say what the clip shows), for the
+    clip check to confirm one by one (review: nothing else checks them)."""
+    facts = (card.get("checks") or {}).get("facts") or {}
+    return [s.get("text", "") for s in facts.get("statements") or [] if s.get("verdict") == "shown" and s.get("text")]
 
 
 def stamp_clip_ok(card):
@@ -1600,6 +1645,9 @@ def checker_clip(only=None, engine_fn=None):
         pins = "; ".join(f"{p.get('emoji', '')} \"{p.get('label', '')}\" from {p.get('start')} to {p.get('end')} s"
                          for p in calls) or "none: this video has no pin on purpose, so answer `pin_true` true"
         scene = pl.scene_of(ct)
+        shown = shown_sentences(card)
+        shown_text = ("\n".join(f"  - {s}" for s in shown) if shown else
+                      "  (none: answer `shown_true` true)")
         ref = _json(folder / "reference.json", None) if pl.uses_reference(card) else None
         ref_line = (f"The proven Short this video copies, a frame every 0.5 s: `{folder / ref['sheet']}`: the cut "
                     f"should be that same moment.\n" if ref and ref.get("sheet") else "")
@@ -1632,6 +1680,9 @@ The moment it is about: {scene.strip() or 'see the card'}
 - `opens_strong`: does its FIRST frame already show a face or the action filling the clip, bright enough on a
   phone, so a scrolling viewer stops? False for a dark or wide establishing shot, an empty room, a title card, or
   a set-up before anything happens. (Our close-up opening held 39% of viewers; the dark wide ones held 3%.)
+- `shown_true`: the fact check left these sentences of the card to you, because they only say what the clip
+  shows. Is EVERY one of them true of this cut (that character, doing that, saying that)? False if any is not.
+{shown_text}
 - `problems`: what is wrong, in plain words; `hint`: how to fix it (what to look for instead). A cut is 6 to 14
   seconds (9 is best): never ask for a longer one; when the moment needs more, say which part to keep.
 """ + NO_FILE + refused_before("checker.clip", card))
@@ -1643,14 +1694,16 @@ The moment it is about: {scene.strip() or 'see the card'}
             continue
         note_try("checker.clip", card, True)
         verdict = [answer[k] for k in ("sound_ok", "shows_moment", "pin_true", "framing_ok", "cut_clean",
-                                       "opens_strong")]
+                                       "opens_strong", "shown_true")]
+        if answer["opens_strong"]:
+            stamp_opening_ok(card)             # the hook is judged here, once (the final look only notes it)
         if all(verdict):
             stamp_clip_ok(card)
             done.append({"id": card["id"], "result": "clip passed"})
             continue
         problems = list(answer.get("problems") or []) or ["the cut or its pin is not right"]
         if answer["sound_ok"] and answer["shows_moment"] and answer["framing_ok"] and answer["cut_clean"] and \
-                answer["opens_strong"]:
+                answer["opens_strong"] and answer["shown_true"]:
             with pl.lock():                    # only the pin wrong: the clip passed, the pin goes
                 card2 = pl.load(card["id"])
                 drop_pin(card2, "the clip check: " + "; ".join(problems)[:200], passed=True)

@@ -412,7 +412,8 @@ def test_a_video_is_worked_on_until_its_slot_not_until_midnight_in_india(ws):
     before = datetime.fromisoformat("2026-11-19T03:00:00+00:00")                 # 08:30 IST: the slot is ahead
     after = datetime.fromisoformat("2026-11-19T04:30:00+00:00")                  # 10:00 IST: it has gone
     assert pl.in_play(late, "2026-11-19", now=before) and not pl.in_play(late, "2026-11-19", now=after)
-    assert not pl.in_play(spare, "2026-11-19", now=before)                       # a spare has no slot to wait for
+    assert pl.in_play(spare, "2026-11-19", now=before)          # a spare until its US day's last slot: it may cover it
+    assert not pl.in_play(spare, "2026-11-19", now=after)
     assert pl.in_play(late, "2026-11-18", now=after)                             # on its own day it always is
     assert cd.slot_time("2026-11-18", "8") == datetime.fromisoformat("2026-11-19T04:00:00+00:00")
 
@@ -672,12 +673,77 @@ def test_a_dropped_videos_slot_is_refilled_by_a_spare_or_a_new_pick(ws, monkeypa
     moved = cd.refill("2026-12-01")
     assert pl.load(spare["id"])["content"]["slot"] == "8" and "takes 2026-12-01's free slot 8" in moved[0]
     made = []
-    monkeypatch.setattr(planner, "plan", lambda day, per_day=None, spares=None: (made.append(day) or ([], [])))
+    monkeypatch.setattr(planner, "plan", lambda day, per_day=None, spares=None, only_slots=None:
+                        (made.append((day, only_slots)) or ([], [])))
     gone = pl.load(spare["id"])
     pl.reject(gone, "checker", "dropped")
     pl.save(gone)
     cd.refill("2026-12-01")
-    assert made == ["2026-12-01"]                                     # no spare left: a new pick is started
+    assert made == [("2026-12-01", [8])]                              # no spare left: a new pick is started
+
+
+def test_a_refill_plans_only_the_slots_there_is_still_time_for(ws, monkeypatch):
+    """Review: with slot 8 free 17 h ahead and slot 1 free but already past, refill started two picks, and the one
+    for the dead slot went first."""
+    import planner
+    for slot in ("2", "3", "6", "7"):
+        make_card(f"Film {slot}", status="fact_checked", date="2026-12-01", slot=slot)
+    made = []
+    monkeypatch.setattr(planner, "plan", lambda day, per_day=None, spares=None, only_slots=None:
+                        (made.append(only_slots) or ([], [])))
+    cd.refill("2026-12-01", now=datetime.fromisoformat("2026-12-01T11:00:00+00:00"))   # 06:00 ET: slot 1 is gone
+    assert made == [[8]]
+
+
+def test_a_slot_move_never_hides_a_fix_the_maker_owes(ws):
+    """Review N1: refill promoted 33_dumb 43 s after the final look sent it back; the fix was skipped and the same
+    render was judged again."""
+    card = make_card("Dumb and Dumber", status="clip_ready", fix_wait=True, spare=True)
+    pl.edit(card, {"spare": False, "slot": "8"}, "planner", note="promoted: its slot was free")
+    pl.save(card)
+    assert cd.waiting_for_fix(pl.load(card["id"]))
+    c = pl.load(card["id"])
+    pl.log(c, "maker", "fixed", "a new opening")
+    pl.save(c)
+    assert not cd.waiting_for_fix(pl.load(card["id"]))
+
+
+def test_a_video_that_missed_its_slot_becomes_a_spare_and_goes_last(ws):
+    """Review N3: an unfinished video whose slot went by stayed first in line all day, and once finished it was
+    approved for a time in the past, which the uploader refused on every run."""
+    now = datetime.fromisoformat("2026-12-01T12:00:00+00:00")                   # 07:00 ET
+    gone = make_card("Missed", status="clip_ready", date="2026-12-01", slot="1")   # 02:00 ET
+    ahead = make_card("Ahead", status="clip_ready", date="2026-12-01", slot="7")   # 20:00 ET
+    aired = make_card("Aired", status="scheduled", date="2026-12-01", slot="2")    # on YouTube: left alone
+    moved = cd.expire("2026-12-01", now=now)
+    c = pl.load(gone["id"])
+    assert c.get("spare") and c["content"]["slot"] == "" and c["content"]["date"] == "2026-12-01"
+    assert moved == [f"{gone['id']} missed 2026-12-01 slot 1: now a spare"]
+    assert not pl.load(ahead["id"]).get("spare") and pl.load(aired["id"])["content"]["slot"] == "2"
+
+
+def test_a_past_slot_is_worked_last_and_never_approved_for_upload(ws):
+    from datetime import timedelta, timezone
+    now = datetime.now(timezone.utc)
+    past = make_card("Past", status="clip_ready", date=(now - timedelta(days=1)).date().isoformat(), slot="1")
+    soon = make_card("Soon", status="clip_ready", date=(now + timedelta(days=1)).date().isoformat(), slot="8")
+    assert sorted([past, soon], key=pl.urgency)[0]["id"] == soon["id"]
+    card = pl.load(past["id"])
+    assert not pl.within_horizon(card, now=now)                                  # its time is gone
+    assert not pl.within_horizon(card, now=pl.slot_utc(card["content"]["date"], "1") - timedelta(minutes=5))
+    assert pl.within_horizon(card, now=pl.slot_utc(card["content"]["date"], "1") - timedelta(hours=2))
+
+
+def test_production_runs_in_the_night_runs_too(ws, monkeypatch):
+    """Review N2: every production step started at 05:30, so the runs from 00:30 to 04:30 India time, when a US
+    day's last slots go public, only uploaded."""
+    monkeypatch.setattr(cd, "ai_ready", lambda: True)
+    make_card("Alien", status="drafted")
+    fake = Fake()
+    cd.run("daily", now=at("00:35"), runner=fake, health_check=False)
+    assert any(c.startswith("ai.py maker.write") for c in fake.calls)
+    assert f"fact_report.py build {pl.all_cards()[0]['id']}" in fake.calls
+    assert not any(c.startswith("trend_miner.py") for c in fake.calls)          # the morning's finders still wait
 
 
 def test_a_card_written_again_from_its_clips_is_not_searched_again(ws):

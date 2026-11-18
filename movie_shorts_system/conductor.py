@@ -71,6 +71,8 @@ class Stage:
     every_round: bool = False   # runs at every production round, whatever it did before (the cover)
 
 
+NIGHT = "00:00"   # production, the live check and the cover run in every hourly run, night too: a US day's last
+#                  slots go public at 00:30-09:30 India time, and a run from 00:30 on did nothing but upload (review)
 DAILY = [
     Stage("numbers", "05:30", "Yesterday's numbers from YouTube", ("metrics_pull.py", "pull"), need="uploads"),
     Stage("vidiq", "05:30", "vidIQ breakout sweep, when the credits allow", ("vidiq_sweep.py", "run"), timeout=900),
@@ -83,28 +85,28 @@ DAILY = [
     Stage("plan_ahead", "05:30", "The day after tomorrow's proven and experiment picks + 2 spares: a day more to make them",
           ("planner.py", "plan", "--date", "{ahead}", "--kinds", "proven,experiment")),
     Stage("pick_review", "05:30", "Maker: morning pick review", ai="maker.pick_review"),
-    Stage("clips_first", "05:30", "Clip finder before writing: the film's clips, what is seen and heard in them",
+    Stage("clips_first", NIGHT, "Clip finder before writing: the film's clips, what is seen and heard in them",
           ("clip_finder.py", "find", "{id}"), per_card="idea", timeout=2400),   # (new picks: pl.clips_first)
-    Stage("write", "05:30", "Maker: fact card, title, take, series, two sources", ai="maker.write"),
+    Stage("write", NIGHT, "Maker: fact card, title, take, series, two sources", ai="maker.write"),
     Stage("brief", "05:30", "Commentator: the morning brief", ai="commentator.brief"),
-    Stage("fixes", "05:30", "Maker: fix what a gate sent back", ai="maker.fix"),
-    Stage("fact_report", "05:30", "Fact report: both sources' text + the statements",
+    Stage("fixes", NIGHT, "Maker: fix what a gate sent back", ai="maker.fix"),
+    Stage("fact_report", NIGHT, "Fact report: both sources' text + the statements",
           ("fact_report.py", "build", "{id}"), per_card="drafted", timeout=600),
-    Stage("fact_check", "05:30", "Checker: prove every statement by quote", ai="checker.facts"),
-    Stage("clips", "05:30", "Clip finder: official clips + frame sheets",
+    Stage("fact_check", NIGHT, "Checker: prove every statement by quote", ai="checker.facts"),
+    Stage("clips", NIGHT, "Clip finder: official clips + frame sheets",
           ("clip_finder.py", "find", "{id}"), per_card="fact_checked", timeout=2400),   # (it hears them too)
-    Stage("clip_pick", "05:30", "Maker: the moment, the emoji pin and its label", ai="maker.clip"),
-    Stage("clip_check", "05:30", "Checker: the cut shows the moment and the pin is true", ai="checker.clip"),
-    Stage("render", "05:30", "Render + preflight", ("renderer.py", "{id}"), per_card="clip_ready", timeout=2400),
-    Stage("qc_sheet", "05:30", "Final-look sheet (phone view)", ("qc_sheet.py", "build", "{id}"),
+    Stage("clip_pick", NIGHT, "Maker: the moment, the emoji pin and its label", ai="maker.clip"),
+    Stage("clip_check", NIGHT, "Checker: the cut shows the moment and the pin is true", ai="checker.clip"),
+    Stage("render", NIGHT, "Render + preflight", ("renderer.py", "{id}"), per_card="clip_ready", timeout=2400),
+    Stage("qc_sheet", NIGHT, "Final-look sheet (phone view)", ("qc_sheet.py", "build", "{id}"),
           per_card="rendered", timeout=600),
-    Stage("qc_check", "05:30", "Checker: the final look", ai="checker.qc"),
+    Stage("qc_check", NIGHT, "Checker: the final look", ai="checker.qc"),
     Stage("rising_2", "13:00", "Second rising-now check (hot lane)", ("rising_now.py",)),
     Stage("midday", "13:30", "Commentator: the midday note", ai="commentator.midday"),
     Stage("reslot", "14:20", "Finished videos and spares cover slots whose video is not ready", fn="reslot"),
-    Stage("live", "05:30", "Every round: a scheduled video whose time has passed is read back from YouTube as live",
+    Stage("live", NIGHT, "Every round: a scheduled video whose time has passed is read back from YouTube as live",
           ("metrics_pull.py", "live"), need="uploads", timeout=300, every_round=True),
-    Stage("cover", "05:30", "Every round: a finished spare takes a slot that is empty or whose video is late",
+    Stage("cover", NIGHT, "Every round: a finished spare takes a slot that is empty or whose video is late",
           fn="cover", every_round=True),
     Stage("upload", "14:30", "Schedule every passed video for tomorrow's US slots",
           ("publisher.py", "publish", "--live"), need="live", timeout=3600, repeat=True),
@@ -213,10 +215,16 @@ def tail(text, n=300):
 # ---------------------------------------------------------------- job cards
 
 def waiting_for_fix(card):
-    """Sent back by a gate and not touched since: the Maker's fix comes first."""
-    rescue = card.get("rescue") or {}
-    hist = card.get("history") or []
-    return bool(rescue.get("open")) and bool(hist) and hist[-1].get("event") == "sent back for a fix"
+    """Sent back by a gate and not touched since: the Maker's fix comes first. A slot or date move by the planner
+    or the conductor is not a fix (2026-11-18: refill promoted 33_dumb 43 s after the final look sent it back, the
+    fix was skipped, and the same render was judged again)."""
+    if not (card.get("rescue") or {}).get("open"):
+        return False
+    for h in reversed(card.get("history") or []):
+        if h.get("event") == "edit" and h.get("by") in ("planner", "conductor"):
+            continue
+        return h.get("event") == "sent back for a fix"
+    return False
 
 
 def cards_in(status, today):
@@ -332,11 +340,37 @@ def refill(day, now=None):
     free = [s for s in planner.slots_for(per_day) if s not in filled][:max(0, per_day - len(filled))]
     ahead = [s for s in free if (slot_time(day, s) - now).total_seconds() >= REFILL_HOURS * 3600]
     if ahead:
-        try:
-            made, _ = planner.plan(day, per_day=per_day, spares=0)
+        try:                                              # only the slots there is time for (a pick for a slot
+            made, _ = planner.plan(day, per_day=per_day, spares=0, only_slots=ahead)   # already past is waste)
             moved += [f"{c['id']} {c['content']['movie']} started for {day}'s free slot {slot}" for c, slot, _ in made]
         except pl.CardError as e:                         # (no lead pool: the morning's plan stage says so)
             moved.append(f"{day}: a free slot could not be planned ({e})")
+    return moved
+
+
+def expire(today, now=None):
+    """A video whose slot went by before it was on YouTube becomes a spare of the US day `today`: it is no longer
+    worked first for a slot that is gone, never approved for a time in the past (the uploader refused it on every
+    run), and once finished it takes a later gap like any finished spare (review, 2026-11-18). Returns what moved."""
+    now = now or datetime.now(ZoneInfo("UTC"))
+    on_youtube = pl.step_index("scheduled")
+    moved = []
+    with pl.lock():
+        for c in pl.all_cards():
+            ct = c.get("content") or {}
+            day, slot = str(ct.get("date") or ""), str(ct.get("slot") or "")
+            if c["status"] == pl.REJECTED or c.get("spare") or not day or not slot.isdigit() \
+                    or pl.step_index(c["status"]) >= on_youtube or (c.get("upload") or {}).get("video_id"):
+                continue
+            try:
+                if slot_time(day, slot) > now:
+                    continue
+            except (ValueError, IndexError):
+                continue
+            pl.edit(c, {"date": max(day, today), "slot": "", "spare": True}, "conductor",
+                    note=f"its slot ({day} slot {slot}) went by before it was on YouTube: a spare for a later gap")
+            pl.save(c)
+            moved.append(f"{c['id']} missed {day} slot {slot}: now a spare")
     return moved
 
 
@@ -862,7 +896,8 @@ def _in_process(stage, st, today, day):
             moved = pull_forward(us0) + reslot(us1) + pull_forward(us1)    # nearest day first
             detail = "; ".join(moved) or "every slot has its video"
         elif stage.fn == "cover":                              # first come, first scheduled; then the spares
-            moved = pull_forward(us0) + pull_forward(us1) + cover(us0, us1) + refill(us0) + refill(us1)
+            moved = (expire(us0) + pull_forward(us0) + pull_forward(us1) + cover(us0, us1) + refill(us0)
+                     + refill(us1))
             detail = "; ".join(moved) or "no slot needs a spare"
         else:
             gone = cleanup(apply=True)
