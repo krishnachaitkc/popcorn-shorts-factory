@@ -812,6 +812,10 @@ def checker_facts(only=None, engine_fn=None):
     return done
 
 
+# What the full-screen look's crop and hook can get wrong; anything else is the video's, in either look.
+FULL_LOOK_FAILS = {"first_frame_hooks", "framed_ok", "text_readable", "nothing_hidden"}
+
+
 def checker_qc(only=None, engine_fn=None):
     import qc_sheet
     done = []
@@ -834,7 +838,8 @@ def checker_qc(only=None, engine_fn=None):
             done.append({"id": card["id"], "result": "error", "why": str(e)})
             continue
         fails = sorted(k for k, v in (answer.get("answers") or {}).items() if v is False)
-        if "first_frame_hooks" in fails and opening_passed(card):
+        if "first_frame_hooks" in fails and opening_passed(card) and pl.look_rendered(card) == "classic":
+            # (the full-screen look crops the opening anew, so its first frame is judged here, on the render)
             # The hook is judged once (review): the clip check passed this exact cut's first second, after the code
             # measured it bright, so a "no" here only notes it. Judged twice by the same model, 30_iron, 33_dumb and
             # 36_jumanji were sent back after their renders on a coin flip.
@@ -845,6 +850,20 @@ def checker_qc(only=None, engine_fn=None):
             if not fails and answer.get("verdict") == "fail":
                 answer["verdict"], answer["problems"] = "pass", []
         _save(folder / "answer.json", answer)
+        if answer.get("verdict") == "fail" and fails and set(fails) <= FULL_LOOK_FAILS                 and pl.look_rendered(card) == "full":
+            with pl.lock():                    # the full-screen test never costs a video its slot: a crop the
+                card2 = pl.load(card["id"])    # final look turns down renders again in the classic look
+                if card2["status"] == "rendered":
+                    passed = clip_ok(card2)
+                    pl.edit(card2, {"look": "classic"}, "maker",
+                            note=("the full-screen look failed the final look (" + ", ".join(fails) + "): "
+                                  + "; ".join(answer.get("problems") or [])[:160] + "; rendered again classic")[:300])
+                    if passed:
+                        stamp_clip_ok(card2)
+                    pl.save(card2)
+            note_try("checker.qc", card, True)
+            done.append({"id": card["id"], "result": "full look failed: classic again"})
+            continue
         if answer.get("verdict") == "fail" and fails == ["pin_ok"]:
             with pl.lock():                    # only the pin wrong: dropped and rendered again, no fix round
                 card2 = pl.load(card["id"])

@@ -53,6 +53,7 @@ def render(cid, make=run_make_batch, check=run_preflight):
             return {"id": cid, "result": "skipped", "why": f"it is {card['status']}, not clip_ready"}
         pl.merge()
         version = len(card["history"])
+        look = pl.look_of(card["content"])           # (make_batch decides from the same row, merged just now)
     code, output = make(cid)
     mp4 = ROOT / "out" / f"{cid}.mp4"
     refused = next((ln.strip() for ln in (output or "").splitlines()
@@ -71,8 +72,8 @@ def render(cid, make=run_make_batch, check=run_preflight):
         card = pl.load(cid)
         if card["status"] != "clip_ready" or len(card["history"]) != version:
             return {"id": cid, "result": "stale", "why": "the card changed while it rendered; it renders again"}
-        pl.record(card, "render", {"file": f"out/{cid}.mp4", "size_mb": round(mp4.stat().st_size / 1e6, 2)},
-                  "renderer")
+        pl.record(card, "render", {"file": f"out/{cid}.mp4", "size_mb": round(mp4.stat().st_size / 1e6, 2),
+                                   "look": look}, "renderer")
         pl.record(card, "preflight", pre, "renderer")
         if pre["passed"]:
             pl.advance(card, "rendered", "renderer", note="; ".join(pre["warnings"][:3]))

@@ -58,6 +58,25 @@ def norm(s):
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
 
+PLAIN_WORDS = {"bond", "alien", "furious", "creed", "scream", "frozen", "halloween", "joker", "rocky", "wicked",
+               "titanic", "predator", "avatar", "inside out", "the flash", "thor", "hulk", "dune"}
+
+
+def big_bonus(film, idea="", cfg=None):
+    """The owner's lean toward films people already want (2026-11-19): config big_films.bonus when the film's
+    name holds one of big_films.names as whole words ("Spider-Man: No Way Home" holds "Spider-Man"). A lead with
+    no film is matched on its idea text, but only on names that are not also everyday words ("he was furious")."""
+    cfg = CFG.get("big_films", {}) if cfg is None else cfg
+    names = [n for n in (norm(x) for x in cfg.get("names", [])) if n]
+    if norm(film):
+        key = f" {norm(film)} "
+    else:
+        key, names = f" {norm(idea)} ", [n for n in names if n not in PLAIN_WORDS]
+    if not key.strip():
+        return 0.0
+    return float(cfg.get("bonus", 0) or 0) if any(f" {n} " in key for n in names) else 0.0
+
+
 def film_from_title(title):
     for rx in FILM_IN_TITLE:
         m = rx.search(title or "")
@@ -249,7 +268,7 @@ def main():
         bonus = min(30, 0.25 * sum(others))          # other sources agreeing on this film
         fresh = 0.5 if key and key in recent else 1.0
         l["sources_agreeing"] = 1 + len(others)
-        l["score"] = round((l["demand"] * w + bonus) * fresh, 1)
+        l["score"] = round((l["demand"] * w + bonus + big_bonus(l["film"], l.get("idea", ""))) * fresh, 1)
         l["covered_recently"] = "yes" if fresh < 1 else ""
 
     leads.sort(key=lambda l: -l["score"])

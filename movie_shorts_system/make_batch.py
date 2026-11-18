@@ -925,6 +925,9 @@ def render(row, emote, background, available, preset_name=None, out_dir=None, st
     """Render one Short. `preset_name` picks a persona layout from config
     "persona_presets" (default: layout.persona.preset); `out_dir`/`stem` let previews
     render elsewhere without touching the real outputs."""
+    from pipeline import look_of
+    if look_of(row) == "full":
+        return render_full(row, out_dir=out_dir, stem=stem)
     preset_name, preset = get_preset(preset_name)
     out_dir = Path(out_dir) if out_dir else OUT
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1073,6 +1076,163 @@ def render(row, emote, background, available, preset_name=None, out_dir=None, st
         "size_mb": size_mb,
         "lines": n_lines,
     }
+
+
+# ---------------------------------------------------------------- the full-screen look (owner's test, 2026-11-19)
+
+FULL_W, FULL_H = 1080, 1920
+HOOK_BOTTOM = 1500             # the hook ends above YouTube's title and channel line (phone_overlay.bottom_text)
+                               # (at the top it covered heads in medium shots: Just Go With It, 2026-11-19)
+HOOK_MAX_W = 960
+YELLOW = (255, 212, 0, 255)
+
+
+def hook_lines(draw, words, max_w=HOOK_MAX_W, sizes=range(92, 62, -4), max_lines=3):
+    """The hook wrapped centre-ready: (font, [line, ...]) at the biggest size that fits in max_lines."""
+    for size in sizes:
+        fnt = font(F_BOLD, size)
+        lines, cur = [], ""
+        for w in words.split():
+            test = f"{cur} {w}".strip()
+            if draw.textlength(test, font=fnt) <= max_w or not cur:
+                cur = test
+            else:
+                lines.append(cur)
+                cur = w
+        if cur:
+            lines.append(cur)
+        if len(lines) <= max_lines:
+            return fnt, lines
+    return fnt, lines
+
+
+def make_hook_overlay(row, out_path):
+    """A transparent 1080x1920 layer: the hook in big white letters with a black edge (words in capitals in
+    yellow, as the title stresses them) in the lower third, over a soft dark fade so it reads on any shot."""
+    import fullframe
+    words, emoji = fullframe.hook_text(row.get("title") or row.get("fact") or "")
+    canvas = Image.new("RGBA", (FULL_W, FULL_H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(canvas)
+    fnt, lines = hook_lines(d, words)
+    line_h = int(fnt.size * 1.18)
+    top = HOOK_BOTTOM - line_h * len(lines)
+    fade_top = max(0, top - 220)
+    span = FULL_H - fade_top
+    fade = Image.new("L", (1, span))
+    for y in range(span):
+        fade.putpixel((0, y), int(170 * min(1.0, y / 260) ** 1.3))
+    shade = Image.new("RGBA", (FULL_W, span), (0, 0, 0, 255))
+    shade.putalpha(fade.resize((FULL_W, span)))
+    canvas.alpha_composite(shade, (0, fade_top))
+    d = ImageDraw.Draw(canvas)
+    stroke = max(5, fnt.size // 12)
+    for i, line in enumerate(lines):
+        y = top + i * line_h
+        width = d.textlength(line, font=fnt) + (emoji_slot(emoji[:1], fnt.size) if i == len(lines) - 1 else 0)
+        x = (FULL_W - width) / 2
+        for word in line.split(" "):
+            loud = len(re.sub(r"[^A-Za-z]", "", word)) >= 2 and word.upper() == word
+            d.text((x, y), word, font=fnt, fill=YELLOW if loud else (255, 255, 255, 255),
+                   stroke_width=stroke, stroke_fill=(0, 0, 0, 255))
+            x += d.textlength(word + " ", font=fnt)
+        if i == len(lines) - 1 and emoji:
+            paste_emoji(canvas, emoji[:1], x - d.textlength(" ", font=fnt), y, fnt)
+    canvas.save(out_path)
+    return len(lines)
+
+
+def frame_flat(mp4_path, times=(0.0, 0.5)):
+    """The full-screen render must show the clip from its first frame, as the clip box must in the classic look."""
+    for t in times:
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.2f}", "-i", str(mp4_path), "-frames:v", "1",
+                              "-vf", "crop=1080:1200:0:600,scale=240:-2", "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+                             capture_output=True).stdout
+        if raw and float(np.frombuffer(raw, np.uint8).std()) < 3.0:
+            return f"the clip box is empty at {t:.1f} s (the frame shows no clip); the render is refused"
+    return ""
+
+
+def cut_plan(cid):
+    """What clip_finder wrote about the cut (pipeline/clips/<id>/cut.json): fit, aspect, shots; {} without one."""
+    from pipeline import PIPE
+    try:
+        return json.loads((PIPE / "clips" / cid / "cut.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def picture_band(plan, width, height):
+    """The soft blurred band above and below a cut that shows the whole picture ("wide" fit, clip_transform), in
+    clip pixels: the full-screen look crops it off, or it would fill the bottom of the phone."""
+    import clip_transform
+    if plan.get("fit") != "wide":
+        return 0
+    return clip_transform.band_height(float(plan.get("aspect") or width / height), width, height)
+
+
+def render_full(row, out_dir=None, stem=None):
+    """The full-screen look: the cut scaled to the phone's height, a window that follows the faces, the hook on
+    top. No card, presenter, comment box, pin or subscribe button: that is the test."""
+    import fullframe
+    out_dir = Path(out_dir) if out_dir else OUT
+    out_dir.mkdir(parents=True, exist_ok=True)
+    stem = stem or row["id"]
+    clip_path = resolve_path(row["clip_path"])
+    if not clip_path.exists():
+        raise FileNotFoundError(f"{row['id']}: clip not found: {clip_path}")
+    w, h = (int(v) for v in subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0",
+         str(clip_path)], capture_output=True, text=True, check=True).stdout.strip().split(",")[:2])
+    plan = cut_plan(row["id"])
+    band = picture_band(plan, w, h)
+    pic_h = h - 2 * band
+    scaled_w = int(round(w * FULL_H / pic_h / 2)) * 2
+    if scaled_w < FULL_W:
+        raise ValueError(f"{row['id']}: the clip is narrower than a phone at full height ({w}x{h})")
+    x_expr, keys = fullframe.plan(clip_path, scaled_w, FULL_W, band=band, cuts=plan.get("shots") or ())
+
+    clip_dur = media_duration(clip_path)
+    target = min(float(row.get("duration") or DURATION), clip_dur, DURATION_MAX)
+    ov_path = out_dir / f"{stem}_overlay.png"
+    mp4_path = out_dir / f"{stem}.mp4"
+    jpg_path = out_dir / f"{stem}.jpg"
+    n_lines = make_hook_overlay(row, ov_path)
+
+    filt = (f"[0:v]setpts=PTS-STARTPTS,crop={w}:{pic_h}:0:{band},scale={scaled_w}:{FULL_H}:flags=lanczos,"
+            f"unsharp=5:5:0.5,"
+            f"crop={FULL_W}:{FULL_H}:x='{x_expr}':y=0,setsar=1[clip];"
+            f"[clip][1:v]overlay=0:0,format=yuv420p[out]")
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(clip_path), "-loop", "1", "-i", str(ov_path),
+           "-filter_complex", filt, "-map", "[out]"]
+    clip_audio = has_audio(clip_path)
+    lufs = CFG["video"].get("loudness_lufs", -16)
+    loud = f",loudnorm=I={lufs}:TP=-1.5:LRA=11" if lufs else ""
+    if clip_audio:
+        cmd += ["-map", "0:a?", "-af", f"volume={CFG['video']['clip_audio_volume']}{loud}"]
+    enc = CFG.get("encode", {})
+    cmd += ["-t", str(target), "-r", str(FPS), "-c:v", "libx264", "-preset", str(enc.get("preset", "slow")),
+            "-crf", str(enc.get("crf", 16)), "-profile:v", "high", "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
+    if enc.get("tune"):
+        cmd += ["-tune", str(enc["tune"])]
+    if clip_audio:
+        cmd += ["-c:a", "aac", "-b:a", "160k", "-ar", "48000"]
+    cmd += ["-shortest", str(mp4_path)]
+    print(f"  rendering {stem} | layout=full | lines={n_lines} | {target:.2f}s | window "
+          + ", ".join(f"{t:.1f}s@{c:.2f}" for t, c in keys), flush=True)
+    subprocess.run(cmd, check=True)
+    if clip_audio and lufs and CFG["video"].get("loudness_second_pass"):
+        level_audio(mp4_path, float(lufs))
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(min(2.0, target / 2)), "-i", str(mp4_path),
+                    "-frames:v", "1", str(jpg_path)], check=True)
+    dur = media_duration(mp4_path)
+    if dur < target - 0.15:
+        raise ValueError(f"{row['id']}: render is only {dur:.2f}s, expected {target:.2f}s")
+    flat = frame_flat(mp4_path)
+    if flat:
+        raise ValueError(f"{row['id']}: {flat}")
+    return {"id": row["id"], "mp4": mp4_path, "jpg": jpg_path, "emote": "", "background": "", "layout": "full",
+            "cta_caption": None, "outfit": "", "duration": dur, "size_mb": mp4_path.stat().st_size / (1024 * 1024),
+            "lines": n_lines}
 
 
 def clip_box_flat(mp4_path, times=(0.0, 0.5)):

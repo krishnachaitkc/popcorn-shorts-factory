@@ -1008,13 +1008,39 @@
     "#didyouknow",
     "#cinema"
   ],
+  "full_look": {
+    "_note": "the owner's test 2026-11-19 (pipeline.look_of): videos in these slots render full screen from this US date (fullframe.py: the clip fills the phone, a window follows the faces, the title's hook in the lower third; no card, presenter, pin or subscribe button). Slot 6 = 17:00 ET, so the full look gets the day's earliest slot: judge it against classic slot-for-slot. A crop the final look turns down renders again classic. Review with the cadence on 2026-11-24.",
+    "from": "2026-11-20",
+    "slots": ["6"]
+  },
+  "big_films": {
+    "_note": "the owner's call 2026-11-19: lean picks toward what people already want (day 1's Bond news hit; new breakout channels live on Marvel, Spider-Man, One Piece). lead_pool adds bonus to a lead whose film matches one of these names (word match, any part of the title).",
+    "bonus": 25,
+    "names": ["Marvel", "Avengers", "Spider-Man", "Spider Man", "Iron Man", "Captain America", "Thor", "Hulk", "Guardians of the Galaxy",
+              "Black Panther", "Deadpool", "Wolverine", "X-Men", "Fantastic Four", "Doctor Strange", "Ant-Man", "Black Widow",
+              "Batman", "Dark Knight", "Joker", "Superman", "Justice League", "Wonder Woman", "Aquaman", "The Flash",
+              "Star Wars", "Harry Potter", "Fantastic Beasts", "Lord of the Rings", "The Hobbit", "Jurassic", "Fast & Furious",
+              "Fast and Furious", "Furious", "Mission: Impossible", "Mission Impossible", "John Wick", "Transformers",
+              "Pirates of the Caribbean", "Toy Story", "Shrek", "Frozen", "Minions", "Despicable Me", "Jumanji", "Ghostbusters",
+              "Back to the Future", "Indiana Jones", "Raiders of the Lost Ark", "Terminator", "Alien", "Predator", "Matrix",
+              "Godzilla", "King Kong", "Dune", "Avatar", "Titanic", "James Bond", "Bond", "Skyfall", "Casino Royale", "Rocky",
+              "Creed", "Top Gun", "Home Alone", "The Hunger Games", "Twilight", "Wicked", "One Piece", "Stranger Things",
+              "Barbie", "Oppenheimer", "Inception", "Interstellar", "Gladiator", "The Godfather", "Scream", "Halloween",
+              "The Conjuring", "Ghostface", "Pixar", "Inside Out", "Moana", "Lion King", "Kung Fu Panda"]
+  },
   "competitors": {
     "movie_facts": [
       "Memelogyz",
       "JustSpoody",
       "moviemirrorbyavi",
       "zaynshortsfilms",
-      "farryishere"
+      "farryishere",
+      "detectivepasini",
+      "viewreelvcccq",
+      "hoshidetails-o9c",
+      "swaggerexposed",
+      "moviesexplained-33",
+      "revokfact"
     ],
     "clip_caption": [
       "CheerfulVids",

@@ -93,7 +93,7 @@ PLAN_FIELDS = {"date", "slot", "slot_type", "inspired_by", "notes", "spare"}   #
 FACT_FIELDS = {"movie", "year", "fact", "highlight", "title", "comment", "description",
                "fact_source_url", "fact_source_2"}
 LOOK_FIELDS = {"clip_path", "clip_crop", "clip_source", "clip_channel", "duration", "callouts", "emotion", "background", "outfit",
-               "top_emoji", "comment_emoji", "cta_caption", "cta_emoji", "series", "disclosure"}
+               "top_emoji", "comment_emoji", "cta_caption", "cta_emoji", "series", "disclosure", "look"}
 
 # Results are written by their owner, and only at the step that produces them.
 SECTION_OWNER = {"backing": {"planner", "maker"}, "facts": {"checker"}, "preflight": {"renderer"},
@@ -110,7 +110,7 @@ BACKING_KINDS = ("hit", "trend", "lead", "hypothesis", "manual")
 CSV_FIELDS = ["id", "date", "slot", "movie", "year", "fact", "highlight", "title", "comment", "emotion",
               "background", "clip_path", "clip_crop", "status", "source_ok", "disclosure", "notes", "top_emoji",
               "comment_emoji", "duration", "fact_source_url", "fact_source_2", "clip_source", "description",
-              "cta_caption", "cta_emoji", "outfit", "slot_type", "inspired_by", "series", "callouts", "clip_channel"]
+              "cta_caption", "cta_emoji", "outfit", "slot_type", "inspired_by", "series", "callouts", "clip_channel", "look"]
 DERIVED = ("id", "status", "source_ok")          # merge works these out from the card
 CONTENT_FIELDS = [f for f in CSV_FIELDS if f not in DERIVED]
 KEEP_BACKUPS = 10
@@ -850,6 +850,27 @@ def _fields(existing, rows):
         if f not in fields:
             fields.append(f)
     return fields
+
+
+LOOKS = ("classic", "full")
+
+
+def look_of(content):
+    """Which look a video renders in: its own `look` field when set, else config full_look (the owner's test,
+    2026-11-19: one slot a day full screen from a date on), else the classic card-and-box look."""
+    look = str(content.get("look") or "").strip().lower()
+    if look in LOOKS:
+        return look
+    rule = CFG.get("full_look") or {}
+    day, slot = str(content.get("date") or ""), str(content.get("slot") or "")
+    if slot and slot in {str(s) for s in rule.get("slots", [])} and rule.get("from") and day >= str(rule["from"]):
+        return "full"
+    return "classic"
+
+
+def look_rendered(card):
+    """The look a card's video was rendered in (recorded by the renderer), else the one it would render in."""
+    return str((card.get("render") or {}).get("look") or look_of(card.get("content") or {}))
 
 
 def publish_time(card):

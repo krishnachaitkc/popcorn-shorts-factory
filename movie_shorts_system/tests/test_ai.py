@@ -1012,3 +1012,48 @@ def test_a_video_whose_answers_failed_twice_gets_fresh_tries_in_hours_not_a_day(
     data["maker.clip"][card["id"]]["at"] = then.strftime("%Y-%m-%dT%H:%M:%SZ")
     ai.ATTEMPTS.write_text(json.dumps(data), encoding="utf-8")
     assert ai.may_try("maker.clip", card) and ai.PARK_HOURS <= 6
+
+
+def test_the_full_screen_look_judges_its_own_opening(ws, monkeypatch):
+    """The full-screen look (2026-11-19) crops the opening anew: the clip check's pass on the box does not cover
+    it, so a "no" to first_frame_hooks at the final look counts, and the video renders again in the classic
+    look (the test never costs a video its slot)."""
+    import qc_sheet
+    monkeypatch.setattr(qc_sheet, "apply", lambda cid, by="checker": (pl.load(cid), {
+        "outcome": "passed" if json.loads((pl.PIPE / "qc" / cid / "answer.json").read_text(encoding="utf-8"))
+        ["verdict"] == "pass" else "fix"}))
+    card = clip_card(ws)
+    c = pl.load(card["id"])
+    c["status"] = "rendered"
+    c["render"] = {"file": f"out/{card['id']}.mp4", "look": "full"}
+    pl.save(c)
+    ai.stamp_opening_ok(pl.load(card["id"]))
+    ai.stamp_clip_ok(pl.load(card["id"]))                 # the cut and its pin passed the clip check
+    folder = pl.PIPE / "qc" / card["id"]
+    folder.mkdir(parents=True)
+    (folder / "report.json").write_text(json.dumps({"built_at": pl.now()}), encoding="utf-8")
+    (folder / "sheet.jpg").write_bytes(b"jpg")
+    (folder / "task.md").write_text("# Final look", encoding="utf-8")
+    hook_no = {"verdict": "fail", "answers": {**{k: True for k in qc_sheet.QUESTIONS}, "first_frame_hooks": False},
+               "problems": ["the crop opens on leaves"], "fix": "clip", "fix_hint": "", "fixable": True}
+    assert ai.checker_qc(engine_fn=fake(hook_no))[0]["result"] == "full look failed: classic again"
+    c = pl.load(card["id"])
+    assert c["content"]["look"] == "classic" and c["status"] == "clip_ready" and ai.clip_ok(c)   # no new cut
+
+
+def test_a_full_screen_render_with_a_wrong_fact_is_fixed_like_any_other(ws, monkeypatch):
+    import qc_sheet
+    monkeypatch.setattr(qc_sheet, "apply", lambda cid, by="checker": (pl.load(cid), {"outcome": "fix"}))
+    card = clip_card(ws)
+    c = pl.load(card["id"])
+    c["status"] = "rendered"
+    c["render"] = {"file": f"out/{card['id']}.mp4", "look": "full"}
+    pl.save(c)
+    folder = pl.PIPE / "qc" / card["id"]
+    folder.mkdir(parents=True)
+    (folder / "report.json").write_text(json.dumps({"built_at": pl.now()}), encoding="utf-8")
+    (folder / "sheet.jpg").write_bytes(b"jpg")
+    (folder / "task.md").write_text("# Final look", encoding="utf-8")
+    wrong = {"verdict": "fail", "answers": {**{k: True for k in qc_sheet.QUESTIONS}, "right_moment": False},
+             "problems": ["not the moment"], "fix": "clip", "fix_hint": "", "fixable": True}
+    assert ai.checker_qc(engine_fn=fake(wrong))[0]["result"] == "fix"

@@ -215,11 +215,27 @@ def build(cid, video=None):
     if not 4 <= info["duration"] <= 60:
         warnings.append(f"length {info['duration']} s")
     report = {"id": cid, "built_at": pl.now(), "video": str(path), "facts": info, "frames": times,
-              "labels": labels, "warnings": warnings, "content": {k: card["content"].get(k) for k in
-                                                                   ("movie", "year", "fact", "title", "callouts")}}
+              "labels": labels, "warnings": warnings, "look": pl.look_rendered(card),
+              "content": {k: card["content"].get(k) for k in ("movie", "year", "fact", "title", "callouts")}}
     (folder / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     (folder / "task.md").write_text(task_text(report, folder), encoding="utf-8")
     return report
+
+
+CLASSIC_PARTS = """- Ours, on purpose: the white fact card with its series tab; the clip with its emoji pin and small label
+  (a clip that shows the whole picture has soft blurred bands above and below it: ours, not letterbox bars);
+  our comment box (avatar, POPCORN BUDDIES, the take); the presenter; and our red SUBSCRIBE button with the
+  bell, which pops in at about 3 s (so the earliest frames have no button, on purpose), turns into
+  SUBSCRIBED with a small emoji burst once, and stays SUBSCRIBED to the end. The owner chose that button
+  and where it sits; a frame caught mid-change can show both words blended. Judge whether these look right,
+  not whether they should exist."""
+
+FULL_PARTS = """- Ours, on purpose: this video is in the FULL-SCREEN look (the owner's test, 2026-11-19). The film fills
+  the whole frame, cropped to a tall window that follows the faces shot by shot, with our hook in big white
+  and yellow letters in the lower third over a soft dark fade. There is no fact card, no presenter, no
+  comment box, no emoji pin and no subscribe button in this look, on purpose: answer `pin_ok` and
+  `reaction_fits` true. `text_readable` is about the hook. `framed_ok` and `first_frame_hooks` matter most
+  here: the crop must keep the face or the action that matters in frame, from the very first frame."""
 
 
 def task_text(report, folder):
@@ -241,13 +257,7 @@ What is on each frame:
   the grey square under them; at the bottom the white circle, "@popcornbuddiesofficial", the white
   "Subscribe" pill, "Video title shows here, one or two lines" and "Original sound"; the progress line along
   the bottom edge. They only show where YouTube's own player sits on a phone.
-- Ours, on purpose: the white fact card with its series tab; the clip with its emoji pin and small label
-  (a clip that shows the whole picture has soft blurred bands above and below it: ours, not letterbox bars);
-  our comment box (avatar, POPCORN BUDDIES, the take); the presenter; and our red SUBSCRIBE button with the
-  bell, which pops in at about 3 s (so the earliest frames have no button, on purpose), turns into
-  SUBSCRIBED with a small emoji burst once, and stays SUBSCRIBED to the end. The owner chose that button
-  and where it sits; a frame caught mid-change can show both words blended. Judge whether these look right,
-  not whether they should exist.
+{FULL_PARTS if report.get('look') == 'full' else CLASSIC_PARTS}
 
 The fact on the card: {report['content']['fact']}
 
