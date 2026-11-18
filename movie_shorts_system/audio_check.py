@@ -425,6 +425,11 @@ def cut_report(card, heard=None, cand_heard=None, plan=None):
         if chop_start:
             hard.append(f"the clip starts in the middle of the word \"{chop_start[0]}\": start before the line or "
                         "after it")
+        for said in quoted_lines(ct):                  # the line the card quotes is heard whole or not cut into
+            span = find_words(cand_heard, said)        # (review: a trim to a shot change between two of its words
+            if span and min(b, span[1]) > max(a, span[0]) and (span[0] < a - 0.1 or span[1] > b + 0.1):   # passed)
+                hard.append(f"the card quotes \"{said[:60]}\", heard at {span[0]:.1f}-{span[1]:.1f} s of the "
+                            f"upload, but the clip runs {a:.1f}-{b:.1f} s: only part of it is heard. Hold all of it")
     elif kind in ("singing", "line"):
         last = heard["words"][-1] if heard["words"] else None
         if last and last[2] >= min(length, heard["seconds"]) - 0.12:     # (its end is where the clip ends)

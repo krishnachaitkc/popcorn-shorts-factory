@@ -291,8 +291,8 @@ def promote(day, per_day=None, now=None):
     filled = {int(c["content"]["slot"]) for c in cards
               if not c.get("spare") and str(c["content"].get("slot", "")).isdigit()}
     room = max(0, per_day - len(filled))      # never more than the day's videos: a day planned on an older clock
-    free = [s for s in slots_for(per_day) if s not in filled][:room]   # holds other slots than slots_for gives
-    free = [s for s in free if (pl.slot_utc(day, s) - now).total_seconds() >= PROMOTE_LEAD]
+    free = [s for s in slots_for(per_day) if s not in filled   # holds other slots than slots_for gives
+            and (pl.slot_utc(day, s) - now).total_seconds() >= PROMOTE_LEAD][:room]   # (gone slots first out)
     spares = sorted((c for c in cards if c.get("spare")),
                     key=lambda c: (-pl.step_index(c["status"]), -float(c.get("backing", {}).get("score") or 0)))
     moved = []

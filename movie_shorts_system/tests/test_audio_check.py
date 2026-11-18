@@ -276,3 +276,16 @@ def test_a_quoted_line_or_a_speech_verb_makes_the_card_about_something_said():
         ("line", "Santa, I know him")
     assert audio_check.sound_need({"fact": "The shark in Jaws (1975) was called 'Bruce' on set."}) == ("", "")
     assert audio_check.sound_need({"fact": "She sees the \"Welcome Home\" banner fall."}) == ("", "")
+
+
+def test_a_cut_that_holds_only_part_of_the_quoted_line_is_refused():
+    """Review: a trim to a shot change between "on" and "fire" chopped no word, so no code check noticed."""
+    seen = {"movie": "Spy", "fact": "Ford brags: \"Not the car, I was on fire\".", "duration": "9"}
+    cand = heard([(100.0, 101.0, "hello there"), (107.0, 110.4, "Not the car, I was on fire")], 120.0)
+    h = heard([(0.0, 1.0, "hello there")], 9.0)
+    rep = audio_check.cut_report({"id": "x", "content": seen}, heard=h, cand_heard=cand,
+                                 plan={"start": 100.0, "duration": 9.0})
+    assert any("only part of it is heard" in p for p in rep["hard"])
+    whole = audio_check.cut_report({"id": "x", "content": seen}, heard=h, cand_heard=cand,
+                                   plan={"start": 101.5, "duration": 9.2})
+    assert not any("only part" in p for p in whole["hard"])
