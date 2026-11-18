@@ -68,6 +68,7 @@ class Stage:
     timeout: int = 900
     tries: int = 3
     repeat: bool = False        # runs again after it worked, whenever it has pending work (the upload)
+    every_round: bool = False   # runs at every production round, whatever it did before (the cover)
 
 
 DAILY = [
@@ -97,6 +98,8 @@ DAILY = [
     Stage("rising_2", "13:00", "Second rising-now check (hot lane)", ("rising_now.py",)),
     Stage("midday", "13:30", "Commentator: the midday note", ai="commentator.midday"),
     Stage("reslot", "14:20", "Finished videos and spares cover slots whose video is not ready", fn="reslot"),
+    Stage("cover", "05:30", "Every round: a finished spare takes a slot that is empty or whose video is late",
+          fn="cover", every_round=True),
     Stage("upload", "14:30", "Schedule every passed video for tomorrow's US slots",
           ("publisher.py", "publish", "--live"), need="live", timeout=3600, repeat=True),
     Stage("wrap", "15:00", "Commentator: the day wrap", ai="commentator.wrap"),
@@ -304,6 +307,70 @@ def pull_forward(day, now=None):
     return moved
 
 
+COVER_HOURS = 2          # a video still not finished this close to its slot gives the slot to a finished spare
+
+
+def cover(today, day, now=None):
+    """Six a day, whatever happens to one video. Every production round:
+    1. a finished spare from an earlier day carries over to today (finished work is never thrown away; an
+       unfinished one is not carried, so spares never pile up in production);
+    2. a finished spare takes a slot of today or tomorrow that has no video (its video was dropped);
+    3. a finished spare takes a slot whose own video is still not finished COVER_HOURS before it goes public;
+       that video becomes a spare and keeps being made, for a later gap.
+    Only slots still far enough ahead to upload are taken (PULL_LEAD). Returns what moved."""
+    import planner
+    now = now or datetime.now(ZoneInfo("UTC"))
+    ready_at = pl.step_index("qc_passed")
+    moved = []
+
+    def ahead(d, slot):
+        return (slot_time(d, slot) - now).total_seconds()
+
+    with pl.lock():
+        for c in planner.live_cards():
+            if c.get("spare") and c["status"] == "qc_passed" and (c["content"].get("date") or today) < today:
+                pl.edit(c, {"date": today}, "conductor", note=f"a finished spare carries over to {today}")
+                pl.save(c)
+                moved.append(f"{c['id']} (finished spare) carries over to {today}")
+        finished = sorted((c for c in planner.live_cards()
+                           if c.get("spare") and c["status"] == "qc_passed"
+                           and not (c.get("upload") or {}).get("video_id")
+                           and (c["content"].get("date") or today) >= today),
+                          key=lambda c: -float((c.get("backing") or {}).get("score") or 0))
+        for d in (today, day):
+            if not finished:
+                break
+            mine = [c for c in planner.day_cards(d) if not c.get("spare") and str(c["content"].get("slot", "")).isdigit()]
+            per_day = planner.per_day_for(d)
+            filled = {int(c["content"]["slot"]) for c in mine}
+            free = [s for s in planner.slots_for(per_day) if s not in filled
+                    and ahead(d, s) >= PULL_LEAD][:max(0, per_day - len(filled))]
+            for slot in free:
+                if not finished:
+                    break
+                spare = finished.pop(0)
+                pl.edit(spare, {"date": d, "slot": str(slot), "spare": False}, "conductor",
+                        note=f"a finished spare covers {d}'s empty slot {slot}")
+                pl.save(spare)
+                moved.append(f"{spare['id']} covers {d}'s empty slot {slot}")
+            late = sorted((c for c in mine if pl.step_index(c["status"]) < ready_at
+                           and PULL_LEAD <= ahead(d, c["content"]["slot"]) < COVER_HOURS * 3600),
+                          key=lambda c: ahead(d, c["content"]["slot"]))
+            for card in late:
+                if not finished:
+                    break
+                spare, slot = finished.pop(0), card["content"]["slot"]
+                pl.edit(card, {"spare": True, "slot": ""}, "conductor",
+                        note=f"not finished {COVER_HOURS} h before {d} slot {slot}: a finished spare covers it, and "
+                             "this one is still made, as a spare")
+                pl.save(card)
+                pl.edit(spare, {"date": d, "slot": slot, "spare": False}, "conductor",
+                        note=f"a finished spare covers {d} slot {slot}: {card['id']} was not finished")
+                pl.save(spare)
+                moved.append(f"{spare['id']} covers {d} slot {slot}; {card['id']} becomes a spare")
+    return moved
+
+
 # ---------------------------------------------------------------- self-cleaning
 
 CLEAN_RULES = [  # folder, glob, keep days, why
@@ -411,6 +478,26 @@ def _hhmm(t, start):
     return f"{hours:02d}:{t.minute:02d}"
 
 
+URGENT_HOURS = 20        # an approved video going public sooner than this uploads now, not at the 14:30 batch
+
+
+def _urgent_uploads(now=None):
+    """An approved video goes public within URGENT_HOURS: the upload runs now, whatever the clock says (a US
+    day's last slots go public at 03:30-09:30 India time, before that day's 14:30 upload)."""
+    now = now or datetime.now(ZoneInfo("UTC"))
+    rows, _ = pl.read_csv(pl.QUEUE)
+    for r in rows:
+        if (r.get("status") or "").strip().lower() != "approved":
+            continue
+        try:
+            when = datetime.fromisoformat(str(r.get("publish_at_utc") or "").replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if when.tzinfo and (when - now).total_seconds() < URGENT_HOURS * 3600:
+            return True
+    return False
+
+
 def _pending_uploads():
     """Approved queue rows not on YouTube yet."""
     rows, _ = pl.read_csv(pl.QUEUE)
@@ -443,17 +530,19 @@ def _run(kind, now, today, day, runner, dry_run, clock=None):
         t = _hhmm(clock(), now)
         for stage in KINDS[kind][[x.name for x in KINDS[kind]].index("qc_check") + 1:] if kind == "daily" else ():
             st = state["stages"].get(stage.name, {})
-            if stage.at <= t and (st.get("status") in (None, "not yet", "in line")
-                                  or (stage.repeat and st.get("status") == "ok" and _pending_uploads())):
+            urgent = stage.name == "upload" and _urgent_uploads(clock())
+            if (stage.at <= t or urgent) and (st.get("status") in (None, "not yet", "in line")
+                                              or (stage.repeat and st.get("status") == "ok" and _pending_uploads())):
                 return True
         return False
 
     for stage in _stages(kind, today, dry_run, due):
         st = state["stages"].setdefault(stage.name, {"status": "not yet", "tries": 0})
         hhmm = _hhmm(clock(), now)                             # the time now, not when the run started
-        if st["status"] in ("ok", "skipped") and not (stage.per_card or stage.ai) and                 not (stage.repeat and st["status"] == "ok" and _pending_uploads()):
+        if st["status"] in ("ok", "skipped") and not (stage.per_card or stage.ai or stage.every_round) and \
+                not (stage.repeat and st["status"] == "ok" and _pending_uploads()):
             continue                                           # AI stages act only on pending work, so they repeat
-        if hhmm < stage.at:
+        if hhmm < stage.at and not (stage.name == "upload" and _urgent_uploads(clock())):
             st.update(status="not yet", detail=f"starts at {stage.at}")
             continue
         if stage.days is not None and now.weekday() not in stage.days:
@@ -536,9 +625,11 @@ def _stages(kind, today, dry_run, due=lambda: False):
     head, tail = stages[:cut], stages[cut:]
     yield from head
     prod = [s for s in stages if s.name in PRODUCTION]
+    rounds = [s for s in tail if s.every_round]
     for _ in range(MAX_ROUNDS):
         if due():
             yield from tail                     # each runs only if its time has come (the run loop checks)
+        yield from rounds                       # a finished spare covers a dropped or late video, every round
         if not _unfinished(today):
             break
         before = _snapshot()
@@ -597,10 +688,15 @@ def _in_process(stage, st, today, day):
         if stage.fn == "reslot":
             moved = pull_forward(today) + reslot(day) + pull_forward(day)    # nearest day first
             detail = "; ".join(moved) or "every slot has its video"
+        elif stage.fn == "cover":
+            moved = cover(today, day)
+            detail = "; ".join(moved) or "no slot needs a spare"
         else:
             gone = cleanup(apply=True)
             detail = f"{len(gone)} item(s), {sum(s for _, s, _ in gone) / 1e6:.0f} MB freed"
         st.update(status="ok", detail=detail)
+        if stage.every_round:
+            st["tries"] = 0                                    # its tries count failures in a row, not runs
     except Exception as e:  # noqa: BLE001 - recorded and retried, never fatal to the day
         st.update(status="failed", detail=f"{type(e).__name__}: {e}")
     write_log(today, stage.name, [stage.fn], 0 if st["status"] == "ok" else 1, st["detail"])

@@ -389,3 +389,44 @@ def test_a_run_that_works_past_midnight_still_uploads(ws, monkeypatch):
     assert pl.load(card["id"])["status"] == "qc_passed"
     assert any(line.startswith("publisher.py publish") for line in order)
     assert cd._hhmm(at("01:05", "2026-11-19"), at("23:40", "2026-11-18")) == "25:05"
+
+
+def test_a_finished_spare_covers_a_dropped_or_late_video_and_carries_over(ws):
+    """Six a day, whatever happens to one video (2026-11-18): every round a finished spare takes a slot whose video
+    was dropped, or one whose video is still not finished two hours before it goes public; an unused finished
+    spare carries over to the next day instead of being thrown away."""
+    now = datetime.fromisoformat("2026-11-18T23:20:00+00:00")                 # 04:50 IST on 11-19: the night run
+    late = make_card("Raiders", status="clip_ready", date="2026-11-18", slot="7")       # 20:00 ET: 1 h 40 min ahead
+    fine = make_card("X-Men", status="fact_checked", date="2026-11-18", slot="8")       # 23:00 ET: 4 h 40 min ahead
+    for movie, slot in (("A", "1"), ("B", "2"), ("C", "3"), ("D", "6"), ("E", "7")):
+        make_card(movie, status="qc_passed", date="2026-11-19", slot=slot)               # 11-19's slot 8 is empty
+    kept = make_card("Spy", status="qc_passed", date="2026-11-17", spare=True)           # finished, left over
+    wip = make_card("Dumb and Dumber", status="fact_checked", date="2026-11-17", spare=True)
+    fresh = make_card("Hellboy", status="qc_passed", date="2026-11-18", spare=True)
+    moved = cd.cover("2026-11-18", "2026-11-19", now=now)
+    late, fine, kept, wip, fresh = (pl.load(c["id"]) for c in (late, fine, kept, wip, fresh))
+    assert late["spare"] and late["content"]["slot"] == "" and late["status"] == "clip_ready"   # still being made
+    assert fine["content"]["slot"] == "8" and not fine["spare"]                          # not late yet: untouched
+    placed = {(c["content"]["date"], c["content"]["slot"]) for c in (kept, fresh) if not c["spare"]}
+    assert placed == {("2026-11-18", "7"), ("2026-11-19", "8")}
+    assert wip["content"]["date"] == "2026-11-17" and wip["spare"]                       # unfinished: not carried
+    assert any("carries over" in m for m in moved)
+    assert cd.cover("2026-11-18", "2026-11-19", now=now) == []                            # nothing left to move
+
+
+def test_a_video_going_public_soon_uploads_before_the_afternoon(ws, monkeypatch):
+    """A US day's last slots go public at 03:30-09:30 India time, before the 14:30 upload: a video finished for one
+    of them uploads at once. One for tomorrow afternoon still waits for the 14:30 batch."""
+    monkeypatch.setitem(pl.CFG["upload"], "live_enabled", True)
+    pl.QUEUE.parent.mkdir(parents=True, exist_ok=True)
+    start = at("05:40")                                                       # 00:10 UTC
+    pl.QUEUE.write_text("id,status,publish_at_utc\nlater,approved,2026-11-18T07:00:00Z\n", encoding="utf-8")
+    assert not cd._urgent_uploads(start)                                      # 31 h ahead: the batch is soon enough
+    fake = Fake()
+    cd.run("daily", now=start, runner=fake, health_check=False)
+    assert not any(c.startswith("publisher.py publish") for c in fake.calls)
+    pl.QUEUE.write_text("id,status,publish_at_utc\nsoon,approved,2026-11-17T04:00:00Z\n", encoding="utf-8")
+    assert cd._urgent_uploads(start)                                          # 09:30 IST: four hours ahead
+    fake = Fake()
+    cd.run("daily", now=at("05:50"), runner=fake, health_check=False)
+    assert any(c.startswith("publisher.py publish") for c in fake.calls)
