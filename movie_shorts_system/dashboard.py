@@ -163,10 +163,12 @@ def compact(card, today=None):
 
 
 def goal_block(cards_now=None):
-    """Today's and tomorrow's goal (US days, as YouTube publishes them), each slot with its India time."""
+    """The goal of today, tomorrow and the day after (US days, as YouTube publishes them), each slot with its India
+    time. The day after shows the proven and experiment videos started two days ahead; its trend slots are filled
+    the next morning."""
     out = []
     day = pl.us_today()
-    for label, d in (("Today", day), ("Tomorrow", day + timedelta(days=1))):
+    for label, d in (("Today", day), ("Tomorrow", day + timedelta(days=1)), ("Day after", day + timedelta(days=2))):
         g = pl.day_goal(d.isoformat(), cards=cards_now)
         for s in g["slots"]:
             s["state"] = _cls(s["state"], pl.GOAL_STATES)
