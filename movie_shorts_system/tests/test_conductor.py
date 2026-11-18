@@ -38,6 +38,8 @@ def ws(tmp_path, monkeypatch):
     monkeypatch.setitem(pl.CFG, "upload", {**pl.CFG.get("upload", {}), "live_enabled": False})
     monkeypatch.setitem(pl.CFG, "workers", {"ai": 1, "clips": 1, "render": 1})   # one at a time, unless a test
     monkeypatch.setitem(pl.CFG, "clips_first_from", "")              # the old order, unless a test is about it
+    import planner                                                   # six a day, whatever the live ramp says
+    monkeypatch.setitem(planner.PLAN, "ramp", [{"from": "2026-01-01", "per_day": 6}])
     return tmp_path                                                         # is about workers side by side
 
 

@@ -749,7 +749,7 @@
   "plan": {
     "_note": "planner.py. Videos a day follow plan.ramp by US date (the owner's call 2026-11-17: Bond day 8, then 6 a day from 2026-11-18 for three weeks, 8 a day from 2026-12-09 if the 6-a-day weeks hold); per_day is the fallback. Each step holds only if stayed-to-watch holds and there is no reach drop or policy notice (Friday review). The best pick gets the first free slot in slot_priority (US evening first). A film is not planned again within repeat_film_days of a card for it.",
     "per_day": 2,
-    "spares": 2,
+    "spares": 3,
     "slot_priority": [
       8,
       7,
@@ -764,6 +764,15 @@
     "ramp": [
       {
         "from": "2026-11-18",
+        "per_day": 6
+      },
+      {
+        "from": "2026-11-19",
+        "per_day": 3,
+        "_note": "the owner's test week (2026-11-19): 3 a day at 17/20/23 ET while day-2 reach is near zero; production keeps 3 spares a day as stock. Review 2026-11-24 (plan_ahead plans 11-26 then): keep 3 or go back to 6."
+      },
+      {
+        "from": "2026-11-26",
         "per_day": 6
       },
       {
@@ -916,8 +925,8 @@
     ],
     "3": [
       8,
-      6,
-      2
+      7,
+      6
     ],
     "4": [
       8,
