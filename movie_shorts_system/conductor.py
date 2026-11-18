@@ -267,15 +267,16 @@ def slot_time(day, slot):
 
 
 def pull_forward(day, now=None):
-    """Six a day means six: a finished video planned two or more days ahead takes a slot of `day` whose own video
-    is not ready, and the unfinished video takes its later date and slot, so it gets more time and nothing is
-    lost (2026-11-18: Raiders sat finished on 11-21 while 11-18 had four videos still in the making). A hot pick
-    keeps its day (a trend can't wait), and only slots still far enough ahead to upload are taken. Returns what
-    moved."""
+    """First come, first scheduled (the owner's rule, 2026-11-18): a finished video planned for any later day takes
+    a slot of `day` whose own video is not ready, and the unfinished video takes its later date and slot, so it
+    gets more time and nothing is lost (Raiders sat finished on 11-21 while 11-18 had four videos still in the
+    making). It runs every round, before the upload, so a video that passes the final look goes to the earliest
+    day still short of its six. A hot pick keeps its day (a trend can't wait), and only slots still far enough
+    ahead to upload are taken. Returns what moved."""
     import planner
     now = now or datetime.now(ZoneInfo("UTC"))
     ready_at = pl.step_index("qc_passed")
-    later = (date.fromisoformat(day) + timedelta(days=2)).isoformat()
+    later = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
     moved = []
     with pl.lock():
         stuck = sorted((c for c in planner.day_cards(day)
@@ -791,8 +792,8 @@ def _in_process(stage, st, today, day):
         if stage.fn == "reslot":
             moved = pull_forward(today) + reslot(day) + pull_forward(day)    # nearest day first
             detail = "; ".join(moved) or "every slot has its video"
-        elif stage.fn == "cover":
-            moved = cover(today, day)
+        elif stage.fn == "cover":                              # first come, first scheduled; then the spares
+            moved = pull_forward(today) + pull_forward(day) + cover(today, day)
             detail = "; ".join(moved) or "no slot needs a spare"
         else:
             gone = cleanup(apply=True)

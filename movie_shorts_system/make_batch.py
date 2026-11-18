@@ -977,7 +977,8 @@ def render(row, emote, background, available, preset_name=None, out_dir=None, st
     # comment strip covers the top of his head; the subscribe button goes last.
     filt = (
         persona_filter(meta, preset, "0:v", "base1", rows)
-        + f"[2:v]{clip_filter}[clip];"
+        + f"[2:v]setpts=PTS-STARTPTS,{clip_filter}[clip];"   # a cut whose picture starts a frame late (13_kiss:
+        # 0.033 s) left the video's first frame with no clip at all, the frame a player shows before it plays
         f"[base1][clip]overlay={cx}:{cy}[base2];"
     )
     extra_inputs = []
