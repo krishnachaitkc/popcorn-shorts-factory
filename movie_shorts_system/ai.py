@@ -937,6 +937,18 @@ def maker_fix(only=None, engine_fn=None):
         if card["status"] == "drafted" and (folder / "source1.txt").exists():
             sources = (f"\nThe sources' saved text (read them before rewriting): `{folder / 'source1.txt'}` and "
                        f"`{folder / 'source2.txt'}`. You may replace a source with a better one if the fact needs it.")
+        problems_now = list(r.get("problems", []))
+        fact_now = card["content"].get("fact", "")
+        # A card written under the old 30-45 word limit is rewritten short whenever it is back before its fact check:
+        # the check runs anyway, so it costs nothing, and the text renders about twice as big (Memelogyz's cards
+        # are 19-29 words; ours at 31-41 words rendered at half his size and 55% swiped away on 2026-11-17).
+        long_card = card["status"] == "drafted" and (len(fact_now.split()) > MAX_CARD_WORDS
+                                                      or len(fact_now) > MAX_CARD_CHARS)
+        if long_card:                                  # every rule of the new style at once, so one answer can pass
+            problems_now.append("the house style changed: cards are now 20-28 words, so the text is big enough to "
+                                "read in one look (who did what and why it is wild; the title names the film). Rewrite "
+                                "to it, keeping only what the sources prove: "
+                                + "; ".join(check_written(card["content"], new_fact=True)))
         clip = ""
         if card["status"] == "clip_ready":
             clip = (f"\nThe video is back at the clip step. Fix the look with `fields` (emoji, reaction, wall). For the "
@@ -950,7 +962,7 @@ def maker_fix(only=None, engine_fn=None):
 ## Task: fix this video (fix round {r.get('rounds')} of {r.get('max')})
 
 The {r.get('gate')} sent it back. Its problems:
-{chr(10).join('- ' + p for p in r.get('problems', []))}
+{chr(10).join('- ' + p for p in problems_now)}
 Its hint: {r.get('hint') or 'none'}
 
 The video now:
@@ -967,8 +979,10 @@ If the main fact itself is false and no provable angle on the same moment exists
                                 engine_fn=engine_fn)
             fields = {k: str(v).strip() for k, v in (answer.get("fields") or {}).items() if k in FIX_FIELDS}
             fields = {k: v for k, v in fields.items() if v != card["content"].get(k, "")}
+            if long_card and "fact" not in fields and not answer.get("give_up"):
+                raise AIError(f"the card is still {len(fact_now.split())} words: rewrite `fact` to 20-28 words")
             if fields:
-                problems = check_written({**card["content"], **fields}, new_fact="fact" in fields)
+                problems = check_written({**card["content"], **fields}, new_fact="fact" in fields or long_card)
                 if not problems and {"fact_source_url", "fact_source_2"} & set(fields):
                     problems = unreadable_sources({**card["content"], **fields})
                 if problems:

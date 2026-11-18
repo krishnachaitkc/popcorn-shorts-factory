@@ -313,6 +313,7 @@ def series_of(row):
 
 
 TAB_H = 60   # how far the series tab sticks up above the fact card
+ORPHAN_STEP = 4   # px the card's type may shrink to avoid a one/two-word last line
 
 
 def card_top(ty0, series):
@@ -380,9 +381,13 @@ def make_overlay(row, out_path, comment_box=None):
             if fallback is None:
                 fallback = (candidate, reg_font, bold_font, lines, line_h)
             # A one/two-word last line reads as an accident, not a layout. Try a touch
-            # smaller so the card fills with full lines instead.
+            # smaller (at most ORPHAN_STEP px) so the card fills with full lines instead; never
+            # more: big type wins. Unbounded, it once shrank a 22-word card from 66 to 54 px,
+            # the size of a 38-word card, while Memelogyz's cards read at about 70 px.
             if len(lines) > 1 and len(lines[-1][0]) <= 2:
-                continue
+                if candidate > fallback[0] - ORPHAN_STEP:
+                    continue
+                break
             size = candidate
             break
     if size is None:

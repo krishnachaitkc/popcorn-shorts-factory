@@ -490,6 +490,50 @@ def trim_flashes(path, duration, plan, head=0.4, tail=0.6):
     return plan["duration"]
 
 
+BLACK_LEVEL = 16      # a frame whose brightest tenth is darker than this shows nothing (luma 0-255)
+
+
+def black_start(path, most=2.0, fps=30):
+    """Seconds of black screen the cut opens on (0.0 when its first frame shows a picture), up to `most`. Measured
+    on the brightest tenth of each frame, so a dim scene, letterbox bars or a small white dot do not count as a
+    picture or as black wrongly: Dr. No opened on 0.9 s of the gun-barrel black (two white dots)."""
+    import numpy as np
+    w, h = 160, 90
+    run = subprocess.run(["ffmpeg", "-v", "error", "-t", f"{most:.2f}", "-i", str(path), "-vf",
+                          f"fps={fps},scale={w}:{h},format=gray", "-f", "rawvideo", "-"], capture_output=True)
+    if run.returncode != 0 or not run.stdout:
+        return 0.0
+    frames = np.frombuffer(run.stdout, np.uint8)
+    frames = frames[:len(frames) // (w * h) * w * h].reshape(-1, h, w)
+    dark = 0
+    for f in frames:
+        if np.percentile(f, 90) >= BLACK_LEVEL:
+            break
+        dark += 1
+    return round(dark / fps, 2)
+
+
+def trim_black(path, duration, plan, keep=4.0):
+    """The cut never opens on a black screen: the viewer swipes before any picture shows. Dr. No opened on 0.9 s of
+    black and stalled at 16 views on 2026-11-17 while the feed tested its siblings with 1,200-1,800 people each.
+    Trimmed off the cut itself, when at least `keep` seconds stay. Returns the new duration."""
+    black = black_start(path)
+    if black < 0.15 or duration - black < keep:
+        return duration
+    tmp = path.with_suffix(".trim.mp4")
+    run = subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{black:.2f}", "-i", str(path), "-t",
+                          f"{duration - black:.2f}", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+                          "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", str(tmp)],
+                         capture_output=True, timeout=300)
+    if run.returncode != 0 or not tmp.exists():
+        return duration
+    tmp.replace(path)
+    plan["start"] = round(plan["start"] + black, 2)
+    plan["duration"] = round(duration - black, 2)
+    plan["notes"].append(f"trimmed {black:.1f} s of black screen off the start (a viewer swipes before it shows)")
+    return plan["duration"]
+
+
 def cut(cid, vid, start, duration, by="maker", preview=False, frame=None):
     card = pl.load(cid)
     data = json.loads((CLIPS / cid / "candidates.json").read_text(encoding="utf-8"))         if (CLIPS / cid / "candidates.json").exists() else {"candidates": []}
@@ -526,7 +570,8 @@ def cut(cid, vid, start, duration, by="maker", preview=False, frame=None):
     if preview:
         return dest
     import scout                                    # the pin's shot changes, measured on the cut itself (the
-    duration = trim_flashes(dest, duration, plan)   # download's times were 0.2 s off the real cut)
+    duration = trim_black(dest, duration, plan)     # download's times were 0.2 s off the real cut)
+    duration = trim_flashes(dest, duration, plan)
     plan["shots"] = [t for t in scout.shots(dest, 0, duration + 0.5) if 0.2 < t < duration]
     (CLIPS / cid / "cut.json").write_text(json.dumps({"video": vid, **plan}, indent=2), encoding="utf-8")
     with pl.lock():                                 # (the card may have changed during the minutes of cutting)

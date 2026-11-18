@@ -120,7 +120,8 @@ def test_two_runs_never_overlap(ws):
     assert out["busy"]
 
 
-def test_a_ready_spare_covers_a_stuck_slot_and_a_hot_pick_moves_on(ws):
+def test_a_ready_spare_covers_a_stuck_slot_and_a_hot_pick_moves_on(ws, monkeypatch):
+    monkeypatch.setitem(planner.PLAN, "ramp", [{"from": "2026-01-01", "per_day": 2}])   # a 2-a-day day
     s1, s2 = (str(s) for s in planner.slots_for(2))         # the day's two slots (US evening first)
     slow = make_card("Alien", status="clip_ready", slot=s1)
     hot = make_card("Brazil", status="drafted", slot=s2, hot=True)

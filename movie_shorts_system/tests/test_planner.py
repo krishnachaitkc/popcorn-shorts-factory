@@ -172,3 +172,28 @@ def test_the_launch_ramp_sets_videos_a_day_by_date(monkeypatch):
                                                {"from": "2026-12-02", "per_day": 8}])
     monkeypatch.setitem(planner.PLAN, "per_day", 2)
     assert [planner.per_day_for(d) for d in ("2026-11-17", "2026-11-18", "2026-11-25", "2027-01-01")] == [2, 4, 6, 8]
+
+
+def test_a_free_slot_on_a_six_a_day_day_is_refilled(ws, monkeypatch):
+    """promote() once used the 2-a-day fallback: on a 6-a-day day only slots 8 and 6 could take a spare."""
+    monkeypatch.setitem(planner.PLAN, "ramp", [{"from": "2026-11-18", "per_day": 6}])
+    made, _ = planner.plan("2026-12-01", spares=2)
+    picks = [c for c, _, spare in made if not spare]
+    assert len(picks) == 6
+    pick = next(c for c in picks if c["content"]["slot"] == "1")      # the 02:00 ET slot, not one of 8 and 6
+    pl.reject(pick, "checker", "a claim could not be proven")
+    pl.save(pick)
+    moved, still_free = planner.promote("2026-12-01")
+    assert len(moved) == 1 and moved[0][1] == 1 and not still_free
+
+
+def test_a_day_planned_on_the_old_clock_is_never_overfilled(ws, monkeypatch):
+    """11-18 was planned in slots 3-8 before the 6-a-day clock (1, 2, 3, 6, 7, 8): its six are its six."""
+    monkeypatch.setitem(planner.PLAN, "ramp", [{"from": "2026-11-18", "per_day": 6}])
+    for i, slot in enumerate((3, 4, 5, 6, 7, 8)):
+        pl.save(pl.new(f"Film {i}", "proven", {"kind": "lead", "ref": f"https://x/{i}"}, "planner", year="2000",
+                       date="2026-12-01", slot=str(slot)))
+    pl.save(pl.new("Spare Film", "proven", {"kind": "lead", "ref": "https://x/s"}, "planner", year="2000",
+                   date="2026-12-01", spare=True))
+    moved, still_free = planner.promote("2026-12-01")
+    assert moved == [] and still_free == []

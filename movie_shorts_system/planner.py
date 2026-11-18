@@ -253,12 +253,14 @@ def plan(day, per_day=None, spares=None, dry_run=False):
 
 def promote(day, per_day=None):
     """Give each free slot of the day (its video was rejected) to the best spare: the one furthest
-    along, then the highest lead score."""
-    per_day = int(per_day or PLAN.get("per_day", 2))
+    along, then the highest lead score. The day's slots follow the ramp (6 a day from 2026-11-18): the fallback
+    plan.per_day (2) once left four of the six slots with nobody to refill them."""
+    per_day = int(per_day or per_day_for(day))
     cards = day_cards(day)
     filled = {int(c["content"]["slot"]) for c in cards
               if not c.get("spare") and str(c["content"].get("slot", "")).isdigit()}
-    free = [s for s in slots_for(per_day) if s not in filled]
+    room = max(0, per_day - len(filled))      # never more than the day's videos: a day planned on an older clock
+    free = [s for s in slots_for(per_day) if s not in filled][:room]   # holds other slots than slots_for gives
     spares = sorted((c for c in cards if c.get("spare")),
                     key=lambda c: (-pl.step_index(c["status"]), -float(c.get("backing", {}).get("score") or 0)))
     moved = []

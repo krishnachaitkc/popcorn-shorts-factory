@@ -26,10 +26,11 @@
       1020,
       600
     ],
-    "text_side_pad": 56,
+    "text_side_pad": 40,
     "text_max_size": 72,
     "text_line_height": 1.14,
-    "text_vertical_pad": 24,
+    "text_vertical_pad": 12,
+    "text_note": "2026-11-18: pads trimmed (56/24 -> 40/12) so a 20-28 word card reads at about 66-68 px, near Memelogyz's 70 px; at 54 px our cards held half his text size.",
     "clip": [
       60,
       600,

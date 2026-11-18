@@ -134,6 +134,16 @@ def compact(card):
             "last": {"at": last.get("at", ""), "by": last.get("by", ""), "event": last.get("event", "")}}
 
 
+def per_day_now(now):
+    """Videos a day for the day being made (tomorrow, US date): the ramp, never the 2-a-day fallback the page
+    showed while the system made 6."""
+    try:
+        import planner
+        return planner.per_day_for((now.date() + timedelta(days=1)).isoformat())
+    except Exception:                              # (the page must always draw)
+        return pl.CFG.get("plan", {}).get("per_day")
+
+
 def build_progress():
     plan = ROOT / "AUTOMATION_PLAN.md"
     done = set()
@@ -413,7 +423,7 @@ def state():
         "now_ist": now.strftime("%a %d %b, %H:%M"), "now_et": now.astimezone(ET).strftime("%a %H:%M"),
         "summary": pl.summary(), "cards": [compact(c) for c in live_cards], "events": events[:60],
         "steps": pl.STEPS, "pool": pool, "pool_age": pool_age, "rising": rising, "rising_age": rising_age,
-        "build": build_progress(), "ai": ai_block(), "per_day": pl.CFG.get("plan", {}).get("per_day"),
+        "build": build_progress(), "ai": ai_block(), "per_day": per_day_now(now),
         "paused": pub.paused(), "numbers": numbers_block(),
         "knowledge": knowledge_block(), "alerts": recent_alerts(), "health": health_block(), "run_id": RUN_ID,
         "now": ai._json(ai.STATE_DIR / "now.json", {}),

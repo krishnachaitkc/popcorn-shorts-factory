@@ -611,3 +611,22 @@ def test_the_clip_check_gets_two_more_rounds_than_other_gates(ws):
     c = pl.load(card["id"])
     outs = [pl.fix_or_reject(c, "checker", "clip check", "clip_ready", ["near miss"]) for _ in range(5)]
     assert outs == ["fix"] * 4 + ["rejected"] and pl.fix_rounds(c) == 2
+
+
+def test_an_old_long_card_is_rewritten_short_when_it_comes_back(ws, monkeypatch):
+    """Cards written under the old limit (31-41 words) rendered at half Memelogyz's text size; one back before its
+    fact check is rewritten to 20-28 words, since the check runs anyway."""
+    monkeypatch.setitem(FIELDS, "fact", "In The Shining (1980), Jack Nicholson improvised the line while breaking "
+                        "down the bathroom door, and Stanley Kubrick, who had never watched The Tonight Show, kept "
+                        "the take in the final cut of the film.")
+    card, sts = drafted_card()
+    answer = proof(sts, verdict="fail")
+    answer["statements"][0] = {"id": sts[0]["id"], "verdict": "unsupported", "note": "says rehearsed"}
+    ai.checker_facts(engine_fn=fake(answer))
+    calls = []
+    out = ai.maker_fix(engine_fn=fake({"fields": {"comment": "Pure instinct."}, "note": "x"}, calls))
+    assert out[0]["result"] == "error" and "20-28 words" in out[0]["why"]
+    assert "cards are now 20-28 words" in calls[0]["prompt"]
+    short = "Jack Nicholson improvised the line on the SPOT while breaking down the door, and it was not in the script."
+    out = ai.maker_fix(engine_fn=fake({"fields": {"fact": short}, "note": "shortened"}))
+    assert out[0]["result"] == "fixed" and pl.load(card["id"])["content"]["fact"] == short

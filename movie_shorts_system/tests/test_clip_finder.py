@@ -118,3 +118,23 @@ def test_a_logo_in_every_shot_is_found_and_bars_are_not(tmp_path):
     got = logo_check.find_logo(badged)
     assert got and got["corner"] == "top-right"
     assert logo_check.find_logo(badged, skip_bottom=True)["corner"] == "top-right"
+
+
+def test_a_cut_that_opens_on_black_loses_the_black(tmp_path):
+    """Dr. No opened on 0.9 s of gun-barrel black (two white dots) and stalled at 16 views on 2026-11-17. A dim
+    scene (Goldfinger's laser, 1,246 views) is a picture, not black, and is never trimmed."""
+    import subprocess
+    opening, dim = tmp_path / "opening.mp4", tmp_path / "dim.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=640x360:r=30:d=1",
+                    "-f", "lavfi", "-i", "color=c=gray:s=640x360:r=30:d=7", "-filter_complex",
+                    "[0:v]drawbox=x=300:y=160:w=16:h=16:color=white:t=fill[a];[a][1:v]concat=n=2:v=1[v]",
+                    "-map", "[v]", "-pix_fmt", "yuv420p", str(opening)], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=0x262626:s=640x360:r=30:d=6",
+                    "-pix_fmt", "yuv420p", str(dim)], check=True)
+    assert 0.9 <= cf.black_start(opening) <= 1.1
+    assert cf.black_start(dim) == 0.0
+    plan = {"start": 10.0, "duration": 8.0, "notes": []}
+    assert 6.8 <= cf.trim_black(opening, 8.0, plan) <= 7.1
+    assert 10.9 <= plan["start"] <= 11.1 and "black screen" in plan["notes"][0]
+    assert cf.black_start(opening) == 0.0                            # the cut now opens on the picture
+    assert cf.trim_black(dim, 6.0, {"start": 0.0, "duration": 6.0, "notes": []}) == 6.0

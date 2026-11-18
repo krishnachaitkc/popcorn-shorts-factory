@@ -224,8 +224,8 @@ def reslot(day):
     day's best slot while its trend is alive; any other stuck pick becomes a spare. Returns what moved."""
     import planner
     ready_at = pl.step_index("qc_passed")
-    priority = planner.slots_for(int(pl.CFG.get("plan", {}).get("per_day", 2)))   # the day's own slots
     next_day = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
+    priority = planner.slots_for(planner.per_day_for(next_day))       # the next day's own slots (the ramp)
     with pl.lock():
         moved = [f"{cid} takes free slot {slot}" for cid, slot in planner.promote(day)[0]]
         cards = planner.day_cards(day)
