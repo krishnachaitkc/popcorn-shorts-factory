@@ -246,6 +246,35 @@ def test_a_privacy_change_kills_only_when_the_config_asks_for_it(ws, kills, monk
     assert kills and "unlisted" in kills[0]
 
 
+def with_region(rule, **kw):
+    return {**video_item(**kw), "contentDetails": {"duration": "PT9S", "regionRestriction": rule}}
+
+
+def test_a_claim_that_blocks_the_video_in_the_us_is_its_slots_problem_never_a_kill(ws, kills):
+    """Role Models and Superman got copyright claims on 2026-11-18 that only track them: Studio files them under
+    "Other notices" and they play everywhere. A claim that blocks the US is different: the slot's viewers can't
+    watch it, so the goal bar must not count it. It clears itself when the block lifts."""
+    make_card(status="scheduled", published_at="")
+    out = num.pull(today=DAY, youtube=FakeYouTube([with_region({"blocked": ["DE", "US"]})]),
+                   analytics=FakeAnalytics())
+    card = loaded()
+    assert "blocks it in the US" in card["upload"]["problem"] and card["status"] == "scheduled"
+    assert out["kills"] == [] and not kills and out["problems"][0]["id"] == "01_jurassic"
+    slot = pl.day_goal("2026-11-01", cards=[card])["slots"][0]
+    assert slot["id"] == "01_jurassic" and slot["state"] == "problem"
+    num.pull(today=DAY, youtube=FakeYouTube([with_region({"blocked": ["DE"]})]), analytics=FakeAnalytics())
+    card = loaded()                                    # blocked only in Germany: fine, and it is live now
+    assert not card["upload"].get("problem") and card["status"] == "published" and not kills
+
+
+def test_a_video_allowed_only_outside_the_us_is_blocked_there(ws, kills):
+    make_card(status="published")
+    num.pull(today=DAY, youtube=FakeYouTube([with_region({"allowed": ["GB", "IN"]})]), analytics=FakeAnalytics())
+    assert "US" in loaded()["upload"]["problem"] and not kills
+    assert not num.blocked_in(with_region({"allowed": ["US"]})) and not num.blocked_in(video_item())
+    assert num.blocked_in(with_region({"allowed": []}))           # an empty allow list: blocked everywhere
+
+
 # ---------------------------------------------------------------- snapshots
 
 def test_snapshots_are_taken_once_and_never_overwritten(ws, kills):

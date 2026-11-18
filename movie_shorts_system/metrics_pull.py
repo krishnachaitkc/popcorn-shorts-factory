@@ -14,6 +14,10 @@ A card that has been uploaded (status scheduled, published or measured) is follo
     problem (a malformed video id, no publish date) is a note and never a kill. A kill's reason is
     the problem text itself, and `upload.kill_done_at` is written only once `publisher.kill` really
     succeeded, so a failed kill is retried on the next pull.
+  * A copyright claim that blocks the video in the US (`contentDetails.regionRestriction`; we never set
+    one ourselves) is an ALERT and its slot's problem, never a kill: the rest of the world still sees it.
+    A claim that only tracks the video (Studio's "Other notices": no impact on reach, not a strike)
+    changes nothing for us, and the Data API does not show it.
   * A scheduled card whose video has gone public turns `published` (the uploader's step): YouTube
     published it at its slot, and `snippet.publishedAt` is the moment.
   * For `published` and `measured` cards the Analytics API gives views, engaged views, watch time,
@@ -60,7 +64,8 @@ import pipeline as pl  # noqa: E402
 import publisher as pub  # noqa: E402
 
 ANALYTICS_SCOPE = "https://www.googleapis.com/auth/yt-analytics.readonly"
-PARTS = "status,statistics,snippet"
+PARTS = "status,statistics,snippet,contentDetails"   # contentDetails: a claim's block by country (same 1 unit)
+MARKET = "US"                               # the viewers the slots are timed for: a block here loses the slot
 BATCH = 50                                  # videos.list takes at most 50 ids a call
 ANALYTICS_BATCH = 200                       # Analytics filters take many ids, but keep the URL sane
 METRICS = ("views,engagedViews,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,"
@@ -393,6 +398,15 @@ def latest_start(card, day, override=None):
     return start
 
 
+def blocked_in(item, country=MARKET):
+    """True when YouTube will not play the video in `country`. `allowed` lists the only countries that can watch
+    it, `blocked` the ones that can't (contentDetails.regionRestriction: a copyright claim's block)."""
+    rule = _dict(_dict(item.get("contentDetails")).get("regionRestriction"))
+    if isinstance(rule.get("allowed"), list):
+        return country not in rule["allowed"]
+    return isinstance(rule.get("blocked"), list) and country in rule["blocked"]
+
+
 def inspect_card(card, item, latest, analytics, day, override=None):
     """One card's work: any status problem, the publish moment, and the snapshots due. No writes."""
     video_id = str(upload_of(card).get("video_id") or "").strip()
@@ -413,6 +427,10 @@ def inspect_card(card, item, latest, analytics, day, override=None):
                or status.get("uploadStatus") or "no reason given")
         out["problem"] = f"YouTube says the upload is {upload_status} ({why})"
         out["kill"] = True
+        return out
+    if blocked_in(item):                             # never a kill: the rest of the world still sees it
+        out["problem"] = (f"a copyright claim blocks it in the {MARKET}, where its viewers are; "
+                          "Studio's Notices column names the claim")
         return out
     live = card.get("status") in MEASURED
     if privacy == "public" and not live:
