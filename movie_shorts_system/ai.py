@@ -503,14 +503,26 @@ OUTAGE_STRIKES = 3
 ENGINE_TROUBLE = ("could not finish", "is not installed", "timed out", "did not answer within")
 
 
-def engine_down(engine):
+OUTAGE_HOURS = 2      # how long a down engine rests before it gets another go (a whole day, until 2026-11-19:
+                      # one network blip at 01:20 IST, then the fallback hit its weekly limit, and nothing ran)
+
+
+def engine_down(engine, now=None):
     rec = _json(STATE_DIR / "engine_outage.json", {}).get(engine) or {}
-    return rec.get("day") == today_ist() and rec.get("strikes", 0) >= OUTAGE_STRIKES
+    if rec.get("day") != today_ist() or rec.get("strikes", 0) < OUTAGE_STRIKES:
+        return False
+    try:
+        at = datetime.fromisoformat(str(rec["at"]).replace("Z", "+00:00"))
+    except (KeyError, ValueError):
+        return True
+    now = now or datetime.now(timezone.utc)
+    return (now - at).total_seconds() < OUTAGE_HOURS * 3600
 
 
 def note_engine(engine, healthy):
-    """Three calls in a row that the engine itself could not run (not a bad answer): it is down for today,
-    and the roles on it use the default model until tomorrow, so one outage never stops the day."""
+    """Three calls in a row that the engine itself could not run (not a bad answer): it rests OUTAGE_HOURS, and
+    the roles on it use the default model meanwhile, so one outage never stops the day; then it gets another go
+    (one more failure rests it again)."""
     path = STATE_DIR / "engine_outage.json"
     data = _json(path, {})
     rec = data.get(engine) or {}
@@ -523,9 +535,9 @@ def note_engine(engine, healthy):
     data[engine] = {"day": today_ist(), "strikes": strikes, "at": pl.now()}
     _save(path, data)
     if strikes == OUTAGE_STRIKES:
-        pl.alert("yellow", "ai", f"{engine} keeps failing: the default model takes over for today",
+        pl.alert("yellow", "ai", f"{engine} keeps failing: the default model takes over for {OUTAGE_HOURS} h",
                  f"{OUTAGE_STRIKES} calls in a row could not run on {engine}. The roles set to it use "
-                 f"{DEFAULTS['maker']['model']} until tomorrow, then {engine} gets another go.")
+                 f"{DEFAULTS['maker']['model']} for {OUTAGE_HOURS} hours, then {engine} gets another go.")
 
 
 def call(role, task, prompt, schema, tools=(), setting=None, engine_fn=None, timeout=None):

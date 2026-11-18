@@ -3,6 +3,7 @@
 import json
 import sys
 import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -368,6 +369,9 @@ def test_a_failing_engine_hands_the_day_to_the_default(ws, monkeypatch):
     answer, meta = ai.call("maker", "maker.fix", "p", schema)
     assert answer == {"note": "fine"} and used == ["claude"] and meta["engine"] == "claude"
     assert "keeps failing" in pl.ALERTS.read_text(encoding="utf-8")
+    later = datetime.now(timezone.utc) + timedelta(hours=ai.OUTAGE_HOURS, minutes=1)
+    assert ai.engine_down("commandcode") and not ai.engine_down("commandcode", now=later)   # (2026-11-19: a blip
+    # at 01:20 IST kept the owner's engine down all day while the fallback had hit its weekly limit)
 
 
 def test_a_moment_no_clip_shows_is_re_angled_not_searched_forever(ws):
