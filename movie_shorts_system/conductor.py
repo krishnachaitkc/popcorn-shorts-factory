@@ -83,6 +83,8 @@ DAILY = [
     Stage("plan_ahead", "05:30", "The day after tomorrow's proven and experiment picks + 2 spares: a day more to make them",
           ("planner.py", "plan", "--date", "{ahead}", "--kinds", "proven,experiment")),
     Stage("pick_review", "05:30", "Maker: morning pick review", ai="maker.pick_review"),
+    Stage("clips_first", "05:30", "Clip finder before writing: the film's clips, what is seen and heard in them",
+          ("clip_finder.py", "find", "{id}"), per_card="idea", timeout=2400),   # (new picks: pl.clips_first)
     Stage("write", "05:30", "Maker: fact card, title, take, series, two sources", ai="maker.write"),
     Stage("brief", "05:30", "Commentator: the morning brief", ai="commentator.brief"),
     Stage("fixes", "05:30", "Maker: fix what a gate sent back", ai="maker.fix"),
@@ -606,7 +608,7 @@ def _run(kind, now, today, day, runner, dry_run, clock=None):
             "stages": {k: v["status"] for k, v in state["stages"].items()}}
 
 
-PRODUCTION = ("write", "fixes", "fact_report", "fact_check", "clips", "clip_pick", "clip_check", "render", "qc_sheet",
+PRODUCTION = ("clips_first", "write", "fixes", "fact_report", "fact_check", "clips", "clip_pick", "clip_check", "render", "qc_sheet",
               "qc_check")
 MAX_ROUNDS = 12          # production rounds in one run; a round in which no video moves ends the loop
 
@@ -658,7 +660,7 @@ def _clip_checked(card):
 
 
 PARALLEL_AI = ("maker.write", "maker.fix", "checker.facts", "maker.clip", "checker.clip", "checker.qc")
-WORKERS = {"ai": 3, "clips": 2, "render": 2}   # side by side (config "workers" overrides): the owner's call,
+WORKERS = {"ai": 3, "clips": 2, "clips_first": 2, "render": 2}   # side by side (config "workers" overrides): the owner's call,
 # 2026-11-18. The same Maker and Checker, models, rules and gates: more videos at once, each held by one worker
 # (ai.claimed). Downloads, hearing and renders are heavy on the PC, so two of those.
 
@@ -718,6 +720,15 @@ def _side_by_side(stage, args, limit, n, runner):
     return code, "\n".join(f"--- worker {i + 1} (exit {c})\n{(o or '').rstrip()}" for i, (c, o) in enumerate(results))
 
 
+def fresh_clips(card):
+    """A clips-first card's clips were found and no pick has missed with them since: no new search."""
+    found = _json(pl.PIPE / "clips" / card["id"] / "candidates.json", {})
+    if not found.get("candidates"):
+        return False
+    misses = [h.get("at", "") for h in card.get("history") or [] if h.get("event") == "no clip"]
+    return not misses or str(found.get("found_at") or "") >= max(misses)
+
+
 def _per_card(stage, st, done, today, day, runner):
     mine = done.setdefault(stage.name, {})
     tries = st.setdefault("cards", {})
@@ -727,6 +738,11 @@ def _per_card(stage, st, done, today, day, runner):
         cid, version = card["id"], len(card.get("history") or [])
         if stage.name == "render" and not _clip_checked(card):
             continue                                           # the Checker has not passed this cut yet
+        if stage.name == "clips_first" and not pl.clips_first(card):
+            continue                                           # an older pick: written first, as before
+        if stage.name == "clips" and pl.clips_first(card) and fresh_clips(card):
+            mine[cid] = version                                # found before writing; no miss since
+            continue
         if mine.get(cid) == version:
             continue                                           # already done for this version of the card
         t = tries.get(cid, {"version": version, "tries": 0})

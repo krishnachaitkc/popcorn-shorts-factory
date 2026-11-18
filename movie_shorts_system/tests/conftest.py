@@ -26,3 +26,10 @@ def _no_hearing(monkeypatch):
     import audio_check
     monkeypatch.setattr(audio_check, "_whisper", lambda name: None)
     monkeypatch.setattr(audio_check, "download_audio", lambda vid, folder: None)
+
+
+@pytest.fixture(autouse=True)
+def _old_order_unless_asked(monkeypatch):
+    """Cards made in a test are new, so clips first would apply to all of them: tests keep the old order unless they
+    are about clips first and set config clips_first_from themselves."""
+    monkeypatch.setitem(pl.CFG, "clips_first_from", "")

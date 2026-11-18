@@ -36,6 +36,7 @@ def ws(tmp_path, monkeypatch):
     monkeypatch.setattr(fact_report, "FACTS", tmp_path / "pipeline" / "facts")
     monkeypatch.setattr(ai, "today_ist", lambda: "2026-11-16")
     monkeypatch.setitem(pl.CFG, "workers", {"ai": 1, "clips": 1, "render": 1})   # one at a time, unless a test
+    monkeypatch.setitem(pl.CFG, "clips_first_from", "")              # the old order, unless a test is about it
     return tmp_path                                                         # is about workers side by side
 
 
@@ -694,3 +695,53 @@ def test_a_video_is_tried_once_a_round_and_an_old_rounds_claim_is_taken_over(ws,
     done["status"] = "drafted"                                                 # another worker just wrote it
     pl.save(done)
     assert list(ai.claimed("maker.write", [card], ai._in("idea"))) == []
+
+
+# ---------------------------------------------------------------- clips first (2026-11-18)
+
+def found_clips(card, ids=("v1",)):
+    folder = pl.PIPE / "clips" / card["id"]
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "candidates.json").write_text(json.dumps({"found_at": pl.now(), "candidates": [
+        {"id": v, "title": "The door scene", "channel": "Movieclips", "official": True, "duration": 120, "sheets": []}
+        for v in ids]}), encoding="utf-8")
+
+
+MOMENT = {"video_id": "v1", "start": 40.0, "duration": 9.0, "opening": "Jack's face in the broken door",
+          "heard": "Here's Johnny!"}
+
+
+def test_a_new_pick_is_written_about_a_moment_its_found_clips_show(ws, monkeypatch):
+    """The owner's call, 2026-11-18: the clips are found first and the Maker writes about a moment one of them
+    shows (a cut that missed the card's moment was the top reason a video went round again)."""
+    monkeypatch.setitem(pl.CFG, "clips_first_from", "2000-01-01T00:00:00Z")
+    card = idea_card()
+    calls = []
+    assert ai.maker_write(engine_fn=fake({}, calls))[0]["result"] == "waiting for its clips" and not calls
+    found_clips(card)
+    wrong = {**FIELDS, "scene": "door", "found": True, "moment": {**MOMENT, "video_id": "elsewhere"}}
+    assert "not one of the found clips" in ai.maker_write(engine_fn=fake(wrong, calls))[0]["why"]
+    out = ai.maker_write(engine_fn=fake({**FIELDS, "scene": "Jack breaks the door", "found": True, "moment": MOMENT},
+                                        calls))
+    assert out[0]["result"] == "drafted" and "`v1` The door scene" in calls[-1]["prompt"]
+    assert "first second" in calls[-1]["prompt"]
+    assert json.loads((pl.PIPE / "clips" / card["id"] / "moment.json").read_text(encoding="utf-8"))["start"] == 40.0
+    assert "`v1` from 40.0 s" in ai.moment_text(pl.load(card["id"]))      # the clip pick starts from it
+
+
+def test_with_no_clip_moment_a_pick_gets_one_wider_search_then_is_dropped_early(ws, monkeypatch):
+    monkeypatch.setitem(pl.CFG, "clips_first_from", "2000-01-01T00:00:00Z")
+    card = idea_card()
+    found_clips(card)
+    none = {"found": False, "why": "every clip is a trailer montage"}
+    assert ai.maker_write(engine_fn=fake(none))[0]["result"] == "new search"
+    assert pl.load(card["id"])["status"] == "idea"
+    assert ai.maker_write(engine_fn=fake(none))[0]["result"] == "dropped: no clip moment"
+    assert pl.load(card["id"])["status"] == "rejected"
+
+
+def test_an_older_pick_keeps_the_old_order(ws, monkeypatch):
+    monkeypatch.setitem(pl.CFG, "clips_first_from", "2999-01-01T00:00:00Z")
+    card = idea_card()
+    out = ai.maker_write(engine_fn=fake({**FIELDS, "scene": "Jack breaks the bathroom door"}))
+    assert out[0]["result"] == "drafted" and not ai.moment_text(pl.load(card["id"]))

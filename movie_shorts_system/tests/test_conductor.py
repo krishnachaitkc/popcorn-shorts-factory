@@ -37,6 +37,7 @@ def ws(tmp_path, monkeypatch):
     monkeypatch.setattr(health, "POPPED", state / "popped.json")
     monkeypatch.setitem(pl.CFG, "upload", {**pl.CFG.get("upload", {}), "live_enabled": False})
     monkeypatch.setitem(pl.CFG, "workers", {"ai": 1, "clips": 1, "render": 1})   # one at a time, unless a test
+    monkeypatch.setitem(pl.CFG, "clips_first_from", "")              # the old order, unless a test is about it
     return tmp_path                                                         # is about workers side by side
 
 
@@ -565,3 +566,29 @@ def test_short_of_memory_the_workers_go_one_at_a_time(monkeypatch):
     assert (cd.workers(clip_pick), cd.workers(review), cd.workers(render)) == (3, 1, 2)
     monkeypatch.setattr(cd, "free_memory_gb", lambda: 2.5)
     assert (cd.workers(clip_pick), cd.workers(render)) == (1, 1)
+
+
+def test_new_picks_get_their_clips_before_writing_and_no_second_search(ws, monkeypatch):
+    """Clips first (2026-11-18): a new pick's clips are found while it is still an idea; after writing and the
+    fact check, the clip step does not search again unless a pick missed with them."""
+    monkeypatch.setitem(pl.CFG, "clips_first_from", "2000-01-01T00:00:00Z")
+    new = make_card("New Film", status="idea", slot="1")
+    fake = Fake()
+    cd.run("daily", now=at("06:05"), runner=fake, health_check=False)
+    assert f"clip_finder.py find {new['id']}" in fake.calls
+    monkeypatch.setitem(pl.CFG, "clips_first_from", "2999-01-01T00:00:00Z")
+    old = make_card("Old Film", status="idea", slot="2")
+    fake = Fake()
+    cd.run("daily", now=at("07:05"), runner=fake, health_check=False)
+    assert f"clip_finder.py find {old['id']}" not in fake.calls                # an older pick: written first
+    monkeypatch.setitem(pl.CFG, "clips_first_from", "2000-01-01T00:00:00Z")
+    card = pl.load(new["id"])
+    card["status"] = "fact_checked"
+    pl.save(card)
+    folder = pl.PIPE / "clips" / card["id"]
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "candidates.json").write_text(json.dumps({"found_at": pl.now(), "candidates": [{"id": "v1"}]}),
+                                            encoding="utf-8")
+    assert cd.fresh_clips(card)
+    card["history"].append({"at": "2999-01-01T00:00:00Z", "by": "maker", "event": "no clip"})
+    assert not cd.fresh_clips(card)                                            # a miss: search again, wider

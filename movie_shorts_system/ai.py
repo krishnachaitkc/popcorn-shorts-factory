@@ -276,13 +276,17 @@ def series_names():
     return [k for k in pl.CFG.get("series", {}) if not k.startswith("_")]
 
 
-def write_schema():
-    return OBJ({
-        "year": S(), "fact": S(), "highlight": S(), "title": S(), "comment": S(), "description": S(),
-        "series": S(enum=series_names()), "fact_source_url": S(), "fact_source_2": S(),
-        "top_emoji": S(), "comment_emoji": S(), "scene": S(), "why": S()},
-        ["year", "fact", "highlight", "title", "comment", "description", "series", "fact_source_url",
-         "fact_source_2", "top_emoji", "comment_emoji", "scene"])
+MOMENT = OBJ({"video_id": S(), "start": S("number"), "duration": S("number"), "opening": S(), "heard": S()},
+             ["video_id", "start", "duration", "opening"])
+
+
+def write_schema(clips=False):
+    fields = {"year": S(), "fact": S(), "highlight": S(), "title": S(), "comment": S(), "description": S(),
+              "series": S(enum=series_names()), "fact_source_url": S(), "fact_source_2": S(),
+              "top_emoji": S(), "comment_emoji": S(), "scene": S(), "why": S()}
+    if clips:                                    # clips first: the moment, or found false (no clip shows one)
+        return OBJ({**fields, "found": S("boolean"), "moment": MOMENT}, ["found"])
+    return OBJ(fields, list(WRITE_FIELDS))
 
 
 FIX_FIELDS = ("fact", "highlight", "title", "comment", "description", "series", "fact_source_url", "fact_source_2",
@@ -908,10 +912,61 @@ def unreadable_sources(fields):
     return out
 
 
+def candidate_rows(card, data, n=8):
+    """The found clips as the Maker reads them: title, channel, length, frame sheets, what is heard and when."""
+    folder = pl.PIPE / "clips" / card["id"]
+    rows = []
+    for c in (data or {}).get("candidates", [])[:n]:
+        sheets = "; ".join(f"`{folder / s['name']}` ({s['what']})" for s in c.get("sheets", []))
+        lines = " / ".join(m.get("lines", [""])[0] for m in c.get("moments", [])[:2] if m.get("lines"))
+        rows.append(f"- `{c['id']}` {c.get('title', '')} | {c.get('channel', '')}"
+                    f"{' (official)' if c.get('official') else ''} | {c.get('duration', '?')} s | "
+                    f"said near the fact: {lines or '-'} | sheets: {sheets or 'none'} {c.get('note', '')}"
+                    + heard_rows(card, c))
+    return rows
+
+
+def moment_path(card):
+    return pl.PIPE / "clips" / card["id"] / "moment.json"
+
+
+def moment_text(card):
+    """The moment the Maker chose when it wrote a clips-first card, for the clip pick: start from it."""
+    m = _json(moment_path(card), None) if pl.clips_first(card) else None
+    if not m or not m.get("video_id"):
+        return ""
+    heard = f'; heard: "{m["heard"]}"' if m.get("heard") else ""
+    return (f"\nThis video was written about a moment of a found clip: `{m['video_id']}` from {m.get('start')} s "
+            f"for {m.get('duration')} s (its first second: {m.get('opening', '')}{heard}). Cut that stretch unless "
+            "its frames show it is not the card's moment.\n")
+
+
+CLIPS_FIRST_TEXT = """
+## Clips first: write about a moment these clips show
+The film's clips were found before writing. Look at their frame sheets with the Read tool; every frame has its
+time on it, and the heard lines have their times in seconds of that upload.
+{rows}
+Write the video about ONE moment one of these clips shows, 8-10 s long (up to 14 only to let a line or song
+finish). Our viewers decide in the first second: the moment's first second must show a famous face or the
+action filling the frame, bright enough on a phone (never a dark or wide shot, a black screen or a title card).
+If the card is about something said or sung, that line must be heard whole inside the moment. The fact must be
+true of what the viewer sees, proven by two sources as always.
+Give it in `moment`: `video_id`, `start` (seconds into that upload), `duration`, `opening` (what the first second
+shows) and `heard` (the line heard, if the card is about one). Set `found` true and fill every other field.
+If no clip shows a moment worth a true fact, set `found` false and say why in `why`: the search goes wider once,
+then the pick is dropped before anyone spends more on it.
+"""
+
+
 def maker_write(only=None, engine_fn=None):
     done = []
     for card in claimed("maker.write", cards_for("idea", only), _in("idea")):
         if not may_try("maker.write", card):
+            continue
+        clips = pl.clips_first(card)
+        data = _json(pl.PIPE / "clips" / card["id"] / "candidates.json", None) if clips else None
+        if clips and not (data or {}).get("candidates"):
+            done.append({"id": card["id"], "result": "waiting for its clips"})   # the clip finder runs first
             continue
         if out_of_time("maker"):
             done.append({"id": card["id"], "result": "next run"})
@@ -944,16 +999,24 @@ Recent titles (do not repeat their shape or wording):
 can use (for example "Indy shoots the swordsman in the Cairo market").
 `top_emoji`: one emoji for the card; `comment_emoji`: one emoji for our take.
 """
+        if clips:
+            prompt += CLIPS_FIRST_TEXT.format(rows="\n".join(candidate_rows(card, data)))
         try:
-            answer, meta = call("maker", "maker.write", prompt, write_schema(), ["WebSearch", "WebFetch", "Read"],
+            answer, meta = call("maker", "maker.write", prompt, write_schema(clips), ["WebSearch", "WebFetch", "Read"],
                                 engine_fn=engine_fn)
-            problems = check_written(answer) or unreadable_sources(answer)
+            if clips and not answer.get("found"):
+                done.append(_no_moment(card, str(answer.get("why", ""))))
+                continue
+            problems = (moment_problems(answer, data) if clips else []) or check_written(answer) or \
+                unreadable_sources(answer)
             if problems:
                 raise AIError("; ".join(problems))
         except AIError as e:
             note_try("maker.write", card, False, str(e))
             done.append({"id": card["id"], "result": "error", "why": str(e)})
             continue
+        if clips:
+            _save(moment_path(card), {**answer["moment"], "at": pl.now()})
         fields = {k: str(answer[k]).strip() for k in ("year", "fact", "highlight", "title", "comment", "description",
                                                        "series", "fact_source_url", "fact_source_2", "top_emoji",
                                                        "comment_emoji")}
@@ -971,6 +1034,47 @@ can use (for example "Indy shoots the swordsman in the Cairo market").
                 note_try("maker.write", card, False, str(e))
                 done.append({"id": card["id"], "result": "error", "why": str(e)})
     return done
+
+
+WRITE_FIELDS = ("year", "fact", "highlight", "title", "comment", "description", "series", "fact_source_url",
+                "fact_source_2", "top_emoji", "comment_emoji", "scene")
+
+
+def moment_problems(answer, data):
+    """A clips-first answer's moment, checked before anything is spent on it."""
+    missing = [k for k in WRITE_FIELDS if not str(answer.get(k) or "").strip()]
+    if missing:
+        return [f"the answer is missing {', '.join(missing)}"]
+    m = answer.get("moment") or {}
+    ids = {c.get("id") for c in (data or {}).get("candidates", [])}
+    if m.get("video_id") not in ids:
+        return [f"the moment's video_id {m.get('video_id')!r} is not one of the found clips"]
+    try:
+        start, length = float(m["start"]), float(m["duration"])
+    except (KeyError, TypeError, ValueError):
+        return ["the moment needs a start and a duration in seconds"]
+    if start < 0 or not 6 <= length <= 14:
+        return [f"the moment runs {length:g} s from {start:g} s; it must be 6-14 s (aim for 9)"]
+    if not str(m.get("opening") or "").strip():
+        return ["say what the moment's first second shows (`opening`)"]
+    return []
+
+
+def _no_moment(card, why):
+    """No found clip shows a moment worth a true fact: one wider search, then the pick is dropped, cheaply, before
+    any writing or checking is spent on it (the planner and the spares fill its slot)."""
+    with pl.lock():
+        card2 = pl.load(card["id"])
+        if any(h.get("event") == "no clip" for h in card2.get("history") or []):
+            pl.reject(card2, "maker", f"clips first: no found clip shows a moment worth a true fact ({why[:200]})")
+            pl.save(card2)
+            note_try("maker.write", card, True)
+            return {"id": card["id"], "result": "dropped: no clip moment", "why": why}
+        pl.log(card2, "maker", "no clip", f"clips first: no found clip shows a moment worth a fact: a wider search "
+                                          f"({why[:200]})")
+        pl.save(card2)
+    note_try("maker.write", card, True)
+    return {"id": card["id"], "result": "new search", "why": why}
 
 
 def maker_fix(only=None, engine_fn=None):
@@ -1519,7 +1623,7 @@ def maker_clip(only=None, engine_fn=None):
 The video:
 {content_view(card, ('movie', 'year', 'fact', 'highlight', 'title', 'comment'))}
 The moment: {pl.scene_of(card['content']) or 'see the card'}
-{reference_text(card, 'clip')}
+{reference_text(card, 'clip')}{moment_text(card)}
 Clip candidates (official studio channels first). Look at the frame sheets with the Read tool; every frame
 has its time stamped on it. Use `py clip_finder.py close` sheets only if they are listed.
 {chr(10).join(rows)}

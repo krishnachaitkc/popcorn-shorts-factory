@@ -605,6 +605,16 @@ def in_play(card, today, now=None):
         return False
 
 
+def clips_first(card):
+    """Made clips first (the owner's call, 2026-11-18): the film's clips are found before the card is written, and
+    the Maker writes about a moment one of them shows. A cut that missed the card's moment was the top reason a
+    video went round again (18 of 64 on 11-18; 13 cards rewritten to fit the clips after three failed searches).
+    Cards started before config `clips_first_from` keep the old order."""
+    since = str(CFG.get("clips_first_from") or "")
+    born = str(((card.get("history") or [{}])[0] or {}).get("at") or "")
+    return bool(since) and born >= since
+
+
 def is_hot(card):
     """A pick worth extra effort: breaking out now, a trend, or a hit at 10x+ its channel median."""
     b = card.get("backing") or {}

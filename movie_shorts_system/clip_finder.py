@@ -317,6 +317,8 @@ def find(cid, top_n=TOP_N, scene=""):
     card = pl.load(cid)
     content = card["content"]
     scene = scene or pl.scene_of(content)           # the Maker writes "scene: ..." into the notes
+    if not scene and card["status"] == "idea":       # clips first: not written yet, so the idea names the moment
+        scene = ref_words((card.get("backing") or {}).get("idea", ""), content.get("movie", ""))
     folder = CLIPS / cid
     folder.mkdir(parents=True, exist_ok=True)
     misses = sum(1 for h in card.get("history") or []
