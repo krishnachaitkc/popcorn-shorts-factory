@@ -279,13 +279,25 @@ def pull_forward(day, now=None):
                         if not c.get("spare") and pl.step_index(c["status"]) < ready_at and not pl.is_hot(c)
                         and str(c["content"].get("slot", "")).isdigit()
                         and (slot_time(day, c["content"]["slot"]) - now).total_seconds() >= PULL_LEAD),
-                       key=lambda c: slot_time(day, c["content"]["slot"]))
+                       key=lambda c: (pl.step_index(c["status"]), slot_time(day, c["content"]["slot"])))
+        # (the video furthest from ready gives up its slot first: it is the least likely to make it today)
         donors = sorted((c for c in planner.live_cards()
                          if c["status"] == "qc_passed" and not c.get("spare")
                          and (c["content"].get("date") or "") >= later
                          and str(c["content"].get("slot", "")).isdigit()
                          and not (c.get("upload") or {}).get("video_id")),
                         key=lambda c: (c["content"]["date"], int(c["content"]["slot"])))
+        # An empty slot first (its video was dropped): the finished video simply moves up, nothing is displaced.
+        per_day = planner.per_day_for(day)
+        filled = {int(c["content"]["slot"]) for c in planner.day_cards(day)
+                  if not c.get("spare") and str(c["content"].get("slot", "")).isdigit()}
+        free = [s for s in planner.slots_for(per_day) if s not in filled
+                and (slot_time(day, s) - now).total_seconds() >= PULL_LEAD][:max(0, per_day - len(filled))]
+        for slot, donor in zip(free, list(donors)):
+            pl.edit(donor, {"date": day, "slot": str(slot)}, "conductor", note=f"finished early: fills {day}'s empty slot {slot}")
+            pl.save(donor)
+            donors.remove(donor)
+            moved.append(f"{donor['id']} moves up to {day}'s empty slot {slot}")
         for card, donor in zip(stuck, donors):
             d_date, d_slot, s_slot = donor["content"]["date"], donor["content"]["slot"], card["content"]["slot"]
             pl.edit(card, {"date": d_date, "slot": d_slot}, "conductor",

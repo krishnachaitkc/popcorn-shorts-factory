@@ -318,11 +318,31 @@ def test_a_finished_later_video_fills_todays_unready_slot(ws):
     gone = make_card("Goonies", status="drafted", date="2026-11-18", slot="1")          # 02:00 ET: already past
     soon = make_card("Iron Man 3", status="qc_passed", date="2026-11-19", slot="6")      # tomorrow's own video
     early = make_card("Raiders", status="qc_passed", date="2026-11-21", slot="8")
+    behind = make_card("Just Friends", status="drafted", date="2026-11-18", slot="7")      # furthest from ready
+    later = make_card("Spy", status="qc_passed", date="2026-11-22", slot="8")
+    make_card("X-Men", status="qc_passed", date="2026-11-18", slot="8")                  # the day is full:
+    make_card("The Goonies", status="scheduled", date="2026-11-18", slot="3")            # six in six slots
     moved = cd.pull_forward("2026-11-18", now=now)
+    behind, later = pl.load(behind["id"]), pl.load(later["id"])
+    assert behind["content"]["date"] == "2026-11-21"                     # the drafted one gives way first
+    assert (later["content"]["date"], later["content"]["slot"]) == ("2026-11-18", "6")
     stuck, hot, gone, soon, early = (pl.load(c["id"]) for c in (stuck, hot, gone, soon, early))
-    assert (early["content"]["date"], early["content"]["slot"]) == ("2026-11-18", "6")
-    assert (stuck["content"]["date"], stuck["content"]["slot"]) == ("2026-11-21", "8")
+    assert (early["content"]["date"], early["content"]["slot"]) == ("2026-11-18", "7")
+    assert (stuck["content"]["date"], stuck["content"]["slot"]) == ("2026-11-22", "8")
     assert hot["content"]["date"] == "2026-11-18" and gone["content"]["slot"] == "1"   # a trend keeps its day
     assert soon["content"]["date"] == "2026-11-19" and early["status"] == "qc_passed"
-    assert moved == [f"{early['id']} moves up to 2026-11-18 slot 6; {stuck['id']} takes 2026-11-21 slot 8"]
+    assert moved == [f"{early['id']} moves up to 2026-11-18 slot 7; {behind['id']} takes 2026-11-21 slot 8",
+                     f"{later['id']} moves up to 2026-11-18 slot 6; {stuck['id']} takes 2026-11-22 slot 8"]
     assert cd.pull_forward("2026-11-18", now=now) == []                                  # nothing left to move
+
+
+def test_a_finished_later_video_fills_an_empty_slot_of_today(ws):
+    """Just Friends was dropped on 2026-11-18 and its 20:00 ET slot stood empty while Raiders sat finished on 11-21."""
+    now = datetime.fromisoformat("2026-11-18T08:50:00+00:00")                            # 14:20 IST
+    for movie, slot in (("A", "3"), ("B", "4"), ("C", "5"), ("D", "6"), ("E", "8")):
+        make_card(movie, status="qc_passed", date="2026-11-18", slot=slot)
+    early = make_card("Raiders", status="qc_passed", date="2026-11-21", slot="8")
+    moved = cd.pull_forward("2026-11-18", now=now)
+    early = pl.load(early["id"])
+    assert (early["content"]["date"], early["content"]["slot"]) == ("2026-11-18", "7")    # US evening first
+    assert moved == [f"{early['id']} moves up to 2026-11-18's empty slot 7"]
