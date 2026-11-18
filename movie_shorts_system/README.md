@@ -446,7 +446,7 @@ One card's `content` = one `content.csv` row = one Short. Columns:
 | `year` | release year |
 | `fact` | on-screen text, 170-210 characters, 5-7 lines |
 | `highlight` | one key word/phrase from `fact`; rendered bold and must appear in `title` |
-| `title` | YouTube title, unique, <=100 characters; include the highlight |
+| `title` | YouTube title, unique, <=100 characters; include the highlight. The upload queue adds one mood emoji before ` | ` (config `title_emoji`) |
 | `comment` | 120-160 character reaction/takeaway, up to 3 lines |
 | `top_emoji` / `comment_emoji` | single emoji at the end of the top card / comment |
 | `duration` | optional max length; default 7, exceptions up to 10 |

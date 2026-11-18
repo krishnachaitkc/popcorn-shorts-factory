@@ -1047,5 +1047,16 @@
     "effort": "low",
     "timeout_seconds": 600
   },
-  "emotion_map_note": "Memelogyz's presenter keeps one calm reaction (a smirk, hand on chin) on his biggest Shorts; a big laugh only fits a real blooper or broken character (mood 'blooper'). Every other mood starts calm; emote_spacing keeps a family from repeating within 3 videos."
+  "emotion_map_note": "Memelogyz's presenter keeps one calm reaction (a smirk, hand on chin) on his biggest Shorts; a big laugh only fits a real blooper or broken character (mood 'blooper'). Every other mood starts calm; emote_spacing keeps a family from repeating within 3 videos.",
+  "title_emoji": {
+    "_note": "make_batch.py puts one reaction emoji right before ' | ' in every uploaded title, picked by the presenter's emotion (the same word that picks the emote); the card's own title stays plain, so the Checker never proves an emoji. Memelogyz, read with the Data API on 2026-11-18: 87 of his last 100 titles carry one, 80 of them right before ' | ' (laughing 69, broken heart 5, fire 5, flushed 4, red heart 2). An emotion not listed gets 'default'; an empty value means no emoji (his other 13).",
+    "funny": "😂", "blooper": "😂", "amused": "😂", "goof": "😂",
+    "awkward": "😳", "shocked": "😳", "surprise": "😳", "amazed": "😳", "mindblown": "😳", "reveal": "😳",
+    "secret": "😳", "painful": "😳", "curious": "😳", "thinking": "😳", "skeptical": "😳",
+    "impressed": "🔥", "epic": "🔥", "win": "🔥", "like": "🔥",
+    "sad": "💔", "angry": "💔",
+    "touched": "❤️", "wholesome": "❤️", "love": "❤️",
+    "neutral": "",
+    "default": "😳"
+  }
 }

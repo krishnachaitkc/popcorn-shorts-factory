@@ -305,6 +305,21 @@ def test_queue_approval_follows_the_card_and_sync_reads_uploads(ws):
     assert pl.load(card["id"])["status"] == "scheduled"
 
 
+def test_a_queued_row_takes_the_cards_title_with_its_mood_emoji(ws, monkeypatch):
+    """A row rendered before the emoji rule (2026-11-18) still uploads with it; an uploaded row is never touched."""
+    import make_batch
+    monkeypatch.setitem(make_batch.CFG, "title_emoji", {"funny": "😂", "default": "😳"})
+    card = to_qc_passed(make())
+    card["content"].update(title="The Cup Was a REAL Guitar String | Jurassic Park (1993)", emotion="funny")
+    pl.save(card)
+    write_queue(ws, [{"id": card["id"], "title": "Rendered before the rule", "status": "review"}])
+    pl.merge()
+    assert read_queue(ws)[card["id"]]["title"] == "The Cup Was a REAL Guitar String 😂 | Jurassic Park (1993)"
+    write_queue(ws, [{"id": card["id"], "title": "Already on YouTube", "status": "uploaded", "video_id": "v1"}])
+    pl.merge()
+    assert read_queue(ws)[card["id"]]["title"] == "Already on YouTube"
+
+
 def test_a_veto_before_upload_unapproves_the_queue_row(ws):
     card = to_qc_passed(make())
     pl.save(card)

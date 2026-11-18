@@ -141,11 +141,16 @@ def site(url):
 
 # ---------------------------------------------------------------- build
 
+EMOJI = re.compile("\\s*[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]+")    # with the space before it
+
+
 def statements_of(card):
+    """Everything the viewer reads, as statements. An emoji is a mood, never a claim, so it is left out: the
+    Checker is never asked to prove a 😂 (the uploader adds one to every title)."""
     out, n = [], 0
     content = card["content"]
     for part, field, must in PARTS:
-        for s in sentences(content.get(field, "")):
+        for s in sentences(re.sub(r"\s+", " ", EMOJI.sub("", content.get(field, "") or ""))):
             n += 1
             out.append({"id": f"S{n}", "part": part, "text": s, "must_prove": must})
     return out

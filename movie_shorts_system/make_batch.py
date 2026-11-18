@@ -59,6 +59,24 @@ def plain(text):
     return (text or "").replace("**", "").strip()
 
 
+EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿]")
+TITLE_MAX = 100          # YouTube's limit, counted in UTF-16 units so an emoji counts double
+
+
+def title_with_emoji(title, emotion):
+    """Memelogyz's title: 'Hook 😂 | Film (Year)' (87 of his last 100 titles carry one emoji, 80 of them right
+    before ' | '). The emoji follows the presenter's emotion (config title_emoji), so the title, the presenter
+    and the scene agree. A title that already has an emoji keeps it, and one that would pass 100 stays as it is."""
+    title = plain(title)
+    table = CFG.get("title_emoji") if isinstance(CFG.get("title_emoji"), dict) else {}
+    mark = table.get(emotion, table.get("default", "")) if emotion != "_note" else ""
+    if not title or not mark or EMOJI.search(title):
+        return title[:TITLE_MAX]
+    hook, sep, rest = title.partition(" | ")
+    out = f"{hook.rstrip()} {mark}{sep}{rest}" if sep else f"{title} {mark}"
+    return out if len(out.encode("utf-16-le")) // 2 <= TITLE_MAX else title[:TITLE_MAX]
+
+
 def wrap_left(draw, text, fnt, max_width):
     words = text.split()
     lines, line = [], []
@@ -1104,7 +1122,7 @@ def make_queue(rows, rendered):
         entry.update({
             "id": row["id"],
             "file": f"out/{row['id']}.mp4",
-            "title": plain(row["title"])[:100],
+            "title": title_with_emoji(row["title"], mood.emotion_for(row)[0]),
             "description": build_description(row)[:5000],
             "tags": "|".join(tags),
             "publish_at_utc": publish_at(row),

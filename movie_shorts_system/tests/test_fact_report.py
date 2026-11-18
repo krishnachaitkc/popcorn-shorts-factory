@@ -224,3 +224,13 @@ def test_an_unreadable_source_is_refused_while_the_maker_writes(monkeypatch):
     monkeypatch.setattr(fact_report, "read_source", read)
     out = ai.unreadable_sources({"fact_source_url": "https://ok.example.com/a", "fact_source_2": "https://ftw.usatoday.com/b"})
     assert len(out) == 1 and out[0].startswith("source 2 cannot be read") and "402" in out[0]
+
+
+def test_an_emoji_is_a_mood_never_a_claim_to_prove():
+    """The uploader adds a mood emoji to titles; the Checker must never be asked to prove one."""
+    card = {"content": {"fact": "The cup was REAL 🤯. A guitar string made it ripple.",
+                        "title": "The Rippling Water Was a REAL Guitar String 😳 | Jurassic Park (1993)",
+                        "comment": "", "description": ""}}
+    texts = [s["text"] for s in fr.statements_of(card)]
+    assert texts == ["The cup was REAL.", "A guitar string made it ripple.",
+                     "The Rippling Water Was a REAL Guitar String | Jurassic Park (1993)"]

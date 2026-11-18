@@ -830,8 +830,18 @@ def merge(force=False, dry_run=False):
     return changes
 
 
+def queue_title(content):
+    """The title YouTube gets: the card's own, plus the mood emoji make_batch adds (one rule, in one place)."""
+    if not (content.get("title") or "").strip():
+        return ""
+    import make_batch      # heavy (fonts, OpenCV); only needed here
+    import mood
+    return make_batch.title_with_emoji(content["title"], mood.emotion_for(content)[0])
+
+
 def queue_approvals(cards, dry_run=False):
-    """The uploader only takes rows marked approved. A row is approved exactly while its card is qc_passed."""
+    """The uploader only takes rows marked approved. A row is approved exactly while its card is qc_passed.
+    A row not yet uploaded also follows its card's title, so a title rule changed after the render still lands."""
     rows, fields = read_csv(QUEUE)
     if not rows:
         return []
@@ -841,6 +851,10 @@ def queue_approvals(cards, dry_run=False):
         card = by_id.get(row["id"])
         if not card or (row.get("status") or "").strip().lower() == "uploaded":
             continue
+        title = queue_title(card["content"])
+        if title and row.get("title") != title:
+            changes.append(f"queue {row['id']}: title -> {title}")
+            row["title"] = title
         want = ("approved" if card["status"] == "qc_passed" and not slot_problems(card["content"])
                 else "rejected" if card["status"] == REJECTED else "review")
         if row.get("status") != want:

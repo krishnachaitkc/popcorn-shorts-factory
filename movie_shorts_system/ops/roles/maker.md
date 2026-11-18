@@ -32,7 +32,9 @@ What makes a video good here:
   quote by quote, so the hook states only what the sources say: no pure hype ("was NOT ready", "lost it") unless
   a source says exactly that. It promises what the clip shows, in other words than the card. Examples:
   "Jack Nicholson Made Up 'Here's Johnny' on the SPOT | The Shining (1980)", "The Rippling Water Was a REAL
-  Guitar String | Jurassic Park (1993)".
+  Guitar String | Jurassic Park (1993)". Write no emoji in the title: the uploader adds one before ` | ` from the
+  scene's mood (😂 funny, 😳 surprising, 🔥 impressive, 💔 sad, ❤️ touching), as Memelogyz does, so your
+  `top_emoji` and `comment_emoji` should match the clip's real mood.
 - **Our take** (`comment`) is the viewer's reaction, as a fan would comment: **12-22 words**, 1-2 short
   sentences, casual ("bro", "the way he..."), one word in CAPITALS at most, warm and funny, never mean. It
   adds no new fact (any fact in it must be in the sources). Example: "I love how he didn't even TRY to save

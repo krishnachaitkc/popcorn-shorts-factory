@@ -20,3 +20,32 @@ def test_the_series_tab_stays_below_the_phones_clock():
     ty0 = mb.CFG["layout"]["text_card"][1]
     assert mb.card_top(ty0, {"name": "ON SET"}) - mb.TAB_H >= strip
     assert mb.card_top(ty0, None) == ty0
+
+
+def test_the_uploaded_title_gets_his_mood_emoji_before_the_film(monkeypatch):
+    """Memelogyz (Data API, 2026-11-18): 87 of his last 100 titles carry one emoji, 80 right before ' | '.
+    Our first copy of his titles lost the emojis to a text-encoding bug, so the rule is checked here."""
+    monkeypatch.setitem(mb.CFG, "title_emoji", {"funny": "😂", "sad": "💔", "neutral": "", "default": "😳"})
+    t = "Jack Nicholson Made Up 'Here's Johnny' on the SPOT | The Shining (1980)"
+    assert mb.title_with_emoji(t, "funny") == "Jack Nicholson Made Up 'Here's Johnny' on the SPOT 😂 | The Shining (1980)"
+    assert mb.title_with_emoji(t, "mindblown").endswith("SPOT 😳 | The Shining (1980)")     # not listed: the default
+    assert mb.title_with_emoji(t, "neutral") == t                                            # empty: no emoji
+    assert mb.title_with_emoji("He Cried for REAL 💔 | Up (2009)", "funny") == "He Cried for REAL 💔 | Up (2009)"
+    assert mb.title_with_emoji("An older title with no film part", "sad") == "An older title with no film part 💔"
+    assert mb.title_with_emoji("**Bold** hook here | Film (2000)", "funny") == "Bold hook here 😂 | Film (2000)"
+    full = "A" * 85 + " | Film (2000)"                     # 99 characters: an emoji would pass YouTube's 100
+    assert mb.title_with_emoji(full, "funny") == full
+
+
+def test_the_upload_queue_carries_the_emoji_title(monkeypatch, tmp_path):
+    monkeypatch.setattr(mb, "OUT", tmp_path)
+    monkeypatch.setitem(mb.CFG, "title_emoji", {"funny": "😂", "default": "😳"})
+    row = {"id": "t1", "movie": "The Shining", "year": "1980", "emotion": "funny", "date": "2026-11-20", "slot": "",
+           "title": "Jack Nicholson Made Up 'Here's Johnny' on the SPOT | The Shining (1980)",
+           "comment": "the way he just MADE that up", "fact_source_url": "https://a.com/x",
+           "fact_source_2": "https://b.com/y", "source_ok": "yes", "disclosure": "no"}
+    path = mb.make_queue([row], [{"id": "t1", "emote": "smiling"}])
+    import csv
+    with path.open(newline="", encoding="utf-8") as f:
+        queued = list(csv.DictReader(f))
+    assert queued[0]["title"] == "Jack Nicholson Made Up 'Here's Johnny' on the SPOT 😂 | The Shining (1980)"
