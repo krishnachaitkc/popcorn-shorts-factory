@@ -587,7 +587,10 @@ def _run(kind, now, today, day, runner, dry_run, clock=None):
             limit = int(min(limit, max(STAGE_MIN_SECONDS, left() - 120)))    # never past the run's own end
             cmd = ("ai.py", stage.ai, "--budget", str(limit - 300)) if stage.ai else stage.cmd
             args = _expand(cmd, day=day)
-            code, out = runner(args, limit)
+            n = workers(stage)
+            if stage.ai in PARALLEL_AI:
+                _new_round(stage.ai)
+            code, out = _side_by_side(stage, args, limit, n, runner) if n > 1 else runner(args, limit)
             write_log(today, stage.name, args, code, out)
             st["tries"] = 0 if ((stage.ai or stage.every_round) and code == 0) else st["tries"] + 1
             st.update(status="ok" if code == 0 else "failed", exit=code, detail=tail(out))
@@ -654,10 +657,72 @@ def _clip_checked(card):
     return ai.clip_ok(card)
 
 
+PARALLEL_AI = ("maker.write", "maker.fix", "checker.facts", "maker.clip", "checker.clip", "checker.qc")
+WORKERS = {"ai": 3, "clips": 2, "render": 2}   # side by side (config "workers" overrides): the owner's call,
+# 2026-11-18. The same Maker and Checker, models, rules and gates: more videos at once, each held by one worker
+# (ai.claimed). Downloads, hearing and renders are heavy on the PC, so two of those.
+
+
+LOW_MEMORY_GB = 4.0      # under this much free memory, one at a time (2026-11-18: a test run beside the pipeline
+                         # and a browser left too little, and a frame could not be drawn)
+
+
+def free_memory_gb():
+    """Free physical memory in GB, or None when it can't be read (then the workers are not cut)."""
+    if os.name != "nt":
+        return None
+
+    class Status(ctypes.Structure):
+        _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong), ("total", ctypes.c_ulonglong),
+                    ("free", ctypes.c_ulonglong), ("page_total", ctypes.c_ulonglong), ("page_free", ctypes.c_ulonglong),
+                    ("virtual_total", ctypes.c_ulonglong), ("virtual_free", ctypes.c_ulonglong),
+                    ("extended", ctypes.c_ulonglong)]
+    try:
+        s = Status()
+        s.length = ctypes.sizeof(Status)
+        return s.free / 1024 ** 3 if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(s)) else None
+    except Exception:  # noqa: BLE001 - never worth failing a stage over
+        return None
+
+
+def workers(stage):
+    """How many of this stage run side by side: an AI task that works video by video, or a per-video script.
+    One at a time while the PC is short of memory."""
+    free = free_memory_gb()
+    if free is not None and free < LOW_MEMORY_GB:
+        return 1
+    cfg = {**WORKERS, **(pl.CFG.get("workers") or {})}
+    if stage.ai:
+        return max(1, int(cfg.get("ai", 1))) if stage.ai in PARALLEL_AI else 1
+    if stage.per_card:
+        return max(1, int(cfg.get(stage.name, 1)))
+    return 1
+
+
+def _new_round(task):
+    """A fresh round of an AI task: no worker of it runs now, so its old claims go, and the round's workers share
+    a new token (ai.claimed: each video is tried once a round)."""
+    folder = STATE_DIR / "claims"
+    if folder.is_dir():
+        for p in folder.glob(f"{task}.*"):
+            p.unlink(missing_ok=True)
+    os.environ["AI_RUN"] = f"{task}-{time.time():.3f}"
+
+
+def _side_by_side(stage, args, limit, n, runner):
+    """n workers of one AI task at once; each takes the videos no other worker holds. Returns (exit, output)."""
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=n) as pool:
+        results = [f.result() for f in [pool.submit(runner, list(args), limit) for _ in range(n)]]
+    code = next((c for c, _ in results if c != 0), 0)
+    return code, "\n".join(f"--- worker {i + 1} (exit {c})\n{(o or '').rstrip()}" for i, (c, o) in enumerate(results))
+
+
 def _per_card(stage, st, done, today, day, runner):
     mine = done.setdefault(stage.name, {})
     tries = st.setdefault("cards", {})
     ran = failed = 0
+    jobs = []
     for card in cards_in(stage.per_card, today):
         cid, version = card["id"], len(card.get("history") or [])
         if stage.name == "render" and not _clip_checked(card):
@@ -670,8 +735,20 @@ def _per_card(stage, st, done, today, day, runner):
         if t["tries"] >= stage.tries:
             failed += 1
             continue                                           # set aside; a spare covers its slot
-        args = _expand(stage.cmd, cid=cid, day=day)
-        code, out = runner(args, stage.timeout)
+        jobs.append((cid, version, t))
+
+    def work(job):
+        args = _expand(stage.cmd, cid=job[0], day=day)
+        return (job, args) + tuple(runner(args, stage.timeout))
+
+    n = min(workers(stage), len(jobs))
+    if n > 1:                                                  # side by side; the books are kept here, in order
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+        pool = ThreadPoolExecutor(max_workers=n)
+        results = (f.result() for f in as_completed([pool.submit(work, job) for job in jobs]))
+    else:
+        pool, results = None, map(work, jobs)
+    for (cid, version, t), args, code, out in results:
         write_log(today, stage.name, args, code, out)
         t["tries"] += 1
         t["last"] = tail(out, 200)
@@ -685,6 +762,8 @@ def _per_card(stage, st, done, today, day, runner):
             tries.pop(cid, None)
         else:
             failed += 1
+    if pool:
+        pool.shutdown(wait=True)
     st["tries"] = 0                    # the videos keep their own tries; the stage itself is never given up
     st.update(status="failed" if failed else "ok",
               detail=(f"{failed} video(s) failing: " + ", ".join(tries)) if failed else f"{ran} video(s) done this run")

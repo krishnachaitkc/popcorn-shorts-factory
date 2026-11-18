@@ -35,7 +35,8 @@ def ws(tmp_path, monkeypatch):
     monkeypatch.setattr(cd, "RUNS", st / "runs")
     monkeypatch.setattr(fact_report, "FACTS", tmp_path / "pipeline" / "facts")
     monkeypatch.setattr(ai, "today_ist", lambda: "2026-11-16")
-    return tmp_path
+    monkeypatch.setitem(pl.CFG, "workers", {"ai": 1, "clips": 1, "render": 1})   # one at a time, unless a test
+    return tmp_path                                                         # is about workers side by side
 
 
 def fake(answer, calls=None):
@@ -655,3 +656,41 @@ def test_the_pick_review_takes_each_new_pick_of_tomorrow_and_the_day_after_once(
     trend = pick("Speed", after, "trend")                            # the day after's trend, picked the next morning
     ai.maker_pick_review(engine_fn=fake({"swaps": []}, calls))
     assert len(calls) == 2 and f"`{trend}`" in calls[1]["prompt"] and "Heat" not in calls[1]["prompt"]
+
+
+def test_workers_side_by_side_never_take_the_same_video(ws, monkeypatch):
+    """Three workers of one task at once (2026-11-18): each video is held by one worker, and every video is done."""
+    import threading
+    monkeypatch.setattr(ai, "RUN_TOKEN", "round-1")                   # the round the conductor's workers share
+    ids = [idea_card(f"Film {i}")["id"] for i in range(9)]
+    taken, lock = [], threading.Lock()
+
+    def worker():
+        for card in ai.claimed("maker.write", ai.cards_for("idea"), ai._in("idea")):
+            with lock:
+                taken.append(card["id"])
+            time.sleep(0.05)                                          # a model call, side by side
+
+    threads = [threading.Thread(target=worker) for _ in range(3)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert sorted(taken) == sorted(ids) and len(taken) == len(set(taken))   # each once, all done
+
+
+def test_a_video_is_tried_once_a_round_and_an_old_rounds_claim_is_taken_over(ws, monkeypatch):
+    monkeypatch.setattr(ai, "RUN_TOKEN", "round-1")
+    card = idea_card()
+    path = ai.claims_dir() / f"maker.write.{card['id']}"
+    path.parent.mkdir(parents=True)
+    path.write_text("round-1", encoding="utf-8")
+    assert list(ai.claimed("maker.write", [card], ai._in("idea"))) == []          # a worker of this round has it
+    path.write_text("an-earlier-round", encoding="utf-8")
+    assert [c["id"] for c in ai.claimed("maker.write", [card], ai._in("idea"))] == [card["id"]]
+    assert list(ai.claimed("maker.write", [card], ai._in("idea"))) == []          # failed or not: once a round
+    monkeypatch.setattr(ai, "RUN_TOKEN", "the-next-round")
+    done = pl.load(card["id"])
+    done["status"] = "drafted"                                                 # another worker just wrote it
+    pl.save(done)
+    assert list(ai.claimed("maker.write", [card], ai._in("idea"))) == []

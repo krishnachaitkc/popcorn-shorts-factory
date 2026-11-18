@@ -572,10 +572,16 @@ def call(role, task, prompt, schema, tools=(), setting=None, engine_fn=None, tim
                 run["done"] = min(run.get("done", 0) + 1, run.get("total", 1))
                 run["step"] = task
                 _save(TRAP_RUN, run)
-        with open(CALLS, "a", encoding="utf-8") as f:
-            f.write(json.dumps({"at": pl.now(), "role": role, "task": task, **setting, "ok": ok,
-                                "seconds": round(time.time() - t0, 1), "cost": round(cost, 4), "error": err[:200]},
-                               ensure_ascii=False) + "\n")
+        line = json.dumps({"at": pl.now(), "role": role, "task": task, **setting, "ok": ok,
+                           "seconds": round(time.time() - t0, 1), "cost": round(cost, 4), "error": err[:200]},
+                          ensure_ascii=False) + "\n"
+        try:                                     # workers run side by side: one line at a time
+            with pl.lock(timeout=30, path=CALLS.with_suffix(".lock")):
+                with open(CALLS, "a", encoding="utf-8") as f:
+                    f.write(line)
+        except pl.CardError:                     # (the lock is busy past 30 s: the line still lands)
+            with open(CALLS, "a", encoding="utf-8") as f:
+                f.write(line)
 
 
 # ---------------------------------------------------------------- attempts (never loop on a video)
@@ -681,6 +687,57 @@ def cards_for(status, only=None, today=None):
     return out
 
 
+RUN_TOKEN = os.environ.get("AI_RUN") or ""   # the round the conductor's workers share; a run by hand is its own
+
+
+def claims_dir():
+    return STATE_DIR / "claims"
+
+
+def _take(path, token):
+    """Create the claim file for this round, or False when a worker of this round holds or held it. A claim left
+    by an earlier round (the conductor clears them, a hand run leaves them) is taken over."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    for _ in range(2):
+        try:
+            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            try:
+                if path.read_text(encoding="utf-8").strip() == token:
+                    return False
+                path.unlink()
+            except OSError:
+                return False
+            continue
+        try:
+            os.write(fd, token.encode("utf-8"))
+        finally:
+            os.close(fd)
+        return True
+    return False
+
+
+def claimed(task, cards, still):
+    """The videos of a task, each taken by one worker of the round: the conductor runs up to three workers of the
+    same task side by side (the owner's call, 2026-11-18: same Maker, same Checker, same rules, more videos at
+    once). A worker takes a video by creating its claim file and keeps it for the round, so a video is tried once
+    a round however many workers there are. It is read again once taken, and skipped unless `still(card)`."""
+    token = RUN_TOKEN or f"hand-{os.getpid()}-{time.time()}"
+    for card in cards:
+        if not _take(claims_dir() / f"{task}.{card['id']}", token):
+            continue
+        try:
+            fresh = pl.load(card["id"])
+        except pl.CardError:
+            continue
+        if still(fresh):
+            yield fresh
+
+
+def _in(status):
+    return lambda c: c["status"] == status and live(c)
+
+
 def ai_wording(fields):
     return [k for k, v in fields.items() if isinstance(v, str) and AI_WORDS.search(v)]
 
@@ -692,17 +749,16 @@ NO_FILE = ("\n\nDo not write any file: your structured answer is returned to the
 
 
 def facts_pending(only=None):
+    """(card, the report's problems) for each video ready for the fact check, claimed one at a time."""
     import fact_report
-    out = []
-    for card in cards_for("drafted", only):
+    for card in claimed("checker.facts", cards_for("drafted", only), _in("drafted")):
         if waiting_for_fix(card):
             continue
         report = _json(fact_report.FACTS / card["id"] / "report.json", None)
         if report and not fact_report.sources_current(card, report):
             report = fact_report.build(card["id"])    # a source was replaced: read it before the check
         if report and report.get("text_hash") == fact_report.text_hash(fact_report.statements_of(card)):
-            out.append((card, report.get("problems") or []))
-    return out
+            yield card, report.get("problems") or []
 
 
 def checker_facts(only=None, engine_fn=None):
@@ -743,7 +799,7 @@ def checker_facts(only=None, engine_fn=None):
 def checker_qc(only=None, engine_fn=None):
     import qc_sheet
     done = []
-    for card in cards_for("rendered", only):
+    for card in claimed("checker.qc", cards_for("rendered", only), _in("rendered")):
         folder = pl.PIPE / "qc" / card["id"]
         report = _json(folder / "report.json", None)
         if not report or not (folder / "sheet.jpg").exists() or not may_try("checker.qc", card):
@@ -854,7 +910,7 @@ def unreadable_sources(fields):
 
 def maker_write(only=None, engine_fn=None):
     done = []
-    for card in cards_for("idea", only):
+    for card in claimed("maker.write", cards_for("idea", only), _in("idea")):
         if not may_try("maker.write", card):
             continue
         if out_of_time("maker"):
@@ -920,7 +976,8 @@ can use (for example "Indy shoots the swordsman in the Cairo market").
 def maker_fix(only=None, engine_fn=None):
     import fact_report
     done = []
-    for card in pl.all_cards():
+    fixing = lambda c: live(c) and waiting_for_fix(c)                  # noqa: E731
+    for card in claimed("maker.fix", [c for c in pl.all_cards() if fixing(c)], fixing):
         if (only and card["id"] != only) or not live(card) or not waiting_for_fix(card) or not may_try("maker.fix", card):
             continue
         if card["status"] == "fact_checked":
@@ -1336,7 +1393,7 @@ def checker_clip(only=None, engine_fn=None):
     to the final look (a CIGARETTE pin on a frame with no cigarette), wasting a render and a round."""
     import callouts
     done = []
-    for card in cards_for("clip_ready", only):
+    for card in claimed("checker.clip", cards_for("clip_ready", only), _in("clip_ready")):
         ct = card["content"]
         video = pl.resolve_file(ct["clip_path"]) if ct.get("clip_path") else None
         if waiting_for_fix(card) or clip_ok(card) or not video or not video.exists() or \
@@ -1435,7 +1492,7 @@ def maker_clip(only=None, engine_fn=None):
     whole lines, a window that keeps the people in), then look at the cut and place the pin on it."""
     import clip_finder
     done = []
-    for card in cards_for("fact_checked", only):
+    for card in claimed("maker.clip", cards_for("fact_checked", only), _in("fact_checked")):
         folder = pl.PIPE / "clips" / card["id"]
         data = _json(folder / "candidates.json", None)
         if not data or not may_try("maker.clip", card):
@@ -1804,8 +1861,12 @@ def digest():
         know = library_miner.summary()
     except Exception:  # noqa: BLE001
         know = {}
-    calls = [json.loads(x) for x in (CALLS.read_text(encoding="utf-8").splitlines() if CALLS.exists() else [])
-             if x.strip()]
+    calls = []
+    for x in (CALLS.read_text(encoding="utf-8").splitlines() if CALLS.exists() else []):
+        try:
+            calls.append(json.loads(x))
+        except ValueError:
+            continue                                  # (a torn line never stops the digest)
     spend = sum(c.get("cost", 0) for c in calls if c.get("at", "") >= since)
     work = {}
     for c in calls:                                   # how the AI steps did today: counts, failures, typical time

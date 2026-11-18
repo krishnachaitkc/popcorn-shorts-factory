@@ -36,7 +36,8 @@ def ws(tmp_path, monkeypatch):
     monkeypatch.setattr(health, "HEALTH", state / "health.json")
     monkeypatch.setattr(health, "POPPED", state / "popped.json")
     monkeypatch.setitem(pl.CFG, "upload", {**pl.CFG.get("upload", {}), "live_enabled": False})
-    return tmp_path
+    monkeypatch.setitem(pl.CFG, "workers", {"ai": 1, "clips": 1, "render": 1})   # one at a time, unless a test
+    return tmp_path                                                         # is about workers side by side
 
 
 def at(hhmm, day="2026-11-17"):
@@ -518,3 +519,49 @@ def test_the_control_room_shows_a_video_live_once_its_time_has_passed(ws):
     assert dashboard.shown_status(card, after) == "published"
     card["upload"]["problem"] = "no longer on YouTube (deleted or blocked)"
     assert dashboard.shown_status(card, after) == "scheduled"                  # a problem is never shown as live
+
+
+def test_the_ai_steps_run_three_workers_and_the_renders_two(ws, monkeypatch):
+    """The owner's call, 2026-11-18: the same Maker and Checker on three videos at once (renders two at once, they
+    are heavy on the PC). A one-off task such as the pick review still runs once."""
+    import threading
+    monkeypatch.setattr(cd, "ai_ready", lambda: True)
+    monkeypatch.setattr(cd, "_clip_checked", lambda card: True)
+    monkeypatch.setitem(pl.CFG, "workers", dict(cd.WORKERS))
+    monkeypatch.setattr(cd, "free_memory_gb", lambda: 16.0)
+    for i in range(3):
+        make_card(f"Film {i}", status="clip_ready", slot=str(i + 1))
+    busy, peak, lock = [0], [0], threading.Lock()
+
+    class Slow(Fake):
+        def __call__(self, args, timeout):
+            with lock:
+                busy[0] += 1
+                peak[0] = max(peak[0], busy[0]) if "renderer.py" in " ".join(args) else peak[0]
+            time.sleep(0.2 if "renderer.py" in " ".join(args) else 0)
+            try:
+                return super().__call__(args, timeout)
+            finally:
+                with lock:
+                    busy[0] -= 1
+
+    fake = Slow()
+    cd.run("daily", now=at("06:05"), runner=fake, health_check=False)
+    writes = [c for c in fake.calls if c.startswith("ai.py maker.write")]
+    assert writes and len(writes) % 3 == 0                            # three workers each round
+    assert len([c for c in fake.calls if "maker.pick_review" in c]) == 1
+    renders = [c for c in fake.calls if c.startswith("renderer.py")]
+    assert len(renders) == 3 and peak[0] == 2                         # all three, two at a time
+    done = json.loads((ws / "ops" / "state" / "card_stages.json").read_text(encoding="utf-8"))["render"]
+    assert len(done) == 3
+
+
+def test_short_of_memory_the_workers_go_one_at_a_time(monkeypatch):
+    monkeypatch.setitem(pl.CFG, "workers", dict(cd.WORKERS))
+    clip_pick = next(s for s in cd.DAILY if s.name == "clip_pick")
+    review = next(s for s in cd.DAILY if s.name == "pick_review")
+    render = next(s for s in cd.DAILY if s.name == "render")
+    monkeypatch.setattr(cd, "free_memory_gb", lambda: 12.0)
+    assert (cd.workers(clip_pick), cd.workers(review), cd.workers(render)) == (3, 1, 2)
+    monkeypatch.setattr(cd, "free_memory_gb", lambda: 2.5)
+    assert (cd.workers(clip_pick), cd.workers(render)) == (1, 1)
