@@ -7,8 +7,8 @@ A 3:2 cut is scaled to the phone's height and a 9:16 window slides across it. Wh
   1. on the faces (OpenCV's face finders, frontal and profile), the biggest one leading;
   2. with no face in a shot, on where things move (frame differences, column by column);
   3. with neither, the middle.
-A shot keeps one place, or pans slowly from where its first half looks to where its second half looks, so the
-picture never wobbles; at a cut the window jumps with the picture, as an editor would.
+A shot gets a place every 1.5 s and the window pans in straight lines between them (holding still when they are
+close), so it follows people without wobbling; at a cut the window jumps with the picture, as an editor would.
 """
 from __future__ import annotations
 
@@ -106,12 +106,18 @@ def shots(looks):
     return out
 
 
-def where(shot_looks):
-    """One place for a run of looks: the faces' median, else the middle of the motion, else None."""
-    faces = [lk["face"] for lk in shot_looks if lk["face"] is not None]
+def where(run, near=None):
+    """One place for a run of looks: the faces, else the middle of the motion, else None.
+    Faces: with three or more, their median; with two that disagree, the one nearer `near` (the place before),
+    as a stray "face" in leaves must not pull the window off the person (Just Go With It, 2026-11-19)."""
+    faces = [lk["face"] for lk in run if lk["face"] is not None]
+    if len(faces) >= 3:
+        return median(faces)
+    if len(faces) == 2 and abs(faces[0] - faces[1]) > PAN_MIN and near is not None:
+        return min(faces, key=lambda f: abs(f - near))
     if faces:
         return median(faces)
-    moving = [lk["motion"] for lk in shot_looks if lk["motion"] is not None]
+    moving = [lk["motion"] for lk in run if lk["motion"] is not None]
     if moving:
         energy = sum(moving)
         total = float(energy.sum())
@@ -121,31 +127,45 @@ def where(shot_looks):
     return None
 
 
+SEG = 1.5              # seconds per place inside a shot: the window pans from one to the next, following people
+
+
 def keyframes(looks, duration, win):
     """[(t, center)] with the window's center as a share of the width, clamped so the window stays inside.
-    Each shot gives its start and end; a shot with nothing to follow takes the shot before it, or the middle."""
+    A shot is placed every SEG seconds (the whole shot's faces settle a stray look); the window pans in straight
+    lines between places and holds still when they differ by less than PAN_MIN. A place with nothing to follow
+    keeps the one before it (the shot's own, else the shot before, else the middle). At a cut it jumps."""
     lo, hi = win / 2, 1 - win / 2
     keys, last = [], 0.5
     groups = shots(looks)
     for i, shot in enumerate(groups):
         start = shot[0]["t"]
         end = groups[i + 1][0]["t"] if i + 1 < len(groups) else duration
-        half = max(1, len(shot) // 2)
-        a, b, whole = where(shot[:half]), where(shot[half:]) if len(shot) > 1 else None, where(shot)
-        whole = last if whole is None else whole
-        a = whole if a is None else a
-        b = whole if b is None else b
-        if abs(a - b) < PAN_MIN:
-            a = b = whole
-        a, b = min(hi, max(lo, a)), min(hi, max(lo, b))
-        keys.append((start, a))
-        keys.append((max(start, end - 0.001), b))
-        last = b
+        anchor = where(shot, last)
+        place = last if anchor is None else anchor
+        runs, cur = [], []
+        for lk in shot:
+            if cur and lk["t"] - cur[0]["t"] >= SEG - 1e-9:
+                runs.append(cur)
+                cur = []
+            cur.append(lk)
+        runs.append(cur)
+        shot_keys = []
+        for run in runs:
+            c = where(run, place)
+            c = place if c is None else c
+            if shot_keys and abs(c - place) < PAN_MIN:
+                c = place
+            place = c
+            shot_keys.append((run[0]["t"], min(hi, max(lo, c))))
+        shot_keys.append((max(start, end - 0.001), shot_keys[-1][1]))
+        keys += shot_keys
+        last = shot_keys[-1][1]
     return keys or [(0.0, 0.5), (duration, 0.5)]
 
 
 def crop_x(keys, scaled_w, win_w):
-    """ffmpeg's crop x for the keyframes: straight lines between a shot's two keys, a jump at each cut."""
+    """ffmpeg's crop x for the keyframes: straight lines between a shot's keys, a jump at each cut."""
     def px(c):
         return max(0, min(scaled_w - win_w, round(c * scaled_w - win_w / 2)))
     expr = str(px(keys[-1][1]))

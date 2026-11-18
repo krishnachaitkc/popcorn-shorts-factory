@@ -63,3 +63,18 @@ def test_the_final_look_is_told_which_look_it_judges(tmp_path):
     assert "SUBSCRIBE button" in qc_sheet.task_text({**report, "look": "classic"}, tmp_path)
     full = qc_sheet.task_text({**report, "look": "full"}, tmp_path)
     assert "FULL-SCREEN" in full and "SUBSCRIBE button" not in full
+
+
+def test_a_stray_face_in_the_leaves_does_not_pull_the_window_off_the_person():
+    """Just Go With It (2026-11-19): her face at 0.43 twice, a "face" in the foliage at 0.94 once; the first
+    half's median sat between them and the video opened on leaves."""
+    looks = [lk(0.0, 0.43), lk(0.25), lk(0.5, 0.94), lk(0.75, 0.43), lk(1.0), lk(1.25), lk(1.5)]
+    keys = ff.keyframes(looks, 1.7, win=0.32)
+    assert abs(keys[0][1] - 0.43) < 1e-9
+
+
+def test_a_long_shot_follows_people_as_they_move():
+    looks = [lk(t / 4, 0.25 if t < 12 else 0.70) for t in range(24)]          # 6 s: they cross at 3 s
+    keys = ff.keyframes(looks, 6.0, win=0.32)
+    expr = ff.crop_x(keys, 3000, 1080)
+    assert at(expr, 0.5) == round(0.25 * 3000 - 540) and at(expr, 5.9) == round(0.70 * 3000 - 540)
