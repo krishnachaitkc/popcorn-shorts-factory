@@ -175,6 +175,39 @@ def test_a_scheduled_video_that_goes_public_becomes_published(ws, kills):
     assert out["published"] == ["01_jurassic"] and not kills
 
 
+def test_the_live_check_marks_a_video_live_once_its_time_has_passed(ws, kills):
+    """The morning pull alone left the Pattinson video scheduled all day: it went public at 05:40 India time, ten
+    minutes after the 05:30 pull (2026-11-18). The conductor's live check reads only the videos whose time passed."""
+    from datetime import datetime, timezone
+    make_card(status="scheduled", published_at="", publish_at="2026-11-18T00:10:00Z")
+    yt = FakeYouTube([video_item(published_at="2026-11-18T00:10:03Z")])
+    early = num.went_live(now=datetime(2026, 11, 18, 0, 5, tzinfo=timezone.utc), youtube=yt)
+    assert early["checked"] == [] and yt.calls == []                  # not its time yet: no call at all
+    out = num.went_live(now=datetime(2026, 11, 18, 0, 40, tzinfo=timezone.utc), youtube=yt)
+    card = loaded()
+    assert out["published"] == ["01_jurassic"] and card["status"] == "published" and len(yt.calls) == 1
+    assert card["upload"]["published_at_utc"] == "2026-11-18T00:10:03Z" and not kills
+    again = num.went_live(now=datetime(2026, 11, 18, 1, 40, tzinfo=timezone.utc), youtube=yt)
+    assert again["checked"] == [] and len(yt.calls) == 1               # live already: nothing left to read
+
+
+def test_the_live_check_waits_while_youtube_still_has_it_private(ws, kills):
+    from datetime import datetime, timezone
+    make_card(status="scheduled", published_at="", publish_at="2026-11-18T00:10:00Z")
+    out = num.went_live(now=datetime(2026, 11, 18, 0, 11, tzinfo=timezone.utc),
+                        youtube=FakeYouTube([video_item(privacy="private")]))
+    assert out["checked"] == ["01_jurassic"] and not out["published"] and not out["problems"]
+    assert loaded()["status"] == "scheduled" and not kills
+
+
+def test_the_live_check_treats_a_removed_video_like_the_pull_does(ws, kills):
+    from datetime import datetime, timezone
+    make_card(status="scheduled", published_at="", publish_at="2026-11-18T00:10:00Z")
+    out = num.went_live(now=datetime(2026, 11, 18, 0, 40, tzinfo=timezone.utc), youtube=FakeYouTube([]))
+    assert "no longer on YouTube" in loaded()["upload"]["problem"]
+    assert len(kills) == 1 and out["kills"] == kills and loaded()["upload"].get("kill_done_at")
+
+
 def test_a_removed_video_alerts_and_kills_once(ws, kills):
     make_card()
     out = num.pull(today=DAY, youtube=FakeYouTube([]), analytics=FakeAnalytics())

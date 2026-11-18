@@ -6,7 +6,7 @@
     py health.py --test-popup     # show what a pop-up looks like
 
 Runs at the end of every conductor run and every hour on its own (the Health scheduled task).
-"off" means a check that only matters after launch (uploads, days banked) or after install (the
+"off" means a check that only matters after launch (uploads, the day's goal) or after install (the
 scheduler); it never counts against the system.
 
 Pop-ups: each new red alert in ops/alerts.jsonl (a changed YouTube policy page, a removed video, the
@@ -20,6 +20,7 @@ import shutil
 import subprocess
 import sys
 from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -55,7 +56,9 @@ def _ist_now():
 # ---------------------------------------------------------------- the checks
 
 def check_cards():
-    problems = pl.check_all()
+    # content.csv trails the cards all through a run: the run ends with a merge, and the uploader merges before
+    # every upload, so that one line is never a problem (it kept this check amber all day).
+    problems = [p for p in pl.check_all() if not pl.is_merge_lag(p)]
     if any("taken down" in p for p in problems):
         return check("Job cards", "red", "; ".join(problems[:3]))
     if problems:
@@ -84,10 +87,13 @@ def check_run(now, tasks_on):
         if tasks_on and "06:00" <= now.strftime("%H:%M") <= "16:00":
             return check("Today's run", "amber", "the daily run has not started today; is the PC asleep?")
         return check("Today's run", "off" if not tasks_on else "green", "no run yet today")
+    per_card = {s.name for s in conductor.DAILY if s.per_card}     # these never give up as a whole
     given_up = [n for n, st in state["stages"].items()
-                if st.get("status") == "failed" and st.get("tries", 0) >= next(
+                if n not in per_card and st.get("status") == "failed" and st.get("tries", 0) >= next(
                     (s.tries for s in conductor.DAILY if s.name == n), 3)]
-    failing = [n for n, st in state["stages"].items() if st.get("status") == "failed"]
+    failing = [n for n, st in state["stages"].items() if st.get("status") == "failed" and n not in per_card]
+    videos = [f"{n} ({st.get('detail', '')[:120]})" for n, st in state["stages"].items()
+              if st.get("status") == "failed" and n in per_card]
     if "upload" in given_up:
         return check("Today's run", "red", "the upload stage failed three times: " +
                      state["stages"]["upload"].get("detail", "")[:200])
@@ -95,12 +101,15 @@ def check_run(now, tasks_on):
         return check("Today's run", "amber", f"gave up for today: {', '.join(given_up)} (logs in ops/logs/{today}/)")
     if failing:
         return check("Today's run", "amber", f"failed, will retry next hour: {', '.join(failing)}")
+    if videos:
+        return check("Today's run", "amber", "a video failed a step; the others go on, and a spare covers its slot "
+                                             "if it stays stuck: " + "; ".join(videos))
     ok = sum(1 for st in state["stages"].values() if st.get("status") == "ok")
     waiting = sum(1 for st in state["stages"].values() if st.get("status") == "waiting")
     return check("Today's run", "green", f"{ok} stage(s) done" + (f", {waiting} waiting for the AI roles" if waiting else ""))
 
 
-def check_uploads():
+def check_uploads(now=None):
     import publisher
     if not pl.CFG.get("upload", {}).get("live_enabled"):
         return check("Uploads", "off", "not live yet: nothing can reach YouTube (the launch decision)")
@@ -108,12 +117,31 @@ def check_uploads():
     if paused:
         level = "amber" if paused.get("by") == "you" else "red"
         return check("Uploads", level, f"paused by {paused.get('by', '?')}: {paused.get('reason', '')}")
-    banked = pl.summary()["days_banked"]
-    if banked < 1:
-        return check("Uploads", "red", "no day is banked on YouTube: tomorrow has nothing scheduled")
-    if banked < 3:
-        return check("Uploads", "amber", f"{banked} day(s) banked; the aim is 3-7")
-    return check("Uploads", "green", f"{banked} days banked on YouTube")
+    # The owner's goal (2026-11-18): every day's videos on YouTube. "Days banked, aim 3-7" came from the 2-a-day
+    # plan; the system now makes each day one day ahead, so it read amber every day whatever happened.
+    now = now or datetime.now(timezone.utc)
+    day = now.astimezone(ZoneInfo(pl.CFG.get("schedule_tz", "America/New_York"))).date()      # the US day
+    today, tomorrow = (pl.day_goal(d.isoformat(), now=now) for d in (day, day + timedelta(days=1)))
+    head = (f"today (US {day:%a %d %b}) {today['on_youtube']} of {today['target']} on YouTube; "
+            f"tomorrow {tomorrow['on_youtube']} of {tomorrow['target']}")
+    missed = [s for s in today["slots"] if s["state"] in ("missed", "problem")]
+    late = [s for g in (today, tomorrow) for s in g["slots"] if s["state"] == "late"]
+    if missed:
+        return check("Uploads", "red", f"{head}. Missed: " + ", ".join(
+            f"{s['movie'] or 'an empty slot'} at {_ist(s['at'])} IST" for s in missed))
+    if late or not today["met"]:
+        detail = head + (". Late (under 3 h to go): " + ", ".join(
+            f"{s['movie']} at {_ist(s['at'])} IST ({s['step']})" for s in late) if late else "")
+        return check("Uploads", "amber", detail)
+    return check("Uploads", "green", head)
+
+
+def _ist(at_utc):
+    try:
+        return datetime.strptime(at_utc, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).astimezone(
+            ZoneInfo("Asia/Kolkata")).strftime("%a %H:%M")
+    except ValueError:
+        return "?"
 
 
 def check_youtube_problems():
@@ -202,8 +230,9 @@ def all_checks(now=None, tasks=None, free=None):
     tasks = conductor.tasks_status() if tasks is None else tasks
     tasks_on = all(s["installed"] for s in tasks.values())
     out = []
-    for fn in (lambda: check_tasks(tasks), lambda: check_run(now, tasks_on), check_uploads, check_youtube_problems,
-               check_cards, check_login, check_claude, lambda: check_disk(free), lambda: check_library(now.date()),
+    for fn in (lambda: check_tasks(tasks), lambda: check_run(now, tasks_on), lambda: check_uploads(now),
+               check_youtube_problems, check_cards, check_login, check_claude, lambda: check_disk(free),
+               lambda: check_library(now.date()),
                lambda: check_alerts(now.astimezone(timezone.utc))):
         try:
             out.append(fn())

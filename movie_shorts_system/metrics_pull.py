@@ -2,6 +2,7 @@
 """The numbers: YouTube's own status and the Analytics API, read back onto every job card.
 
     py metrics_pull.py pull [--dry-run]   # statuses, then views / retention / subscribers / country
+    py metrics_pull.py live               # every round: scheduled videos whose time has passed turn published
     py metrics_pull.py show               # the measured videos at a glance
 
 A card that has been uploaded (status scheduled, published or measured) is followed up here:
@@ -690,6 +691,86 @@ def pull(today=None, youtube=None, analytics=None, dry_run=False):
     return out
 
 
+# ---------------------------------------------------------------- the hourly live check
+
+def due_live(cards=None, now=None):
+    """Scheduled cards whose YouTube publish time has passed: the only videos the live check reads."""
+    now = now or datetime.now(timezone.utc)
+    due = []
+    for card in cards_to_pull(cards):
+        if card.get("status") != "scheduled":
+            continue
+        try:
+            at = datetime.strptime(str(upload_of(card).get("publish_at_utc") or ""), "%Y-%m-%dT%H:%M:%SZ")
+        except ValueError:
+            continue
+        if at.replace(tzinfo=timezone.utc) <= now:
+            due.append(card)
+    return due
+
+
+def went_live(now=None, youtube=None):
+    """The conductor's check at every round (stage `live`): a scheduled video whose publish time has passed is read
+    back from YouTube and turns `published`. The morning pull alone left the Pattinson video `scheduled` all day:
+    it went public at 05:40 India time, ten minutes after the 05:30 pull (2026-11-18).
+
+    One videos.list call for just those videos (1 quota unit), no Analytics, and no call at all when no scheduled
+    video has reached its time. What it finds follows the pull's rules: `inspect_card` and `apply_card` decide, and
+    a video YouTube removed or rejected pulls the kill switch the same way."""
+    cards = due_live(now=now)
+    out = {"checked": [c["id"] for c in cards], "published": [], "problems": [], "kills": [], "notes": []}
+    if not cards:
+        return out
+    if youtube is None:
+        youtube = services()[0]
+    items = fetch_items(youtube, [upload_of(c).get("video_id") for c in cards])
+    day = analytics_today()
+    results = []
+    for card in cards:
+        try:
+            results.append(inspect_card(card, items.get(str(upload_of(card).get("video_id") or "")), {}, None, day))
+        except Exception as e:  # noqa: BLE001 - one unreadable card never stops the rest
+            out["notes"].append(f"{card.get('id')}: could not be checked ({type(e).__name__}: {e})")
+    infos = []
+    with pl.lock():
+        for result in results:
+            try:
+                infos.append(apply_card(result, out["notes"]))
+            except pl.CardError as e:
+                out["notes"].append(f"{result['id']}: {e}")
+    for info in infos:
+        if info["published"]:
+            out["published"].append(info["id"])
+        if info["problem"]:
+            out["problems"].append({"id": info["id"], "problem": info["problem"]})
+        if info["kill_reason"]:                      # outside the lock: the pause must never wait on us
+            try:
+                pub.kill(info["kill_reason"])
+            except Exception as e:  # noqa: BLE001 - the morning pull retries a kill that failed
+                out["notes"].append(f"kill FAILED, will retry: {info['kill_reason']} ({type(e).__name__}: {e})")
+                continue
+            out["kills"].append(info["kill_reason"])
+            mark_killed(info["id"], info["kill_reason"], out["notes"])
+    return out
+
+
+def print_live(out):
+    if not out["checked"]:
+        print("No scheduled video has reached its time.")
+        return
+    print(f"Checked {len(out['checked'])} scheduled video(s) past their time: {', '.join(out['checked'])}")
+    for cid in out["published"]:
+        print(f"  {cid}: live")
+    for line in out["notes"]:
+        print(f"  {line}")
+    for problem in out["problems"]:
+        print(f"ALERT {problem['id']}: {problem['problem']}")
+    for reason in out["kills"]:
+        print(f"KILL {reason}")
+    if not (out["published"] or out["problems"] or out["notes"]):
+        print("  not public on YouTube yet; the next round checks again")
+
+
 # ---------------------------------------------------------------- show
 
 def measured_rows(cards=None):
@@ -768,10 +849,21 @@ def main(argv=None):
     p.add_argument("--dry-run", action="store_true", help="report what would be fetched; write nothing")
     p.add_argument("--today", default="", help="the day to measure against (YYYY-MM-DD); default today")
     sub.add_parser("show")
+    sub.add_parser("live", help="mark scheduled videos whose time has passed live (one cheap call)")
     args = ap.parse_args(argv)
 
     if args.cmd == "show":
         return show()
+    if args.cmd == "live":
+        try:
+            out = went_live()
+        except SystemExit:
+            raise
+        except Exception as e:                   # a quota or network error: the next round tries again
+            print(f"the live check stopped: {type(e).__name__}: {e}")
+            return 1
+        print_live(out)
+        return 0
     try:
         out = pull(today=args.today or None, dry_run=args.dry_run)
     except pl.CardError as e:

@@ -44,17 +44,28 @@ _RELOAD = threading.Lock()
 
 
 def fresh_code():
-    """T3 edits the scripts while this page runs: reload the ones whose file changed, so the page never judges
-    today's files by an old copy of the rules (one once showed 'content.csv is behind the cards' all day)."""
+    """T3 edits the scripts and config.json while this page runs. When any of them changed, every module is
+    reloaded, pipeline first: the planner copies the config when it loads, so reloading only the changed file left
+    the page saying 2 videos a day while the system made 6 (2026-11-18)."""
+    import planner
     with _RELOAD:
-        for mod in (pl, pub, lib, conductor, ai):
+        files = {m.__name__: Path(m.__file__) for m in (pl, planner, pub, lib, conductor, ai)}
+        files["config.json"] = ROOT / "config.json"
+        try:
+            now = {name: path.stat().st_mtime for name, path in files.items()}
+        except OSError:                        # a file caught half-written: the next request tries again
+            return
+        if not _LOADED:
+            _LOADED.update(now)
+            return
+        if now == _LOADED:
+            return
+        for mod in (pl, planner, pub, lib, conductor, ai):
             try:
-                mtime = Path(mod.__file__).stat().st_mtime
-                if _LOADED.setdefault(mod.__name__, mtime) != mtime:
-                    importlib.reload(mod)
-                    _LOADED[mod.__name__] = mtime
-            except Exception:                  # a file caught half-written: the next request tries again
-                continue
+                importlib.reload(mod)
+            except Exception:                  # a broken file keeps its old copy until it is fixed
+                return
+        _LOADED.update(now)
 
 
 TOKEN = secrets.token_hex(16)          # new on every start; the page carries the same one
@@ -114,12 +125,29 @@ def series_info(key):
             "ink": rgb(s.get("text", [255, 255, 255]))}
 
 
-def compact(card):
+def shown_status(card, now=None):
+    """The status the page shows: a scheduled video whose time has passed is live. YouTube publishes it on its own,
+    and the conductor's live check confirms it within the round (the Pattinson video said Scheduled all day)."""
+    upload = card.get("upload") or {}
+    if card.get("status") == "scheduled" and not upload.get("problem"):
+        try:
+            at = datetime.strptime(str(upload.get("publish_at_utc") or ""), "%Y-%m-%dT%H:%M:%SZ")
+            if at.replace(tzinfo=timezone.utc) <= (now or datetime.now(timezone.utc)):
+                return "published"
+        except ValueError:
+            pass
+    return card.get("status")
+
+
+def compact(card, today=None):
     c, b = card.get("content") or {}, card.get("backing") or {}
+    today = today or conductor.now_ist().date().isoformat()
     et, ist = slot_times(c, card.get("upload"))
     last = (card.get("history") or [{}])[-1]
     facts = (card.get("checks") or {}).get("facts") or {}
     return {"id": card["id"], "num": card["id"].split("_")[0], "status": _cls(card["status"], STATUSES),
+            "shown": _cls(shown_status(card), STATUSES),
+            "stale": card["status"] in pl.STEPS[:pl.step_index("scheduled")] and not pl.in_play(card, today),
             "movie": c.get("movie", ""),
             "year": c.get("year", ""), "title": c.get("title", ""),
             "slot_type": _cls(c.get("slot_type"), SLOT_CLASSES),
@@ -132,6 +160,25 @@ def compact(card):
             "fix": ({k: card["rescue"].get(k) for k in ("rounds", "max", "gate", "hint")}
                     if (card.get("rescue") or {}).get("open") else None),
             "last": {"at": last.get("at", ""), "by": last.get("by", ""), "event": last.get("event", "")}}
+
+
+def goal_block(cards_now=None):
+    """Today's and tomorrow's goal (US days, as YouTube publishes them), each slot with its India time."""
+    out = []
+    day = pl.us_today()
+    for label, d in (("Today", day), ("Tomorrow", day + timedelta(days=1))):
+        g = pl.day_goal(d.isoformat(), cards=cards_now)
+        for s in g["slots"]:
+            s["state"] = _cls(s["state"], pl.GOAL_STATES)
+            s["step"] = _cls(s["step"], STATUSES)
+            try:
+                s["ist"] = datetime.strptime(s["at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc) \
+                    .astimezone(IST).strftime("%a %H:%M")
+            except ValueError:
+                s["ist"] = ""
+        g["spares"] = [{**sp, "step": _cls(sp["step"], STATUSES)} for sp in g["spares"]]
+        out.append({**g, "label": label, "us": f"{d:%a %d %b}"})
+    return out
 
 
 def per_day_now(now):
@@ -419,9 +466,15 @@ def state():
     pool, pool_age = read_csv(ROOT / "research" / "lead_pool.csv", 12)
     rising, rising_age = read_csv(ROOT / "research" / "rising_leads.csv", 10)
     now = datetime.now(IST)
+    summary = pl.summary()
+    summary["problems"] = [p for p in summary["problems"] if not pl.is_merge_lag(p)]
+    spares = [c for c in live_cards if c.get("spare") and c.get("status") != pl.REJECTED]
+    today = conductor.now_ist().date().isoformat()
     return {
         "now_ist": now.strftime("%a %d %b, %H:%M"), "now_et": now.astimezone(ET).strftime("%a %H:%M"),
-        "summary": pl.summary(), "cards": [compact(c) for c in live_cards], "events": events[:60],
+        "goal": goal_block(live_cards), "spares_done": sum(1 for c in spares if c["status"] == "qc_passed"),
+        "spares_all": len(spares),
+        "summary": summary, "cards": [compact(c, today) for c in live_cards], "events": events[:60],
         "steps": pl.STEPS, "pool": pool, "pool_age": pool_age, "rising": rising, "rising_age": rising_age,
         "build": build_progress(), "ai": ai_block(), "per_day": per_day_now(now),
         "paused": pub.paused(), "numbers": numbers_block(),
@@ -697,6 +750,20 @@ th,td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}tr.
 .role select,.role input{padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:inherit;font:inherit;min-width:0}
 @media (max-width:760px){.role{grid-template-columns:1fr 1fr}}.muted{color:var(--mute)}a{color:var(--info)}
 .empty{color:var(--mute);font-size:12.5px;padding:6px 2px}
+.gday{padding:4px 0 14px}.gday+.gday{border-top:1px solid var(--line);padding-top:14px}
+.ghead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.ghead .gname{font-size:15px;font-weight:700}.ghead .gname small{font-weight:400;color:var(--mute);font-size:12.5px;margin-left:6px}
+.gfig{display:flex;align-items:baseline;gap:8px}.gfig b{font-size:30px;line-height:1}.gfig span{color:var(--ink2);font-size:13px}
+.gbar,.gslots{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px}
+.seg{height:10px;border-radius:5px;background:var(--line)}
+.seg.live{background:var(--good)}.seg.scheduled{background:color-mix(in srgb,var(--good) 45%,var(--panel2))}
+.seg.ready{background:var(--info)}.seg.making{background:var(--mute)}.seg.late{background:var(--warn)}
+.seg.missed,.seg.problem{background:var(--bad)}.seg.empty{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.gs{padding:8px 2px 0;min-width:0;font-size:12.5px;cursor:default}.gs[data-open]{cursor:pointer}
+.gs .w{display:block;color:var(--mute);font:11.5px var(--mono)}.gs b{display:block;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs .st{display:block;color:var(--ink2);font-size:12px}.gs[data-open]:hover b{color:var(--pop)}
+.gnote{color:var(--mute);font-size:12.5px;margin-top:10px}
+@media(max-width:760px){.gslots{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:10px}}
 #drawer{position:fixed;top:0;right:0;width:min(620px,100%);height:100%;background:var(--panel);border-left:1px solid var(--line);
 transform:translateX(100%);transition:transform .2s;z-index:20;overflow:auto;padding:20px}
 #drawer.open{transform:none}#shade{position:fixed;inset:0;background:#0008;opacity:0;pointer-events:none;transition:.2s;z-index:15}
@@ -714,6 +781,7 @@ border-radius:999px;padding:5px 12px}.btn:hover{border-color:var(--pop);color:va
 <header><div class="brand"><i></i>POPCORN BUDDIES · CONTROL ROOM</div><span class="clock" id="clock"></span><span class="sp"></span>
 <span id="pausepill"></span><button class="btn" id="pausebtn"></button><span id="pills"></span></header>
 <main>
+<section><h2>Today's goal <small class="muted">every slot's video on YouTube · US days, India times · click a video for everything about it</small></h2><div id="goal"></div></section>
 <section><div class="kpis" id="kpis"></div></section>
 <section><h2>Health <small class="muted" id="healthat"></small></h2><div id="health"></div></section>
 <section><h2>Today's run <small class="muted">the conductor, stage by stage (India time)</small></h2><div id="runs"></div></section>
@@ -759,7 +827,7 @@ function cardHtml(c){return `<div class="card" style="--sc:${esc(c.series.color)
 <div class="t">${esc(c.num)} · ${esc(c.movie)}</div>
 <div class="m"><span class="tag ${cls(c.slot_type,SLOTS)}">${esc(c.slot_type||"?")}</span>${c.series.name?`<span>${esc(c.series.name)}</span>`:""}
 ${c.spare?'<span class="tag">spare</span>':c.et?`<span>${esc(String(c.date).slice(5))} ${esc(c.et)} ET</span>`:""}</div>
-${c.fix?`<div class="m"><span class="tag fix">fixing ${esc(c.fix.rounds)}/${esc(c.fix.max)}</span><span>${esc(c.fix.gate)}</span></div>`:""}
+${c.stale?`<div class="m"><span class="tag bad">its day passed</span><span>nobody works on it now</span></div>`:c.fix?`<div class="m"><span class="tag fix">fixing ${esc(c.fix.rounds)}/${esc(c.fix.max)}</span><span>${esc(c.fix.gate)}</span></div>`:""}
 ${c.rejected?`<div class="m" style="color:var(--bad)">${esc(String(c.rejected).slice(0,90))}</div>`:""}</div>`}
 function render(s){setTimeout(()=>renderAI(s),0);
  S=s;
@@ -776,9 +844,10 @@ function render(s){setTimeout(()=>renderAI(s),0);
  const pb=document.getElementById("pausebtn");pb.textContent=paused?"Resume uploads":"Pause uploads";pb.className="btn"+(paused?" good":"");
  const fixing=live.filter(c=>c.fix).length;
  const inprog=live.filter(c=>["idea","drafted","fact_checked","clip_ready","rendered","qc_passed"].includes(c.status)).length;
+ renderGoal(s.goal);
  document.getElementById("kpis").innerHTML=[
-  [s.per_day??"-","videos a day (ramp)"],[sm.days_banked,"days banked on YouTube"],[inprog,"videos in the making"],
-  [sm.spares.length,"spares ready"],[fixing,"being fixed"],[(by.scheduled||0)+(by.published||0),"scheduled or live"],[sm.rejected_recently.length,"rejected, last 14 days"]
+  [s.per_day??"-","videos a day (ramp)"],[inprog,"videos in the making"],[fixing,"being fixed"],
+  [`${s.spares_done??0} of ${s.spares_all??0}`,"spares finished"],[(by.scheduled||0)+(by.published||0)+(by.measured||0),"on YouTube (scheduled or live)"],[sm.rejected_recently.length,"rejected, last 14 days"]
  ].map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${l}</span></div>`).join("");
  const nb=s.numbers||{};
  document.getElementById("numbers").innerHTML=[
@@ -806,13 +875,14 @@ function render(s){setTimeout(()=>renderAI(s),0);
  document.getElementById("alerts").innerHTML=al.map(a=>`<div class="${a.level==="red"?"alert":"muted"}" style="margin:6px 0"><b>${esc(a.title)}</b> <small>${esc(a.at)} · ${esc(a.source)}</small><br>${esc(a.detail)}</div>`).join("");
  document.getElementById("numberspath").textContent=nb.report_path?`Report: ${nb.report_path}`:
   "No Friday report yet: it writes research/friday/<date>.md and strategy.md.";
- document.getElementById("board").innerHTML=[...s.steps,"rejected"].map(st=>{const cs=cards.filter(c=>c.status===st);
+ document.getElementById("board").innerHTML=[...s.steps,"rejected"].map(st=>{const cs=cards.filter(c=>(c.shown||c.status)===st);
   return `<div class="col ${st==="rejected"?"rej":""}"><h3><span>${esc(LABEL[st]||st)}</span><span>${cs.length}</span></h3>${cs.map(cardHtml).join("")||'<div class="empty">—</div>'}</div>`}).join("");
- const days={};live.filter(c=>c.date&&!c.spare&&c.et).forEach(c=>(days[c.date]=days[c.date]||[]).push(c));
+ const usToday=(s.goal&&s.goal[0]&&s.goal[0].day)||"";      // from today on: past days are on YouTube already
+ const days={};live.filter(c=>c.date&&!c.spare&&c.et&&c.date>=usToday).forEach(c=>(days[c.date]=days[c.date]||[]).push(c));
  const dk=Object.keys(days).sort();
  document.getElementById("days").innerHTML=dk.length?`<table><tr><th>Day</th><th>US East</th><th>India</th><th>Video</th><th>Status</th></tr>${
   dk.map(d=>days[d].sort((a,b)=>a.slot-b.slot).map((c,i)=>`<tr class="click" data-open="${esc(c.id)}"><td>${i?"":esc(d)}</td><td>${esc(c.et)}</td><td class="muted">${esc(c.ist)}</td>
-  <td>${esc(c.num)} · ${esc(c.movie)}</td><td>${esc(LABEL[c.status]||c.status)}</td></tr>`).join("")).join("")}</table>`:'<div class="empty">No day planned yet. The planner fills this every morning.</div>';
+  <td>${esc(c.num)} · ${esc(c.movie)}</td><td>${esc(LABEL[c.shown||c.status]||c.status)}</td></tr>`).join("")).join("")}</table>`:'<div class="empty">No day planned yet. The planner fills this every morning.</div>';
  document.getElementById("feed").innerHTML=s.events.map(e=>`<div class="ev"><span class="w">${e.live?"now":esc(ist(e.at))}</span>
   <span class="who ${cls(e.by,ROLES)}">${esc(e.by)}</span><span>${e.id?esc(String(e.id).split("_")[0])+" "+esc(e.movie)+": ":""}${esc(e.event)}${e.to?" → "+esc(LABEL[e.to]||e.to):""}
   ${e.note?`<span class="muted"> · ${esc(String(e.note).slice(0,110))}</span>`:""}</span></div>`).join("")||'<div class="empty">Nothing yet.</div>';
@@ -826,6 +896,26 @@ function render(s){setTimeout(()=>renderAI(s),0);
  const next=s.build.find(b=>!b.done);
  document.getElementById("build").innerHTML=s.build.map(b=>`<div class="step ${b.done?"done":b===next?"next":""}"><b>${b.done?"DONE":b===next?"NEXT":"STEP"} ${b.n}</b>${esc(b.name)}</div>`).join("");
 }
+const GSTATE={live:["✓","Live"],scheduled:["◷","Scheduled on YouTube"],ready:["⬆","Finished, uploads next"],
+ making:["…",""],late:["⚠","Late"],missed:["✕","Missed"],problem:["!","YouTube problem"],empty:["–","Not planned yet"]};
+const GKEYS=Object.keys(GSTATE);
+const STEPW={idea:"being written",drafted:"facts being checked",fact_checked:"finding the clip",clip_ready:"rendering",
+ rendered:"final look",qc_passed:"finished"};
+function slotWord(x){const [i,w]=GSTATE[x.state]||["",x.state],step=(STEPW[x.step]||x.step||"")+(x.fixing?" (being fixed)":"");
+ return x.state==="making"?`${i} ${step}`:x.state==="late"?`${i} Late: ${step}`:`${i} ${w}`}
+function renderGoal(gs){
+ document.getElementById("goal").innerHTML=(gs||[]).map(g=>{
+  const n=Math.max(g.slots.length,1),c=g.counts||{},missed=(c.missed||0)+(c.problem||0),togo=Math.max(0,g.target-g.on_youtube);
+  const pill=g.met?'<span class="pill good">Goal met</span>':missed?`<span class="pill bad">${esc(missed)} missed</span>`:`<span class="pill warn">${esc(togo)} to go</span>`;
+  const times=g.slots.filter(x=>x.ist).map(x=>x.ist);
+  const span=times.length?` · out ${esc(times[0])} → ${esc(times[times.length-1])} India time`:"";
+  const said=x=>`${x.ist||"no time"} ${x.movie||"empty slot"}: ${slotWord(x)}`;
+  const spares=(g.spares||[]).map(sp=>`${esc(sp.movie)} (${sp.ready?"finished":esc(STEPW[sp.step]||sp.step)})`).join(", ");
+  return `<div class="gday"><div class="ghead"><div class="gname">${esc(g.label)}<small>US ${esc(g.us)}${span}</small></div>
+   <div class="gfig"><b>${esc(g.on_youtube)}</b><span>of ${esc(g.target)} on YouTube</span>${pill}</div></div>
+   <div class="gbar" style="--n:${n}" role="img" aria-label="${esc(g.label+": "+g.slots.map(said).join("; "))}">${g.slots.map(x=>`<span class="seg ${cls(x.state,GKEYS)}" title="${esc(said(x))}"></span>`).join("")}</div>
+   <div class="gslots" style="--n:${n}">${g.slots.map(x=>`<div class="gs"${x.id?` data-open="${esc(x.id)}" role="button" tabindex="0"`:""}><span class="w">${esc(x.ist)}</span><b>${esc(x.movie||"—")}</b><span class="st">${esc(slotWord(x))}</span></div>`).join("")}</div>
+   ${spares?`<div class="gnote">Spares for this day: ${spares}</div>`:""}</div>`}).join("")||'<div class="empty">No day planned yet.</div>'}
 const PIC={
  lineup:s=>{const d=Object.entries(s.summary.days||{}).slice(0,2);return `<b>Lineup</b>`+(d.length?d.map(([day,es])=>`<div>${esc(day)}: ${es.map(e=>esc(e.id)+" "+esc(LABEL[e.status]||e.status)).join(" · ")}</div>`).join(""):"<div>no videos planned</div>")},
  funnel:s=>{const by=s.summary.by_status||{},max=Math.max(1,...Object.values(by));return `<b>Funnel</b>`+[...s.steps,"rejected"].filter(k=>by[k]).map(k=>`<div>${esc(LABEL[k]||k)} ${by[k]}<span class="bar" style="width:${Math.round(by[k]/max*150)}px"></span></div>`).join("")},
@@ -937,6 +1027,8 @@ function closeD(){document.getElementById("drawer").classList.remove("open");doc
 document.getElementById("board").addEventListener("click",e=>{
  const t=e.target.closest("[data-open]");if(t){openCard(t.dataset.open)}});
 document.getElementById("days").addEventListener("click",e=>{
+ const t=e.target.closest("[data-open]");if(t){openCard(t.dataset.open)}});
+document.getElementById("goal").addEventListener("click",e=>{
  const t=e.target.closest("[data-open]");if(t){openCard(t.dataset.open)}});
 document.getElementById("pausebtn").addEventListener("click",()=>togglePause());
 document.getElementById("askform").addEventListener("submit",async e=>{e.preventDefault();const q=document.getElementById("askq");

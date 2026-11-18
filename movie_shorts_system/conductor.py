@@ -98,6 +98,8 @@ DAILY = [
     Stage("rising_2", "13:00", "Second rising-now check (hot lane)", ("rising_now.py",)),
     Stage("midday", "13:30", "Commentator: the midday note", ai="commentator.midday"),
     Stage("reslot", "14:20", "Finished videos and spares cover slots whose video is not ready", fn="reslot"),
+    Stage("live", "05:30", "Every round: a scheduled video whose time has passed is read back from YouTube as live",
+          ("metrics_pull.py", "live"), need="uploads", timeout=300, every_round=True),
     Stage("cover", "05:30", "Every round: a finished spare takes a slot that is empty or whose video is late",
           fn="cover", every_round=True),
     Stage("upload", "14:30", "Schedule every passed video for tomorrow's US slots",
@@ -557,8 +559,10 @@ def _run(kind, now, today, day, runner, dry_run, clock=None):
         if stage.ai and not ai_ready():
             st.update(status="waiting", detail=f"{stage.ai.split('.')[0].capitalize()}: the AI roles come with step 12")
             continue
-        if st["status"] == "failed" and st["tries"] >= stage.tries:
-            continue                                           # given up for today; health shows it
+        if st["status"] == "failed" and st["tries"] >= stage.tries and not stage.per_card:
+            continue                                           # given up for today; health shows it. A per-card
+            # stage never gives up as a whole: each video has its own tries (2026-11-18: one render timeout
+            # stopped every render for the rest of the day)
         if dry_run:
             targets = [c["id"] for c in cards_in(stage.per_card, today)] if stage.per_card else []
             plan.append({"stage": stage.name, "what": stage.what, "cards": targets, "per_card": bool(stage.per_card)})
@@ -581,7 +585,7 @@ def _run(kind, now, today, day, runner, dry_run, clock=None):
             args = _expand(cmd, day=day)
             code, out = runner(args, limit)
             write_log(today, stage.name, args, code, out)
-            st["tries"] = 0 if (stage.ai and code == 0) else st["tries"] + 1
+            st["tries"] = 0 if ((stage.ai or stage.every_round) and code == 0) else st["tries"] + 1
             st.update(status="ok" if code == 0 else "failed", exit=code, detail=tail(out))
         st["finished"] = pl.now()
         if not dry_run:
@@ -677,7 +681,7 @@ def _per_card(stage, st, done, today, day, runner):
             tries.pop(cid, None)
         else:
             failed += 1
-    st["tries"] = st.get("tries", 0) + (1 if ran else 0)
+    st["tries"] = 0                    # the videos keep their own tries; the stage itself is never given up
     st.update(status="failed" if failed else "ok",
               detail=(f"{failed} video(s) failing: " + ", ".join(tries)) if failed else f"{ran} video(s) done this run")
 

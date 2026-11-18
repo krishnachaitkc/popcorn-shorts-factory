@@ -430,3 +430,90 @@ def test_a_video_going_public_soon_uploads_before_the_afternoon(ws, monkeypatch)
     fake = Fake()
     cd.run("daily", now=at("05:50"), runner=fake, health_check=False)
     assert any(c.startswith("publisher.py publish") for c in fake.calls)
+
+
+def test_one_video_failing_a_step_never_stops_that_step_for_the_others(ws):
+    """2026-11-18: one render timed out, and the render stage gave up for the rest of the day with it, so no other
+    video could be rendered. A per-card stage sets aside only the video that keeps failing."""
+    bad = make_card("Alien", status="drafted")
+    fake = Fake(fail=(bad["id"],))
+    for h in ("08:35", "09:35", "10:35", "11:35"):
+        cd.run("daily", now=at(h), runner=fake, health_check=False)
+    good = make_card("Brazil", status="drafted", slot="2")
+    cd.run("daily", now=at("12:35"), runner=fake, health_check=False)
+    assert f"fact_report.py build {good['id']}" in fake.calls
+    assert fake.calls.count(f"fact_report.py build {bad['id']}") == 3          # its own three tries, then aside
+    check = health.check_run(at("12:40"), True)
+    assert check["level"] == "amber" and "gave up" not in check["detail"] and bad["id"] in check["detail"]
+
+
+def test_the_live_check_runs_every_round_once_something_is_uploaded(ws):
+    fake = Fake()
+    cd.run("daily", now=at("08:35"), runner=fake, health_check=False)
+    assert "metrics_pull.py live" not in fake.calls                            # nothing uploaded yet
+    card = make_card("Alien", status="scheduled")
+    card["upload"] = {"video_id": "vid00000001", "publish_at_utc": "2026-11-18T07:00:00Z"}
+    pl.save(card)
+    make_card("Brazil", status="drafted", slot="2")
+    cd.run("daily", now=at("09:35"), runner=fake, health_check=False)
+    assert fake.calls.count("metrics_pull.py live") >= 2                       # each round, and the tail once more
+
+
+def _six_a_day(monkeypatch):
+    monkeypatch.setitem(planner.PLAN, "ramp", [{"from": "2026-01-01", "per_day": 6}])
+    return [str(s) for s in sorted(planner.slots_for(6))]                    # 1, 2, 3, 6, 7, 8: 02:00 ... 23:00 ET
+
+
+def test_the_days_goal_says_where_every_slots_video_is(ws, monkeypatch):
+    """The owner's "6 videos every day" (2026-11-18): the control room's goal bar and the health check read one
+    state per slot, in the order the videos go public."""
+    s1, s2, s3, s6, s7, _ = _six_a_day(monkeypatch)
+    now = datetime.fromisoformat("2026-11-18T20:00:00+00:00")                 # 15:00 ET, 01:30 IST
+    on = dict(date="2026-11-18")
+    make_card("Alien", status="published", slot=s1, **on)                     # 02:00 ET: public
+    make_card("Brazil", status="scheduled", slot=s2, **on)                    # 05:00 ET: scheduled, time passed
+    make_card("Casablanca", status="clip_ready", slot=s3, **on)               # 08:00 ET: passed, not on YouTube
+    make_card("Dune", status="rendered", slot=s6, **on)                       # 17:00 ET: 2 h away, still made
+    make_card("Eraserhead", status="qc_passed", slot=s7, **on)                # 20:00 ET: finished, uploads next
+    spare = make_card("Gattaca", status="qc_passed", spare=True, **on)        # 23:00 ET has no video at all
+    g = pl.day_goal("2026-11-18", now=now)
+    assert g["target"] == 6 and g["on_youtube"] == 2 and not g["met"]
+    assert [s["state"] for s in g["slots"]] == ["live", "live", "missed", "late", "ready", "empty"]
+    assert g["slots"][-1]["at"] == "2026-11-19T04:00:00Z" and g["slots"][-1]["id"] == ""
+    assert g["spares"] == [{"id": spare["id"], "movie": "Gattaca", "step": "qc_passed", "ready": True}]
+    make_card("Fargo", status="scheduled", slot=s1, date="2026-11-19")
+    tomorrow = pl.day_goal("2026-11-19", now=now)
+    assert [s["state"] for s in tomorrow["slots"]] == ["scheduled"] + ["empty"] * 5
+
+
+def test_the_uploads_check_reads_the_days_goal(ws, monkeypatch):
+    """Health said "2 days banked, the aim is 3-7" every day of the one-day-ahead system: it now says how many of
+    today's videos are on YouTube, warns about a late one and turns red when a slot went out empty."""
+    monkeypatch.setitem(pl.CFG["upload"], "live_enabled", True)
+    s1, s2, s3, s6, s7, s8 = _six_a_day(monkeypatch)
+    for movie, slot in (("Alien", s1), ("Brazil", s2), ("Casablanca", s3), ("Dune", s6), ("Eraserhead", s7)):
+        make_card(movie, status="scheduled", date="2026-11-17", slot=slot)
+    last = make_card("Fargo", status="clip_ready", date="2026-11-17", slot=s8)             # 23:00 ET
+    noon = at("22:30")                                                                     # 12:00 ET on 11-17
+    check = health.check_uploads(noon)
+    assert check["level"] == "amber" and "5 of 6 on YouTube" in check["detail"]
+    check = health.check_uploads(at("07:30", "2026-11-18"))                                # 21:00 ET: 2 h to go
+    assert check["level"] == "amber" and "Late" in check["detail"] and "Fargo" in check["detail"]
+    assert health.check_uploads(at("09:45", "2026-11-18"))["level"] == "red"              # 23:15 ET: it went empty
+    card = pl.load(last["id"])
+    card["status"] = "scheduled"
+    pl.save(card)
+    check = health.check_uploads(noon)
+    assert check["level"] == "green" and "6 of 6 on YouTube" in check["detail"]
+
+
+def test_the_control_room_shows_a_video_live_once_its_time_has_passed(ws):
+    """The Pattinson video went public at 05:40 India time and the page said Scheduled all day (2026-11-18)."""
+    import dashboard
+    card = make_card("Bond", status="scheduled", date="2026-11-17", slot="8")
+    card["upload"] = {"video_id": "uuIMVSSVXhg", "publish_at_utc": "2026-11-18T00:10:00Z"}
+    before, after = (datetime.fromisoformat(f"2026-11-18T00:{m}:00+00:00") for m in ("00", "20"))
+    assert dashboard.shown_status(card, before) == "scheduled"
+    assert dashboard.shown_status(card, after) == "published"
+    card["upload"]["problem"] = "no longer on YouTube (deleted or blocked)"
+    assert dashboard.shown_status(card, after) == "scheduled"                  # a problem is never shown as live

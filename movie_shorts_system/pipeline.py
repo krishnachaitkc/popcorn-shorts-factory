@@ -948,8 +948,17 @@ def check_all():
         if state.get("sha256") and sha256(current) != state["sha256"]:
             problems.append("content.csv was changed by hand since the last merge")
         elif plan_merge(cards)[2] != current:
-            problems.append("content.csv is behind the cards; run: py pipeline.py merge")
+            problems.append(MERGE_LAG)
     return problems
+
+
+MERGE_LAG = "content.csv is behind the cards; run: py pipeline.py merge"
+
+
+def is_merge_lag(problem):
+    """The one check_all line that is not a problem in a running system: every conductor run ends with a merge and
+    the uploader merges before every upload. The health check and the control room leave it out."""
+    return problem == MERGE_LAG
 
 
 # ---------------------------------------------------------------- reading
@@ -957,6 +966,74 @@ def check_all():
 def us_today():
     from zoneinfo import ZoneInfo
     return datetime.now(ZoneInfo(CFG.get("schedule_tz", "America/New_York"))).date()
+
+
+LATE_HOURS = 3         # a video still being made this close to its time is late: the page and the health check say so
+GOAL_STATES = ("live", "scheduled", "ready", "making", "late", "missed", "problem", "empty")
+
+
+def day_goal(day, now=None, cards=None):
+    """One US day against its goal, the owner's "6 videos every day": the videos a day the ramp asks for, and where
+    each slot's video is. The goal is met when every slot's video is on YouTube (live, or scheduled: YouTube
+    publishes it at its time on its own).
+
+    A slot's state: "live" (public, or scheduled and its time has passed), "scheduled", "ready" (passed the final
+    look, waiting for the upload), "making" (on its way), "late" (still being made under LATE_HOURS before its time),
+    "missed" (its time passed and nothing went out), "problem" (YouTube changed or removed it), "empty" (no video
+    planned yet). The control room's goal bar and the health check both read this."""
+    import planner
+    now = now or datetime.now(timezone.utc)
+    cards = all_cards() if cards is None else cards
+    target = planner.per_day_for(day)
+    slots, spares = [], []
+    for card in cards:
+        content = card.get("content") or {}
+        if card.get("status") == REJECTED or content.get("date") != day:
+            continue
+        if card.get("spare"):
+            spares.append({"id": card["id"], "movie": content.get("movie", ""), "step": card["status"],
+                           "ready": card["status"] == "qc_passed"})
+            continue
+        if not str(content.get("slot") or "").isdigit():
+            continue
+        upload = card.get("upload") or {}
+        try:
+            at = (datetime.strptime(upload["publish_at_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+                  if upload.get("publish_at_utc") else slot_utc(day, content["slot"]))
+        except (ValueError, IndexError):
+            continue
+        status = card["status"]
+        if upload.get("problem"):
+            state = "problem"
+        elif status in ("published", "measured") or (status == "scheduled" and at <= now):
+            state = "live"
+        elif status == "scheduled":
+            state = "scheduled"
+        elif at <= now:
+            state = "missed"
+        elif status == "qc_passed":
+            state = "ready"
+        elif at - now < timedelta(hours=LATE_HOURS):
+            state = "late"
+        else:
+            state = "making"
+        slots.append({"id": card["id"], "movie": content.get("movie", ""), "slot": int(content["slot"]),
+                      "at": at.strftime("%Y-%m-%dT%H:%M:%SZ"), "state": state, "step": status,
+                      "fixing": bool((card.get("rescue") or {}).get("open"))})
+    try:
+        open_slots = [s for s in planner.slots_for(target) if s not in {x["slot"] for x in slots}]
+    except CardError:
+        open_slots = []
+    for i in range(max(0, target - len(slots))):
+        at = slot_utc(day, open_slots[i]) if i < len(open_slots) else None
+        slots.append({"id": "", "movie": "", "slot": open_slots[i] if i < len(open_slots) else 0,
+                      "at": at.strftime("%Y-%m-%dT%H:%M:%SZ") if at else "", "step": "",
+                      "state": "missed" if at and at <= now else "empty", "fixing": False})
+    slots.sort(key=lambda s: (s["at"] or "9999", s["slot"]))
+    count = Counter(s["state"] for s in slots)
+    on_youtube = count["live"] + count["scheduled"]
+    return {"day": day, "target": target, "on_youtube": on_youtube, "met": on_youtube >= target,
+            "counts": {k: count[k] for k in GOAL_STATES}, "slots": slots, "spares": spares}
 
 
 def summary():
