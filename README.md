@@ -9,17 +9,21 @@ movies every day, with no one pressing a button. It runs the YouTube channel **P
 > The comic above is also a web page: [`docs/how-it-works.html`](docs/how-it-works.html)
 > (download it and open it in a browser).
 
-## Try the demo
+## Web app
 
-A Streamlit demo app lives in [`demo/`](demo/). It runs real parts of the system (the fact
-checker and the card renderer) on the real job cards in this repo, and never uploads anything.
+`streamlit_app.py` shows how the factory works: pick a real video it made, press **Make this Short**,
+and watch it go through all 8 steps with that video's real idea, fact, fact-check quote and clip.
 
 ```bash
-pip install -r demo/requirements.txt
-streamlit run demo/streamlit_app.py
+pip install -r requirements.txt
+streamlit run streamlit_app.py
 ```
 
-To put it online for free, see [`demo/README.md`](demo/README.md).
+Then open <http://localhost:8501> in your browser.
+
+**Host it on Streamlit Community Cloud:** sign in at <https://share.streamlit.io> with GitHub, click
+**Create app**, pick this repository and the `main` branch (main file: `streamlit_app.py`), and
+deploy. It needs only Streamlit and no secrets: it reads the repo and never uploads.
 
 ---
 
@@ -87,7 +91,8 @@ when that stage's work is done and checked:
 ```
 .
 ├── README.md                  you are here
-├── demo/                    the Streamlit demo app (read-only, safe to host publicly)
+├── streamlit_app.py         the web app (Streamlit)
+├── requirements.txt         the web app's packages (the pipeline's are in movie_shorts_system/)
 ├── docs/
 │   ├── how-it-works.html      the comic strip explainer
 │   ├── images/                pictures used by this README
