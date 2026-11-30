@@ -9,6 +9,18 @@ movies every day, with no one pressing a button. It runs the YouTube channel **P
 > The comic above is also a web page: [`docs/how-it-works.html`](docs/how-it-works.html)
 > (download it and open it in a browser).
 
+## Try the demo
+
+A Streamlit demo app lives in [`demo/`](demo/). It runs real parts of the system (the fact
+checker and the card renderer) on the real job cards in this repo, and never uploads anything.
+
+```bash
+pip install -r demo/requirements.txt
+streamlit run demo/streamlit_app.py
+```
+
+To put it online for free, see [`demo/README.md`](demo/README.md).
+
 ---
 
 ## What it does, in one minute
@@ -75,6 +87,7 @@ when that stage's work is done and checked:
 ```
 .
 ├── README.md                  you are here
+├── demo/                    the Streamlit demo app (read-only, safe to host publicly)
 ├── docs/
 │   ├── how-it-works.html      the comic strip explainer
 │   ├── images/                pictures used by this README
