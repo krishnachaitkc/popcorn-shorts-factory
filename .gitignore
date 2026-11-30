@@ -35,3 +35,6 @@ movie_shorts_system/ops/logs/
 movie_shorts_system/ops/feed/
 movie_shorts_system/research/
 movie_shorts_system/analysis/
+
+# Local editor/agent settings
+.commandcode/

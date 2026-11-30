@@ -124,7 +124,7 @@ The code reads them from:
 On your PC these are currently at:
 
 ```
-C:\Users\ganam\AppData\Local\PopcornBuddies\secrets\
+%LOCALAPPDATA%\PopcornBuddies\secrets\
 ```
 
 Copy both files into the same `%LOCALAPPDATA%\PopcornBuddies\secrets\` path **on the VPS**.

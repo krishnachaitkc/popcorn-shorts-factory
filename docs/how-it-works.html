@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Popcorn Shorts Factory</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: a comic strip. One kitchen line of 9 panels, a helpers shelf, then the boss. */
+:root{
+  --bg:#EAF1FB; --panel:#FFFFFF; --fg:#1B1E2B; --muted:#56607A; --edge:#1B1E2B;
+  --pop:#FFD84D; --red:#E2413B; --blue:#2F6FEB; --kink:#1B1E2B; --paper:#FFFFFF;
+  --glass:#CFE6FF; --chip:#FFF1B8; --chipfg:#3B3000; --loop:#FFE3E1;
+  --display:"Bangers","Impact","Arial Black",sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1320; --panel:#1A2033; --fg:#EEF1F8; --muted:#A6AEC4; --edge:#46527A;
+  --red:#FF5A52; --blue:#7EA6FF; --chip:#3A3420; --chipfg:#FFE89A; --loop:#3A1F24; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1320; --panel:#1A2033; --fg:#EEF1F8; --muted:#A6AEC4; --edge:#46527A;
+  --red:#FF5A52; --blue:#7EA6FF; --chip:#3A3420; --chipfg:#FFE89A; --loop:#3A1F24; color-scheme:dark}
+
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding-block:28px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.03em;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,8vw,84px);line-height:.95;color:var(--fg)}
+h1 span{color:var(--red)}
+h2{font-size:clamp(30px,4.5vw,44px);line-height:1}
+h3{font-size:26px;line-height:1}
+p{margin:0}
+.lede{color:var(--muted);max-width:60ch;font-size:17px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;align-items:center}
+.bubble{position:relative;background:var(--panel);border:3px solid var(--edge);border-radius:22px;
+  padding:14px 18px;font-weight:800;font-size:18px;box-shadow:5px 5px 0 var(--edge);max-width:46ch}
+.bubble::after{content:"";position:absolute;right:-18px;top:50%;width:22px;height:22px;background:var(--panel);
+  border-right:3px solid var(--edge);border-top:3px solid var(--edge);transform:translateY(-50%) rotate(45deg) skew(12deg,12deg)}
+.hero-text{display:flex;flex-direction:column;gap:18px;min-width:0}
+.hero svg{width:100%;height:auto}
+
+/* strip */
+.sec-head{display:flex;flex-direction:column;gap:6px}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;counter-reset:step}
+.panel{position:relative;background:var(--panel);border:3px solid var(--edge);border-radius:6px;
+  box-shadow:6px 6px 0 var(--edge);padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.panel .num{position:absolute;top:-14px;left:-10px;background:var(--red);color:#fff;font-family:var(--display);
+  font-size:22px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--edge)}
+.panel .art{background:var(--glass);border:2px solid var(--edge);border-radius:4px;aspect-ratio:200/150;max-width:100%}
+.panel .art svg{width:100%;height:100%;display:block}
+.chip{align-self:flex-start;font-family:var(--mono);font-size:12px;background:var(--chip);color:var(--chipfg);
+  padding:3px 8px;border-radius:999px;border:1.5px solid var(--edge)}
+.panel p{color:var(--fg);font-size:15px}
+.loop{grid-column:1/-1;display:flex;gap:14px;align-items:center;background:var(--loop);border:3px dashed var(--red);
+  border-radius:8px;padding:12px 16px;font-weight:600}
+.loop b{font-family:var(--display);font-weight:400;font-size:24px;color:var(--red);letter-spacing:.03em;white-space:nowrap}
+
+/* ticket */
+.ticket-wrap{overflow-x:auto;padding-bottom:6px}
+.ticket{display:flex;gap:0;min-width:max-content;font-family:var(--mono);font-size:13px}
+.ticket span{background:var(--pop);color:#1B1E2B;border:2px solid var(--edge);padding:8px 14px 8px 22px;margin-left:-10px;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%);white-space:nowrap}
+.ticket span:first-child{margin-left:0;padding-left:14px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
+.ticket span:nth-child(even){background:#FFE98F}
+.ticket span:last-child{background:#9FE3B0}
+
+/* helpers */
+.helpers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.helper{background:var(--panel);border:2.5px solid var(--edge);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.helper .top{display:flex;gap:10px;align-items:center}
+.helper svg{width:52px;height:52px;flex:none}
+.helper h3{font-size:22px}
+.helper p{font-size:14px;color:var(--fg)}
+
+/* boss */
+.boss{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:center;background:var(--panel);
+  border:3px solid var(--edge);border-radius:6px;box-shadow:6px 6px 0 var(--edge);padding:20px}
+.boss svg{width:100%;height:auto}
+.boss-text{display:flex;flex-direction:column;gap:12px;min-width:0}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btns button{font-family:var(--display);font-size:24px;letter-spacing:.04em;padding:8px 20px;border:3px solid #1B1E2B;
+  border-radius:10px;box-shadow:4px 4px 0 #1B1E2B;cursor:pointer;color:#1B1E2B;transition:transform .08s,box-shadow .08s}
+.btns button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #1B1E2B}
+.btns button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#veto{background:#FF7A72}#pause{background:var(--pop)}#resume{background:#8EE0A2}
+#say{min-height:1.5em;font-weight:800;color:var(--red)}
+
+@media (max-width:860px){
+  .strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .helpers{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .hero{grid-template-columns:1fr}.hero>svg{max-width:220px;justify-self:center;order:-1}
+  .bubble::after{display:none}
+  .strip,.helpers{grid-template-columns:1fr}
+  .boss{grid-template-columns:1fr}.boss>svg{max-width:170px;justify-self:center}
+  .loop{flex-direction:column;align-items:flex-start}
+}
+@media (prefers-reduced-motion:no-preference){
+  .wiggle{animation:wig 2.6s ease-in-out infinite;transform-origin:50% 90%}
+  @keyframes wig{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-text">
+      <h1>The Popcorn <span>Shorts</span> Factory</h1>
+      <div class="bubble">Every day a Short pops out for Popcorn Buddies. Nobody presses a button. Here's the crew that makes it happen.</div>
+      <p class="lede">Read it top to bottom, one panel is one step. The yellow chip under each picture is the real tool doing the job.</p>
+    </div>
+    <svg viewBox="0 0 200 170" role="img" aria-label="A waving popcorn kernel holding a popcorn bucket" id="heroArt"></svg>
+  </header>
+
+  <section class="sec-head" aria-labelledby="h-line">
+    <h2 id="h-line">The kitchen line</h2>
+    <p class="lede">From "hmm, good idea" to "live on YouTube" in nine steps.</p>
+  </section>
+  <div class="strip" id="strip"></div>
+
+  <section class="sec-head" aria-labelledby="h-ticket">
+    <h2 id="h-ticket">Every video carries a ticket</h2>
+    <p class="lede">Each Short is one job card that moves stop by stop. It only moves on when that stop's work is done.</p>
+  </section>
+  <div class="ticket-wrap"><div class="ticket">
+    <span>idea</span><span>drafted</span><span>fact_checked</span><span>clip_ready</span><span>rendered</span><span>qc_passed</span><span>scheduled</span><span>published</span><span>measured</span>
+  </div></div>
+
+  <section class="sec-head" aria-labelledby="h-help">
+    <h2 id="h-help">The helpers backstage</h2>
+    <p class="lede">They don't cook. Without them the kitchen doesn't open.</p>
+  </section>
+  <div class="helpers" id="helpers"></div>
+
+  <section class="boss" aria-labelledby="h-boss">
+    <svg viewBox="0 0 200 170" role="img" aria-label="A popcorn kernel in a crown, relaxing" id="bossArt"></svg>
+    <div class="boss-text">
+      <h2 id="h-boss">And you? The Boss.</h2>
+      <p>The whole thing runs without you. In the control room you get exactly three buttons. Try them:</p>
+      <div class="btns">
+        <button id="veto" type="button">VETO</button>
+        <button id="pause" type="button">PAUSE</button>
+        <button id="resume" type="button">RESUME</button>
+      </div>
+      <p id="say" aria-live="polite"></p>
+    </div>
+  </section>
+</div>
+
+<script>
+const INK='var(--kink)', POP='var(--pop)', RED='var(--red)', BLUE='var(--blue)', PAPER='var(--paper)', GLASS='var(--glass)';
+const C=[[80,80,38],[52,64,24],[108,64,24],[80,46,26],[56,98,22],[104,98,22],[80,110,22]];
+
+function kernel({tx=-5,ty=15,mouth='smile',look=0,eyes='open',brows=null,cheeks=true}={}){
+  let s=`<g transform="translate(${tx},${ty})">`;
+  s+=C.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r+3.5}" style="fill:${INK}"/>`).join('');
+  s+=C.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" style="fill:${POP}"/>`).join('');
+  s+=`<ellipse cx="66" cy="38" rx="9" ry="5" style="fill:#FFF6C9" transform="rotate(-25 66 38)"/>`;
+  if(eyes==='open'){
+    s+=`<circle cx="68" cy="76" r="8.5" style="fill:#fff;stroke:${INK};stroke-width:2.5"/><circle cx="92" cy="76" r="8.5" style="fill:#fff;stroke:${INK};stroke-width:2.5"/>`;
+    s+=`<circle cx="${68+look}" cy="77" r="4" style="fill:${INK}"/><circle cx="${92+look}" cy="77" r="4" style="fill:${INK}"/>`;
+  } else if(eyes==='sleepy'){
+    s+=`<path d="M61 77 Q68 82 75 77 M85 77 Q92 82 99 77" style="fill:none;stroke:${INK};stroke-width:3.5;stroke-linecap:round"/>`;
+  } else if(eyes==='happy'){
+    s+=`<path d="M61 79 Q68 70 75 79 M85 79 Q92 70 99 79" style="fill:none;stroke:${INK};stroke-width:3.5;stroke-linecap:round"/>`;
+  }
+  if(brows==='angry') s+=`<path d="M59 63 L75 68 M101 63 L85 68" style="stroke:${INK};stroke-width:4;stroke-linecap:round"/>`;
+  if(brows==='up') s+=`<path d="M60 62 Q68 57 76 62 M84 62 Q92 57 100 62" style="fill:none;stroke:${INK};stroke-width:3.5;stroke-linecap:round"/>`;
+  if(brows==='sly') s+=`<path d="M60 64 L76 64 M84 60 L100 66" style="stroke:${INK};stroke-width:4;stroke-linecap:round"/>`;
+  if(cheeks) s+=`<circle cx="58" cy="90" r="5" style="fill:#FF9A8B;opacity:.7"/><circle cx="102" cy="90" r="5" style="fill:#FF9A8B;opacity:.7"/>`;
+  const m={
+    smile:`<path d="M70 92 Q80 102 90 92" style="fill:none;stroke:${INK};stroke-width:3.5;stroke-linecap:round"/>`,
+    grin:`<path d="M68 90 Q80 108 92 90 Z" style="fill:${INK}"/><path d="M73 98 Q80 103 87 98" style="fill:${RED}"/>`,
+    o:`<ellipse cx="80" cy="96" rx="5" ry="6.5" style="fill:${INK}"/>`,
+    flat:`<path d="M72 96 L88 96" style="stroke:${INK};stroke-width:3.5;stroke-linecap:round"/>`,
+    smirk:`<path d="M71 96 Q82 99 90 91" style="fill:none;stroke:${INK};stroke-width:3.5;stroke-linecap:round"/>`,
+    wavy:`<path d="M70 96 Q74 92 78 96 Q82 100 86 96 Q88 94 90 95" style="fill:none;stroke:${INK};stroke-width:3.5;stroke-linecap:round"/>`
+  };
+  s+=m[mouth]||m.smile;
+  return s+'</g>';
+}
+const st=(w=3.5,c=INK)=>`fill:none;stroke:${c};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round`;
+
+const PANELS=[
+  {t:'The Alarm',tool:'Windows Task Scheduler',
+   p:'Rings at 05:30 India time, then every hour till 16:00 in case anyone dozed off. It is the only alarm allowed, so nothing ever uploads twice.',
+   art:()=>kernel({eyes:'sleepy',mouth:'o',cheeks:false})+
+     `<text x="20" y="34" style="font:28px var(--display);fill:${BLUE}">Z z</text>
+      <g class="wiggle"><circle cx="146" cy="34" r="10" style="fill:${RED};stroke:${INK};stroke-width:3"/><circle cx="178" cy="34" r="10" style="fill:${RED};stroke:${INK};stroke-width:3"/>
+      <circle cx="162" cy="62" r="26" style="fill:${PAPER};stroke:${INK};stroke-width:4"/>
+      <path d="M162 62 L162 45 M162 62 L174 67" style="${st(4)}"/><path d="M146 86 L140 96 M178 86 L184 96" style="${st(4)}"/>
+      <text x="141" y="122" style="font:16px var(--mono);fill:${INK}">05:30</text></g>`},
+  {t:'The Conductor',tool:'conductor.py',
+   p:'Waves the baton so every step plays in the same order, every day. If the music stops, it starts again from the exact note it stopped on.',
+   art:()=>kernel({mouth:'grin',look:2,brows:'up'})+
+     `<rect x="54" y="22" width="52" height="8" rx="2" style="fill:${INK}"/><rect x="62" y="-2" width="36" height="26" style="fill:${INK}"/><rect x="62" y="16" width="36" height="5" style="fill:${RED}"/>
+      <path d="M125 100 L188 36" style="${st(5)}"/><circle cx="188" cy="36" r="4" style="fill:${PAPER};stroke:${INK};stroke-width:2"/>
+      <circle cx="123" cy="102" r="9" style="fill:${POP};stroke:${INK};stroke-width:3"/>
+      <text x="150" y="110" style="font:26px var(--display);fill:${RED}">♪</text><text x="170" y="84" style="font:20px var(--display);fill:${BLUE}">♫</text>`},
+  {t:'The Idea Miners',tool:'hit · trend · reddit miners → lead_pool.py',
+   p:'Dig through Reddit, trends and hit Shorts for ideas. Every idea gets a score. The shiny ones land in the pool, and the planner picks the day\'s lineup.',
+   art:()=>kernel({mouth:'grin',look:3})+
+     `<path d="M48 46 Q75 6 108 46 Z" style="fill:${RED};stroke:${INK};stroke-width:3.5"/><rect x="40" y="43" width="76" height="8" rx="3" style="fill:${RED};stroke:${INK};stroke-width:3"/>
+      <circle cx="78" cy="30" r="6" style="fill:${POP};stroke:${INK};stroke-width:2"/>
+      <path d="M128 125 L176 40" style="${st(6,'#8A5A2B')}"/><path d="M150 40 Q176 24 198 52" style="${st(7)}"/>
+      <path d="M150 128 l6 -10 l6 10 l-6 6 Z M176 132 l5 -8 l5 8 l-5 5 Z" style="fill:${BLUE};stroke:${INK};stroke-width:2"/>`},
+  {t:'The Maker',tool:'Maker AI · GLM-5.3 Flash',
+   p:'Writes the fact card, the title, the series and our take. Very fast. Very confident. That\'s exactly why the next panel exists.',
+   art:()=>kernel({mouth:'smirk',look:4,brows:'sly'})+
+     `<g transform="rotate(8 165 80)"><rect x="138" y="44" width="52" height="70" rx="3" style="fill:${PAPER};stroke:${INK};stroke-width:3"/>
+      <path d="M146 60 H182 M146 72 H182 M146 84 H176 M146 96 H168" style="${st(2.5,BLUE)}"/></g>
+      <g transform="rotate(-35 140 105)"><rect x="112" y="99" width="46" height="11" style="fill:${POP};stroke:${INK};stroke-width:2.5"/><path d="M158 99 L170 104.5 L158 110 Z" style="fill:#F2C9A0;stroke:${INK};stroke-width:2.5"/><rect x="104" y="99" width="9" height="11" style="fill:#FF9A8B;stroke:${INK};stroke-width:2.5"/></g>`},
+  {t:'The Checker',tool:'Checker AI · fresh call every time',
+   p:'Trusts nobody. For every fact it must quote the exact sentence from a source, and a script checks that the quote is real. No quote, no pass.',
+   art:()=>kernel({mouth:'flat',look:5,brows:'angry'})+
+     `<circle cx="160" cy="62" r="24" style="fill:${GLASS};stroke:${INK};stroke-width:6;opacity:.95"/><path d="M177 79 L196 104" style="${st(9)}"/>
+      <circle cx="164" cy="64" r="7" style="fill:#fff;stroke:${INK};stroke-width:2"/><circle cx="166" cy="65" r="3.5" style="fill:${INK}"/>
+      <text x="18" y="32" style="font:30px var(--display);fill:${RED}">?!</text>`},
+  {t:'The Clip Hunter',tool:'clip_finder.py · yt-dlp',
+   p:'Finds the exact movie moment in a clean upload. The right clip, or it keeps looking. A wrong clip is never an option.',
+   art:()=>kernel({mouth:'o',eyes:'none',brows:'up'})+
+     `<g transform="translate(-5,15)"><rect x="56" y="60" width="48" height="10" style="fill:${INK}"/>
+      <circle cx="64" cy="76" r="15" style="fill:${INK}"/><circle cx="96" cy="76" r="15" style="fill:${INK}"/>
+      <circle cx="64" cy="76" r="9" style="fill:${GLASS}"/><circle cx="96" cy="76" r="9" style="fill:${GLASS}"/>
+      <circle cx="61" cy="73" r="3" style="fill:#fff"/><circle cx="93" cy="73" r="3" style="fill:#fff"/></g>
+      <rect x="140" y="40" width="54" height="40" rx="3" style="fill:${INK}"/><rect x="145" y="45" width="44" height="30" style="fill:${BLUE}"/>
+      <path d="M160 52 L176 60 L160 68 Z" style="fill:#fff"/><text x="144" y="106" style="font:20px var(--display);fill:${RED}">FOUND!</text>`},
+  {t:'The Editor',tool:'renderer.py · ffmpeg',
+   p:'Glues it all into one Short: the movie clip, our presenter reacting, the emoji pin, the card text and a fresh subscribe button.',
+   art:()=>kernel({mouth:'grin',eyes:'happy'})+
+     `<g transform="rotate(-12 165 70)"><rect x="136" y="56" width="58" height="42" rx="3" style="fill:${INK}"/>
+      <rect x="136" y="40" width="58" height="13" style="fill:${PAPER};stroke:${INK};stroke-width:3"/>
+      <path d="M144 40 L150 53 M158 40 L164 53 M172 40 L178 53 M186 40 L192 53" style="${st(4)}"/>
+      <text x="143" y="84" style="font:12px var(--mono);fill:#fff">TAKE 1</text></g>
+      <g transform="translate(130,108) rotate(20)"><circle cx="0" cy="0" r="7" style="fill:none;stroke:${RED};stroke-width:3.5"/><circle cx="0" cy="18" r="7" style="fill:none;stroke:${RED};stroke-width:3.5"/><path d="M5 4 L34 20 M5 14 L34 -2" style="${st(3.5)}"/></g>`},
+  {t:'The Launch',tool:'YouTube Data API',
+   p:'Uploads and schedules for US viewers, 12:30 to 19:30 ET. The PC can rest after 16:00, because YouTube presses publish by itself.',
+   art:()=>kernel({mouth:'grin',look:4,brows:'up'})+
+     `<g transform="rotate(35 165 70)"><path d="M165 20 Q182 40 180 82 L150 82 Q148 40 165 20 Z" style="fill:${PAPER};stroke:${INK};stroke-width:3.5"/>
+      <circle cx="165" cy="50" r="8" style="fill:${GLASS};stroke:${INK};stroke-width:3"/>
+      <path d="M150 66 L138 86 L150 82 Z M180 66 L192 86 L180 82 Z" style="fill:${RED};stroke:${INK};stroke-width:3"/>
+      <path d="M154 84 Q165 116 176 84 Z" style="fill:#FF9F1C;stroke:${INK};stroke-width:2.5"/>
+      <rect x="158" y="70" width="14" height="10" rx="2" style="fill:${RED}"/><path d="M163 72 L169 75 L163 78 Z" style="fill:#fff"/></g>`},
+  {t:'The Scorekeeper',tool:'metrics_pull.py · Friday review',
+   p:'Counts the views. On Friday it says what won and what flopped, and next week\'s mix and series change to match.',
+   art:()=>kernel({mouth:'smile',look:5})+
+     `<g transform="translate(-5,15)"><circle cx="68" cy="76" r="12" style="fill:none;stroke:${INK};stroke-width:3"/><circle cx="92" cy="76" r="12" style="fill:none;stroke:${INK};stroke-width:3"/><path d="M80 75 L80 75" style="${st(3)}"/></g>
+      <rect x="130" y="28" width="64" height="74" rx="3" style="fill:${PAPER};stroke:${INK};stroke-width:3.5"/>
+      <rect x="140" y="74" width="10" height="20" style="fill:${BLUE}"/><rect x="155" y="58" width="10" height="36" style="fill:${BLUE}"/><rect x="170" y="40" width="10" height="54" style="fill:${RED}"/>
+      <path d="M140 46 L152 54 L176 34" style="${st(3,INK)}"/><path d="M150 102 L144 128 M174 102 L180 128" style="${st(4)}"/>`}
+];
+
+const ICON={
+ key:`<circle cx="18" cy="26" r="11" style="fill:${POP};stroke:${INK};stroke-width:3"/><circle cx="16" cy="26" r="4" style="fill:var(--panel);stroke:${INK};stroke-width:2"/><path d="M29 26 H48 M42 26 V34 M48 26 V32" style="${st(4)}"/>`,
+ doc:`<path d="M12 6 H34 L44 16 V48 H12 Z" style="fill:${PAPER};stroke:${INK};stroke-width:3;stroke-linejoin:round"/><path d="M34 6 V16 H44" style="${st(3)}"/><path d="M18 26 H38 M18 33 H38 M18 40 H30" style="${st(2.5,BLUE)}"/><circle cx="38" cy="42" r="7" style="fill:${RED};stroke:${INK};stroke-width:2"/>`,
+ spy:`<path d="M6 22 Q26 2 46 22 Z" style="fill:${INK}"/><rect x="2" y="20" width="48" height="5" rx="2" style="fill:${INK}"/><circle cx="26" cy="34" r="14" style="fill:${POP};stroke:${INK};stroke-width:3"/><rect x="13" y="29" width="11" height="7" rx="2" style="fill:${INK}"/><rect x="28" y="29" width="11" height="7" rx="2" style="fill:${INK}"/><path d="M24 32 H28" style="${st(2)}"/>`,
+ gossip:`<path d="M6 10 H46 V36 H24 L14 46 V36 H6 Z" style="fill:${PAPER};stroke:${INK};stroke-width:3;stroke-linejoin:round"/><circle cx="17" cy="23" r="3" style="fill:${INK}"/><circle cx="26" cy="23" r="3" style="fill:${INK}"/><circle cx="35" cy="23" r="3" style="fill:${INK}"/>`,
+ doctor:`<path d="M26 46 C6 32 4 18 14 12 C20 8 25 12 26 16 C27 12 32 8 38 12 C48 18 46 32 26 46 Z" style="fill:${RED};stroke:${INK};stroke-width:3"/><path d="M10 28 H18 L22 20 L28 36 L32 28 H42" style="${st(3,'#fff')}"/>`,
+ tv:`<rect x="4" y="14" width="44" height="30" rx="4" style="fill:${INK}"/><rect x="9" y="19" width="34" height="20" style="fill:${BLUE}"/><path d="M18 6 L26 14 L34 6" style="${st(3)}"/><path d="M14 33 L20 27 L26 31 L34 23" style="${st(2.5,'#fff')}"/>`,
+ wrench:`<path d="M34 6 A12 12 0 0 0 26 26 L8 44 L14 50 L32 32 A12 12 0 0 0 50 22 L42 24 L36 18 L38 10 Z" style="fill:${PAPER};stroke:${INK};stroke-width:3;stroke-linejoin:round"/><circle cx="12" cy="45" r="2" style="fill:${INK}"/>`,
+ cam:`<rect x="4" y="18" width="32" height="26" rx="4" style="fill:${INK}"/><path d="M36 26 L50 18 V44 L36 36 Z" style="fill:${INK}"/><circle cx="14" cy="11" r="7" style="fill:${RED};stroke:${INK};stroke-width:2.5"/><circle cx="29" cy="11" r="7" style="fill:${RED};stroke:${INK};stroke-width:2.5"/><circle cx="20" cy="31" r="6" style="fill:${POP}"/>`
+};
+const HELPERS=[
+ ['key','The Key','Google Cloud + OAuth','Lets the system into the Popcorn Buddies channel. Approved for production, so the key doesn\'t expire every week.'],
+ ['doc','The Paperwork','Firebase site','Hosts the privacy page Google demanded before it would hand over the key.'],
+ ['spy','The Spy','vidIQ connector','Peeks at trends and competitors. Free plan, 150 credits a month, so it only whispers.'],
+ ['gossip','The Gossip','OpenBot · Popcorn Commentator','Morning brief, midday note, day wrap, Friday digest. Ask it anything. It can read everything and touch nothing.'],
+ ['doctor','The Doctor','health.py','Checks everything every hour. Green stays quiet. Red gets a Windows pop-up.'],
+ ['tv','The TV Room','Control room · 127.0.0.1:8765','The whole pipeline, live. Opens by itself when you log in.'],
+ ['wrench','The Garage','T3','Where the machine gets built and fixed, plus the Sunday health check-up.'],
+ ['cam','The Studio','Google Flow (Veo)','Shot the presenter\'s 20 reaction clips. clean_veo.py wipes off the watermark.']
+];
+
+const strip=document.getElementById('strip');
+PANELS.forEach((d,i)=>{
+  const el=document.createElement('article');el.className='panel';
+  el.innerHTML=`<div class="num">${i+1}</div>
+   <div class="art"><svg viewBox="0 0 200 150" role="img" aria-label="${d.t} cartoon">${d.art()}</svg></div>
+   <h3>${d.t}</h3><span class="chip">${d.tool}</span><p>${d.p}</p>`;
+  strip.appendChild(el);
+  if(i===5){
+    const l=document.createElement('div');l.className='loop';
+    l.innerHTML=`<b>↺ Checker says no?</b><span>The video goes back to the Maker for a fix, up to 2 rounds (3 for hot picks). Only a false main fact goes in the bin.</span>`;
+    strip.appendChild(l);
+  }
+});
+const hp=document.getElementById('helpers');
+HELPERS.forEach(([ic,t,tool,p])=>{
+  const el=document.createElement('article');el.className='helper';
+  el.innerHTML=`<div class="top"><svg viewBox="0 0 52 52" aria-hidden="true">${ICON[ic]}</svg><h3>${t}</h3></div><span class="chip">${tool}</span><p>${p}</p>`;
+  hp.appendChild(el);
+});
+
+document.getElementById('heroArt').innerHTML=
+  kernel({tx:20,ty:20,mouth:'grin',eyes:'happy'})+
+  `<g class="wiggle"><path d="M30 70 Q14 50 22 34" style="${st(6)}"/><circle cx="22" cy="32" r="9" style="fill:${POP};stroke:${INK};stroke-width:3"/></g>
+   <path d="M128 112 L190 112 L182 166 L136 166 Z" style="fill:${PAPER};stroke:${INK};stroke-width:3.5;stroke-linejoin:round"/>
+   <path d="M142 112 L146 166 M158 112 L159 166 M174 112 L172 166" style="${st(7,RED)}"/>
+   <circle cx="140" cy="106" r="9" style="fill:${POP};stroke:${INK};stroke-width:2.5"/><circle cx="158" cy="100" r="10" style="fill:${POP};stroke:${INK};stroke-width:2.5"/><circle cx="176" cy="106" r="9" style="fill:${POP};stroke:${INK};stroke-width:2.5"/>`;
+
+document.getElementById('bossArt').innerHTML=
+  kernel({tx:20,ty:28,mouth:'smile',eyes:'happy'})+
+  `<path d="M70 52 L74 30 L86 44 L100 26 L114 44 L126 30 L130 52 Z" style="fill:#FFC21A;stroke:${INK};stroke-width:3.5;stroke-linejoin:round"/>
+   <circle cx="100" cy="40" r="4" style="fill:${RED}"/>
+   <rect x="150" y="104" width="40" height="30" rx="4" style="fill:${PAPER};stroke:${INK};stroke-width:3"/><path d="M190 112 Q202 119 190 126" style="${st(3)}"/>
+   <path d="M160 96 Q164 88 160 80 M174 96 Q178 88 174 80" style="${st(2.5,'var(--muted)')}"/>`;
+
+const LINES={
+  veto:['Vetoed! That video is off the menu.','Veto! The Checker nods approvingly.','Vetoed. A spare Short steps in to take its slot.'],
+  pause:['Paused. The kitchen takes a tea break.','Pause! Every kernel freezes mid-pop.','Paused. The Alarm is now very confused.'],
+  resume:['Back to work! Popping resumes.','Resumed from the exact step it stopped on.','Resume! The Conductor picks the baton back up.']
+};
+const n={veto:0,pause:0,resume:0};
+['veto','pause','resume'].forEach(k=>document.getElementById(k).addEventListener('click',()=>{
+  document.getElementById('say').textContent=LINES[k][n[k]++%3]+' (Real buttons live in the control room.)';
+}));
+</script>
+</body>
+</html>
